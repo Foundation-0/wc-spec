@@ -39,7 +39,7 @@ from wc_spec.train.halo_guards import (
 HALO_BASE_COMMIT = "2e91de0e3aab1387d608845ecc3ec119c7924775"
 DEFAULT_3SEEDS: tuple[int, ...] = (42, 1337, 2026)
 MODAL_VOLUME_NAME = "wc-spec-hf-uv-cache"
-MODAL_CACHE_MOUNT = "/cache"
+MODAL_CACHE_MOUNT = "/wc_cache"
 FRUGAL_TIMEOUT_SEC = 900  # Strict 15-minute ceiling per cloud GPU job
 
 
@@ -372,14 +372,8 @@ def _build_modal_app() -> Any:
     cache_vol = modal.Volume.from_name(MODAL_VOLUME_NAME, create_if_missing=True)
     image = (
         modal.Image.from_registry("public.ecr.aws/whitecircle/halo:hopper-1.3.0")
-        .env(
-            {
-                "HF_HOME": f"{MODAL_CACHE_MOUNT}/hf",
-                "UV_CACHE_DIR": f"{MODAL_CACHE_MOUNT}/uv",
-                "TRITON_CACHE_DIR": f"{MODAL_CACHE_MOUNT}/triton",
-                "PYTHONDONTWRITEBYTECODE": "1",
-            }
-        )
+        .entrypoint([])
+        .env({"PYTHONDONTWRITEBYTECODE": "1"})
     )
 
     @app.function(
@@ -391,6 +385,9 @@ def _build_modal_app() -> Any:
     def run_seed_job(job_spec: dict[str, Any]) -> dict[str, Any]:
         import subprocess
 
+        os.environ["HF_HOME"] = f"{MODAL_CACHE_MOUNT}/hf"
+        os.environ["UV_CACHE_DIR"] = f"{MODAL_CACHE_MOUNT}/uv"
+        os.environ["TRITON_CACHE_DIR"] = f"{MODAL_CACHE_MOUNT}/triton"
         recipe_path = Path("/tmp") / Path(job_spec["recipe_path"]).name
         recipe_path.write_text(json.dumps(job_spec["recipe"], indent=2), encoding="utf-8")
         cmd = [
