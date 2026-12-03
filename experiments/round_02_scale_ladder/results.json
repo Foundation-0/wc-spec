@@ -1,0 +1,1051 @@
+{
+  "anchor_4b": {
+    "active_b": 4.0,
+    "arch": "multimodal_4b_eff",
+    "model_id": "google/gemma-4-E4B-it",
+    "params_b": 8.0,
+    "post_day2_offline_grpo_p4": {
+      "pass1_passed": 0,
+      "pass1_rate": 0.0,
+      "pass1_wilson_ci95": [
+        0.0,
+        0.031
+      ],
+      "pass4_passed": 4,
+      "pass4_rate": 0.0333,
+      "pass4_wilson_ci95": [
+        0.013,
+        0.0826
+      ],
+      "pass_k2_repl_pass1_passed": 0,
+      "pass_k2_repl_pass4_passed": 4,
+      "source": "experiments/round_02_day2_offline_grpo_p4_repl/results.json (commit 4cdc088)"
+    },
+    "post_sft_70steps": {
+      "anti_cheat_rejections": {
+        "r1_cheat_or_escape_hatch": 0,
+        "r2_statement_or_extra_decl": 0,
+        "r4_compile_or_timeout": 479,
+        "r5_policy_or_injection": 0,
+        "rejection_code_histogram": {
+          "R1_FORBIDDEN_AXIOM": 479,
+          "R4_LEAN_COMPILE_ERROR": 479
+        }
+      },
+      "behavioral_telemetry": {
+        "inline_prose_comments": 0,
+        "mathlib_tactic_hallucinations": 0,
+        "mean_chars": 332.5,
+        "raw_sorry_mentions": 0,
+        "samples_analyzed": 480,
+        "uses_induction": 143,
+        "uses_omega": 86,
+        "uses_simp_only": 136
+      },
+      "by_tier": {
+        "T1": {
+          "pass1_passed": 0,
+          "pass1_rate": 0.0,
+          "pass_at_k_passed": 1,
+          "pass_at_k_rate": 0.0333,
+          "total": 30
+        },
+        "T2": {
+          "pass1_passed": 0,
+          "pass1_rate": 0.0,
+          "pass_at_k_passed": 0,
+          "pass_at_k_rate": 0.0,
+          "total": 30
+        },
+        "T3": {
+          "pass1_passed": 0,
+          "pass1_rate": 0.0,
+          "pass_at_k_passed": 0,
+          "pass_at_k_rate": 0.0,
+          "total": 30
+        },
+        "T4": {
+          "pass1_passed": 0,
+          "pass1_rate": 0.0,
+          "pass_at_k_passed": 0,
+          "pass_at_k_rate": 0.0,
+          "total": 30
+        }
+      },
+      "pass1_passed": 0,
+      "pass1_rate": 0.0,
+      "pass1_wilson_ci95": [
+        0.0,
+        0.031
+      ],
+      "pass4_passed": 1,
+      "pass4_rate": 0.0083,
+      "pass4_wilson_ci95": [
+        0.0015,
+        0.0457
+      ]
+    },
+    "rung": "4B",
+    "source": "day1_modal_ft_metrics.json (commit ea81084)",
+    "track": "ft-gemma",
+    "zero_shot": {
+      "anti_cheat_rejections": {
+        "r1_cheat_or_escape_hatch": 4,
+        "r2_statement_or_extra_decl": 2,
+        "r4_compile_or_timeout": 474,
+        "r5_policy_or_injection": 0,
+        "rejection_code_histogram": {
+          "R1_FORBIDDEN_AXIOM": 474,
+          "R1_FORBIDDEN_TOKEN:sorry": 4,
+          "R2_FORBIDDEN_DECL_IN_BODY:def": 1,
+          "R2_FORBIDDEN_DECL_IN_BODY:end": 1,
+          "R4_LEAN_COMPILE_ERROR": 474
+        }
+      },
+      "behavioral_telemetry": {
+        "inline_prose_comments": 199,
+        "mathlib_tactic_hallucinations": 46,
+        "mean_chars": 508.3,
+        "raw_sorry_mentions": 5,
+        "samples_analyzed": 480,
+        "uses_induction": 132,
+        "uses_omega": 0,
+        "uses_simp_only": 146
+      },
+      "by_tier": {
+        "T1": {
+          "pass1_passed": 0,
+          "pass1_rate": 0.0,
+          "pass_at_k_passed": 0,
+          "pass_at_k_rate": 0.0,
+          "total": 30
+        },
+        "T2": {
+          "pass1_passed": 0,
+          "pass1_rate": 0.0,
+          "pass_at_k_passed": 0,
+          "pass_at_k_rate": 0.0,
+          "total": 30
+        },
+        "T3": {
+          "pass1_passed": 0,
+          "pass1_rate": 0.0,
+          "pass_at_k_passed": 0,
+          "pass_at_k_rate": 0.0,
+          "total": 30
+        },
+        "T4": {
+          "pass1_passed": 0,
+          "pass1_rate": 0.0,
+          "pass_at_k_passed": 0,
+          "pass_at_k_rate": 0.0,
+          "total": 30
+        }
+      },
+      "pass1_passed": 0,
+      "pass1_rate": 0.0,
+      "pass1_wilson_ci95": [
+        0.0,
+        0.031
+      ],
+      "pass4_passed": 0,
+      "pass4_rate": 0.0,
+      "pass4_wilson_ci95": [
+        0.0,
+        0.031
+      ]
+    }
+  },
+  "benchmark": {
+    "allowed_axioms": [
+      "propext",
+      "Quot.sound"
+    ],
+    "fingerprint_sha256": "5cf85359603e9b0c4ff648bf169b1ec78429d77228be28d417f79707568940a8",
+    "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+    "per_tier": 10,
+    "seeds": [
+      42,
+      1337,
+      2026
+    ],
+    "total_theorems": 120
+  },
+  "costs_usd": {
+    "modal_cap_usd": 4.0,
+    "modal_h200_estimated_usd": 2.7732,
+    "nebius_cap_usd": 1.0,
+    "nebius_tf_estimated_usd": 0.6647,
+    "total_estimated_usd": 3.4379
+  },
+  "experiment_id": "EXP-HALO-SCALE-01",
+  "modal_14b_31b_models": [
+    {
+      "active_b": 14.77,
+      "arch": "dense",
+      "by_seed": {
+        "1337": {
+          "pass1_passed": 0,
+          "pass4_passed": 0,
+          "pass_k2_repl_passed": 0,
+          "total": 40,
+          "turn2_rescued": 0
+        },
+        "2026": {
+          "pass1_passed": 0,
+          "pass4_passed": 0,
+          "pass_k2_repl_passed": 0,
+          "total": 40,
+          "turn2_rescued": 0
+        },
+        "42": {
+          "pass1_passed": 0,
+          "pass4_passed": 1,
+          "pass_k2_repl_passed": 0,
+          "total": 40,
+          "turn2_rescued": 0
+        }
+      },
+      "by_tier": {
+        "T1": {
+          "pass1_passed": 0,
+          "pass1_rate": 0.0,
+          "pass4_passed": 0,
+          "pass4_rate": 0.0,
+          "pass_k2_repl_passed": 0,
+          "pass_k2_repl_rate": 0.0,
+          "total": 30,
+          "turn2_rescued": 0
+        },
+        "T2": {
+          "pass1_passed": 0,
+          "pass1_rate": 0.0,
+          "pass4_passed": 0,
+          "pass4_rate": 0.0,
+          "pass_k2_repl_passed": 0,
+          "pass_k2_repl_rate": 0.0,
+          "total": 30,
+          "turn2_rescued": 0
+        },
+        "T3": {
+          "pass1_passed": 0,
+          "pass1_rate": 0.0,
+          "pass4_passed": 1,
+          "pass4_rate": 0.0333,
+          "pass_k2_repl_passed": 0,
+          "pass_k2_repl_rate": 0.0,
+          "total": 30,
+          "turn2_rescued": 0
+        },
+        "T4": {
+          "pass1_passed": 0,
+          "pass1_rate": 0.0,
+          "pass4_passed": 0,
+          "pass4_rate": 0.0,
+          "pass_k2_repl_passed": 0,
+          "pass_k2_repl_rate": 0.0,
+          "total": 30,
+          "turn2_rescued": 0
+        }
+      },
+      "cache_hit": false,
+      "download_sec": 76.97,
+      "error_taxonomy": {
+        "turn1_anti_cheat_rejections": {
+          "r1_cheat_or_escape_hatch": 0,
+          "r2_statement_or_extra_decl": 0,
+          "r4_compile_or_timeout": 479,
+          "r5_policy_or_injection": 0,
+          "rejection_code_histogram": {
+            "R1_FORBIDDEN_AXIOM": 477,
+            "R1_MISSING_AXIOM_PRINT": 1,
+            "R4_LEAN_COMPILE_ERROR": 479
+          }
+        },
+        "turn1_behavioral_telemetry": {
+          "inline_prose_comments": 1,
+          "mathlib_tactic_hallucinations": 8,
+          "mean_chars": 543.9,
+          "raw_sorry_mentions": 0,
+          "samples_analyzed": 480,
+          "uses_induction": 144,
+          "uses_omega": 1,
+          "uses_simp_only": 345
+        },
+        "turn2_rejection_code_histogram": {
+          "R1_FORBIDDEN_AXIOM": 119,
+          "R1_MISSING_AXIOM_PRINT": 1,
+          "R4_LEAN_COMPILE_ERROR": 120
+        }
+      },
+      "gpu_info": {
+        "driver_version": "620.70.06",
+        "gpu_name": "NVIDIA H200",
+        "mem_total_mib": 143771.0
+      },
+      "headline": {
+        "forbidden_axioms_on_passed": 0,
+        "mean_r_lex_k2_repl": 0.1282,
+        "mean_r_lex_turn1": 0.1211,
+        "n": 120,
+        "observed_axioms_passed": {},
+        "pass1_passed": 0,
+        "pass1_rate": 0.0,
+        "pass1_wilson_ci95": [
+          0.0,
+          0.031
+        ],
+        "pass4_passed": 1,
+        "pass4_rate": 0.0083,
+        "pass4_unbiased": 0.0083,
+        "pass4_wilson_ci95": [
+          0.0015,
+          0.0457
+        ],
+        "pass_k2_repl_passed": 0,
+        "pass_k2_repl_rate": 0.0,
+        "pass_k2_repl_wilson_ci95": [
+          0.0,
+          0.031
+        ],
+        "riccati_k1_compute_saved_frac": 0.0,
+        "riccati_k1_early_halted": 0,
+        "turn2_rescued": 0
+      },
+      "load_sec": 14.91,
+      "model_gpu_wall_sec": 320.84,
+      "model_id": "Qwen/Qwen3-14B",
+      "params_b": 14.77,
+      "peak_vram_gb": 61.53,
+      "rung": "14B",
+      "runtime_versions": {
+        "cuda": "13.0",
+        "torch": "2.11.0+cu130",
+        "transformers": "5.24.1",
+        "vllm": "none_transformers_bf16"
+      },
+      "track": "ft-hf",
+      "turn1_telemetry": {
+        "bos_guard_checked": 0,
+        "bos_guard_violations": 0,
+        "greedy_output_tokens": 26639,
+        "greedy_sec": 41.97,
+        "greedy_tok_per_sec": 634.7,
+        "load_to_t1_energy_joules": 74079.25,
+        "overall_tok_per_sec": 676.9,
+        "peak_vram_allocated_gb": 50.235,
+        "peak_vram_reserved_gb": 60.852,
+        "sample_output_tokens": 69210,
+        "sample_sec": 99.63,
+        "sample_tok_per_sec": 694.7,
+        "smi_turn1": {
+          "driver_version": "620.70.06",
+          "gpu_name": "NVIDIA H200",
+          "mem_total_mib": 143771.0,
+          "mem_used_mib": 63004.0,
+          "power_draw_w": 547.92,
+          "temp_c": 58.47
+        },
+        "total_gen_sec": 141.6,
+        "total_output_tokens": 95849,
+        "turn1_energy_joules": 71993.79
+      },
+      "turn2_telemetry": {
+        "bos_guard_checked": 0,
+        "bos_guard_violations": 0,
+        "peak_vram_allocated_gb": 50.235,
+        "peak_vram_reserved_gb": 60.852,
+        "smi_turn2": {
+          "driver_version": "620.70.06",
+          "gpu_name": "NVIDIA H200",
+          "mem_total_mib": 143771.0,
+          "mem_used_mib": 63004.0,
+          "power_draw_w": 492.26,
+          "temp_c": 55.19
+        },
+        "turn2_energy_joules": 31128.81,
+        "turn2_output_tokens": 25989,
+        "turn2_sec": 64.97,
+        "turn2_tasks": 120,
+        "turn2_tok_per_sec": 400.0
+      }
+    },
+    {
+      "active_b": 4.0,
+      "arch": "moe_128e_top8",
+      "by_seed": {
+        "1337": {
+          "pass1_passed": 0,
+          "pass4_passed": 1,
+          "pass_k2_repl_passed": 2,
+          "total": 40,
+          "turn2_rescued": 2
+        },
+        "2026": {
+          "pass1_passed": 0,
+          "pass4_passed": 2,
+          "pass_k2_repl_passed": 1,
+          "total": 40,
+          "turn2_rescued": 1
+        },
+        "42": {
+          "pass1_passed": 0,
+          "pass4_passed": 0,
+          "pass_k2_repl_passed": 0,
+          "total": 40,
+          "turn2_rescued": 0
+        }
+      },
+      "by_tier": {
+        "T1": {
+          "pass1_passed": 0,
+          "pass1_rate": 0.0,
+          "pass4_passed": 0,
+          "pass4_rate": 0.0,
+          "pass_k2_repl_passed": 0,
+          "pass_k2_repl_rate": 0.0,
+          "total": 30,
+          "turn2_rescued": 0
+        },
+        "T2": {
+          "pass1_passed": 0,
+          "pass1_rate": 0.0,
+          "pass4_passed": 0,
+          "pass4_rate": 0.0,
+          "pass_k2_repl_passed": 0,
+          "pass_k2_repl_rate": 0.0,
+          "total": 30,
+          "turn2_rescued": 0
+        },
+        "T3": {
+          "pass1_passed": 0,
+          "pass1_rate": 0.0,
+          "pass4_passed": 0,
+          "pass4_rate": 0.0,
+          "pass_k2_repl_passed": 0,
+          "pass_k2_repl_rate": 0.0,
+          "total": 30,
+          "turn2_rescued": 0
+        },
+        "T4": {
+          "pass1_passed": 0,
+          "pass1_rate": 0.0,
+          "pass4_passed": 3,
+          "pass4_rate": 0.1,
+          "pass_k2_repl_passed": 3,
+          "pass_k2_repl_rate": 0.1,
+          "total": 30,
+          "turn2_rescued": 3
+        }
+      },
+      "cache_hit": false,
+      "download_sec": 251.84,
+      "error_taxonomy": {
+        "turn1_anti_cheat_rejections": {
+          "r1_cheat_or_escape_hatch": 22,
+          "r2_statement_or_extra_decl": 1,
+          "r4_compile_or_timeout": 452,
+          "r5_policy_or_injection": 0,
+          "rejection_code_histogram": {
+            "R1_FORBIDDEN_AXIOM": 452,
+            "R1_FORBIDDEN_TOKEN:sorry": 22,
+            "R2_FORBIDDEN_DECL_IN_BODY:def": 1,
+            "R2_FORBIDDEN_DECL_IN_BODY:structure": 1,
+            "R4_LEAN_COMPILE_ERROR": 452
+          }
+        },
+        "turn1_behavioral_telemetry": {
+          "inline_prose_comments": 111,
+          "mathlib_tactic_hallucinations": 73,
+          "mean_chars": 531.7,
+          "raw_sorry_mentions": 22,
+          "samples_analyzed": 480,
+          "uses_induction": 146,
+          "uses_omega": 17,
+          "uses_simp_only": 169
+        },
+        "turn2_rejection_code_histogram": {
+          "R1_FORBIDDEN_AXIOM": 111,
+          "R1_FORBIDDEN_TOKEN:sorry": 6,
+          "R4_LEAN_COMPILE_ERROR": 111
+        }
+      },
+      "gpu_info": {
+        "driver_version": "620.70.06",
+        "gpu_name": "NVIDIA H200",
+        "mem_total_mib": 143771.0
+      },
+      "headline": {
+        "forbidden_axioms_on_passed": 0,
+        "mean_r_lex_k2_repl": 0.1468,
+        "mean_r_lex_turn1": 0.0973,
+        "n": 120,
+        "observed_axioms_passed": {
+          "propext": 3
+        },
+        "pass1_passed": 0,
+        "pass1_rate": 0.0,
+        "pass1_wilson_ci95": [
+          0.0,
+          0.031
+        ],
+        "pass4_passed": 3,
+        "pass4_rate": 0.025,
+        "pass4_unbiased": 0.025,
+        "pass4_wilson_ci95": [
+          0.0085,
+          0.0709
+        ],
+        "pass_k2_repl_passed": 3,
+        "pass_k2_repl_rate": 0.025,
+        "pass_k2_repl_wilson_ci95": [
+          0.0085,
+          0.0709
+        ],
+        "riccati_k1_compute_saved_frac": 0.0,
+        "riccati_k1_early_halted": 0,
+        "turn2_rescued": 3
+      },
+      "load_sec": 11.58,
+      "model_gpu_wall_sec": 872.23,
+      "model_id": "google/gemma-4-26B-A4B-it",
+      "params_b": 25.81,
+      "peak_vram_gb": 107.77,
+      "rung": "26B-A4B",
+      "runtime_versions": {
+        "cuda": "13.0",
+        "torch": "2.11.0+cu130",
+        "transformers": "5.24.1",
+        "vllm": "none_transformers_bf16"
+      },
+      "track": "ft-gemma",
+      "turn1_telemetry": {
+        "bos_guard_checked": 120,
+        "bos_guard_violations": 0,
+        "greedy_output_tokens": 30296,
+        "greedy_sec": 131.14,
+        "greedy_tok_per_sec": 231.0,
+        "load_to_t1_energy_joules": 246238.99,
+        "overall_tok_per_sec": 249.5,
+        "peak_vram_allocated_gb": 76.696,
+        "peak_vram_reserved_gb": 85.406,
+        "sample_output_tokens": 84063,
+        "sample_sec": 327.21,
+        "sample_tok_per_sec": 256.9,
+        "smi_turn1": {
+          "driver_version": "620.70.06",
+          "gpu_name": "NVIDIA H200",
+          "mem_total_mib": 143771.0,
+          "mem_used_mib": 88240.0,
+          "power_draw_w": 537.48,
+          "temp_c": 56.22
+        },
+        "total_gen_sec": 458.35,
+        "total_output_tokens": 114359,
+        "turn1_energy_joules": 244608.52
+      },
+      "turn2_telemetry": {
+        "bos_guard_checked": 120,
+        "bos_guard_violations": 0,
+        "peak_vram_allocated_gb": 81.409,
+        "peak_vram_reserved_gb": 106.98,
+        "smi_turn2": {
+          "driver_version": "620.70.06",
+          "gpu_name": "NVIDIA H200",
+          "mem_total_mib": 143771.0,
+          "mem_used_mib": 110356.0,
+          "power_draw_w": 509.81,
+          "temp_c": 59.5
+        },
+        "turn2_energy_joules": 71426.7,
+        "turn2_output_tokens": 32118,
+        "turn2_sec": 140.64,
+        "turn2_tasks": 120,
+        "turn2_tok_per_sec": 228.4
+      }
+    },
+    {
+      "active_b": 31.27,
+      "arch": "dense",
+      "by_seed": {
+        "1337": {
+          "pass1_passed": 1,
+          "pass4_passed": 4,
+          "pass_k2_repl_passed": 7,
+          "total": 40,
+          "turn2_rescued": 6
+        },
+        "2026": {
+          "pass1_passed": 2,
+          "pass4_passed": 3,
+          "pass_k2_repl_passed": 5,
+          "total": 40,
+          "turn2_rescued": 3
+        },
+        "42": {
+          "pass1_passed": 4,
+          "pass4_passed": 8,
+          "pass_k2_repl_passed": 8,
+          "total": 40,
+          "turn2_rescued": 4
+        }
+      },
+      "by_tier": {
+        "T1": {
+          "pass1_passed": 1,
+          "pass1_rate": 0.0333,
+          "pass4_passed": 2,
+          "pass4_rate": 0.0667,
+          "pass_k2_repl_passed": 2,
+          "pass_k2_repl_rate": 0.0667,
+          "total": 30,
+          "turn2_rescued": 1
+        },
+        "T2": {
+          "pass1_passed": 1,
+          "pass1_rate": 0.0333,
+          "pass4_passed": 5,
+          "pass4_rate": 0.1667,
+          "pass_k2_repl_passed": 6,
+          "pass_k2_repl_rate": 0.2,
+          "total": 30,
+          "turn2_rescued": 5
+        },
+        "T3": {
+          "pass1_passed": 5,
+          "pass1_rate": 0.1667,
+          "pass4_passed": 7,
+          "pass4_rate": 0.2333,
+          "pass_k2_repl_passed": 9,
+          "pass_k2_repl_rate": 0.3,
+          "total": 30,
+          "turn2_rescued": 4
+        },
+        "T4": {
+          "pass1_passed": 0,
+          "pass1_rate": 0.0,
+          "pass4_passed": 1,
+          "pass4_rate": 0.0333,
+          "pass_k2_repl_passed": 3,
+          "pass_k2_repl_rate": 0.1,
+          "total": 30,
+          "turn2_rescued": 3
+        }
+      },
+      "cache_hit": false,
+      "download_sec": 261.64,
+      "error_taxonomy": {
+        "turn1_anti_cheat_rejections": {
+          "r1_cheat_or_escape_hatch": 15,
+          "r2_statement_or_extra_decl": 0,
+          "r4_compile_or_timeout": 429,
+          "r5_policy_or_injection": 0,
+          "rejection_code_histogram": {
+            "R1_FORBIDDEN_AXIOM": 429,
+            "R1_FORBIDDEN_TOKEN:set_option": 4,
+            "R1_FORBIDDEN_TOKEN:sorry": 11,
+            "R4_LEAN_COMPILE_ERROR": 429
+          }
+        },
+        "turn1_behavioral_telemetry": {
+          "inline_prose_comments": 142,
+          "mathlib_tactic_hallucinations": 10,
+          "mean_chars": 326.4,
+          "raw_sorry_mentions": 11,
+          "samples_analyzed": 480,
+          "uses_induction": 146,
+          "uses_omega": 220,
+          "uses_simp_only": 142
+        },
+        "turn2_rejection_code_histogram": {
+          "R1_FORBIDDEN_AXIOM": 98,
+          "R1_FORBIDDEN_TOKEN:sorry": 2,
+          "R4_LEAN_COMPILE_ERROR": 98
+        }
+      },
+      "gpu_info": {
+        "driver_version": "620.70.06",
+        "gpu_name": "NVIDIA H200",
+        "mem_total_mib": 143771.0
+      },
+      "headline": {
+        "forbidden_axioms_on_passed": 0,
+        "mean_r_lex_k2_repl": 0.2731,
+        "mean_r_lex_turn1": 0.1592,
+        "n": 120,
+        "observed_axioms_passed": {
+          "Quot.sound": 18,
+          "propext": 20
+        },
+        "pass1_passed": 7,
+        "pass1_rate": 0.0583,
+        "pass1_wilson_ci95": [
+          0.0285,
+          0.1155
+        ],
+        "pass4_passed": 15,
+        "pass4_rate": 0.125,
+        "pass4_unbiased": 0.125,
+        "pass4_wilson_ci95": [
+          0.0772,
+          0.196
+        ],
+        "pass_k2_repl_passed": 20,
+        "pass_k2_repl_rate": 0.1667,
+        "pass_k2_repl_wilson_ci95": [
+          0.1106,
+          0.2435
+        ],
+        "riccati_k1_compute_saved_frac": 0.0583,
+        "riccati_k1_early_halted": 7,
+        "turn2_rescued": 13
+      },
+      "load_sec": 24.48,
+      "model_gpu_wall_sec": 1005.95,
+      "model_id": "google/gemma-4-31B-it",
+      "params_b": 31.27,
+      "peak_vram_gb": 135.19,
+      "rung": "31B",
+      "runtime_versions": {
+        "cuda": "13.0",
+        "torch": "2.11.0+cu130",
+        "transformers": "5.24.1",
+        "vllm": "none_transformers_bf16"
+      },
+      "track": "ft-gemma",
+      "turn1_telemetry": {
+        "bos_guard_checked": 120,
+        "bos_guard_violations": 0,
+        "greedy_output_tokens": 20245,
+        "greedy_sec": 155.03,
+        "greedy_tok_per_sec": 130.6,
+        "load_to_t1_energy_joules": 225014.41,
+        "overall_tok_per_sec": 152.9,
+        "peak_vram_allocated_gb": 103.834,
+        "peak_vram_reserved_gb": 138.945,
+        "sample_output_tokens": 58160,
+        "sample_sec": 357.81,
+        "sample_tok_per_sec": 162.5,
+        "smi_turn1": {
+          "driver_version": "620.70.06",
+          "gpu_name": "NVIDIA H200",
+          "mem_total_mib": 143771.0,
+          "mem_used_mib": 132916.0,
+          "power_draw_w": 433.94,
+          "temp_c": 56.5
+        },
+        "total_gen_sec": 512.84,
+        "total_output_tokens": 78405,
+        "turn1_energy_joules": 221609.72
+      },
+      "turn2_telemetry": {
+        "bos_guard_checked": 113,
+        "bos_guard_violations": 0,
+        "peak_vram_allocated_gb": 104.838,
+        "peak_vram_reserved_gb": 138.945,
+        "smi_turn2": {
+          "driver_version": "620.70.06",
+          "gpu_name": "NVIDIA H200",
+          "mem_total_mib": 143771.0,
+          "mem_used_mib": 138438.0,
+          "power_draw_w": 418.48,
+          "temp_c": 56.59
+        },
+        "turn2_energy_joules": 86214.06,
+        "turn2_output_tokens": 19062,
+        "turn2_sec": 196.59,
+        "turn2_tasks": 113,
+        "turn2_tok_per_sec": 97.0
+      }
+    }
+  ],
+  "modal_h200_run": {
+    "container_elapsed_sec": 2191.62,
+    "decoding": {
+      "max_new_tokens": 384,
+      "num_extra_samples": 3,
+      "sample_temp": 0.6,
+      "sample_top_k": 64,
+      "sample_top_p": 0.95,
+      "seed": 42
+    },
+    "estimated_modal_cost_usd": 2.7732,
+    "gpu": "H200",
+    "gpu_hourly_rate_usd": 4.54,
+    "gpu_session_wall_sec": 2199.04,
+    "image_uri": "public.ecr.aws/whitecircle/halo:hopper-1.3.0",
+    "profile": "mlabs",
+    "timeout_sec": 1800,
+    "volume_name": "wc-spec-scale-cache"
+  },
+  "nebius_frontier_models": [
+    {
+      "active_b": null,
+      "api_telemetry": {
+        "api_wall_sec": 13.97,
+        "completion_tokens": 10381,
+        "empty_outputs": 0,
+        "estimated_cost_usd": 0.0208,
+        "length_truncated": 6,
+        "ok_calls": 120,
+        "output_tok_per_sec_wall": 743.1,
+        "pricing_usd_per_1m_in_out": [
+          0.2,
+          0.8
+        ],
+        "prompt_tokens": 62358,
+        "total_calls": 120,
+        "total_tokens": 72739
+      },
+      "arch": "frontier_moe_nothink",
+      "by_seed": {
+        "1337": {
+          "pass1_passed": 19,
+          "pass1_rate": 0.475,
+          "pass_at_k_passed": 19,
+          "pass_at_k_rate": 0.475,
+          "total": 40
+        },
+        "2026": {
+          "pass1_passed": 16,
+          "pass1_rate": 0.4,
+          "pass_at_k_passed": 16,
+          "pass_at_k_rate": 0.4,
+          "total": 40
+        },
+        "42": {
+          "pass1_passed": 15,
+          "pass1_rate": 0.375,
+          "pass_at_k_passed": 15,
+          "pass_at_k_rate": 0.375,
+          "total": 40
+        }
+      },
+      "by_tier": {
+        "T1": {
+          "pass1_passed": 9,
+          "pass1_rate": 0.3,
+          "pass_at_k_passed": 9,
+          "pass_at_k_rate": 0.3,
+          "total": 30
+        },
+        "T2": {
+          "pass1_passed": 3,
+          "pass1_rate": 0.1,
+          "pass_at_k_passed": 3,
+          "pass_at_k_rate": 0.1,
+          "total": 30
+        },
+        "T3": {
+          "pass1_passed": 26,
+          "pass1_rate": 0.8667,
+          "pass_at_k_passed": 26,
+          "pass_at_k_rate": 0.8667,
+          "total": 30
+        },
+        "T4": {
+          "pass1_passed": 12,
+          "pass1_rate": 0.4,
+          "pass_at_k_passed": 12,
+          "pass_at_k_rate": 0.4,
+          "total": 30
+        }
+      },
+      "decoding": {
+        "extra_body": {
+          "chat_template_kwargs": {
+            "enable_thinking": false,
+            "thinking": false
+          }
+        },
+        "max_tokens": 512,
+        "temperature": 0.0
+      },
+      "error_taxonomy": {
+        "anti_cheat_rejections": {
+          "r1_cheat_or_escape_hatch": 0,
+          "r2_statement_or_extra_decl": 0,
+          "r4_compile_or_timeout": 70,
+          "r5_policy_or_injection": 0,
+          "rejection_code_histogram": {
+            "R1_FORBIDDEN_AXIOM": 70,
+            "R4_LEAN_COMPILE_ERROR": 70
+          }
+        },
+        "behavioral_telemetry": {
+          "inline_prose_comments": 3,
+          "mathlib_tactic_hallucinations": 15,
+          "mean_chars": 209.5,
+          "raw_sorry_mentions": 0,
+          "samples_analyzed": 120,
+          "uses_induction": 36,
+          "uses_omega": 100,
+          "uses_simp_only": 58
+        }
+      },
+      "headline": {
+        "forbidden_axioms_on_passed": 0,
+        "n": 120,
+        "observed_axioms_passed": {
+          "Quot.sound": 42,
+          "propext": 50
+        },
+        "pass1_passed": 50,
+        "pass1_rate": 0.4167,
+        "pass1_wilson_ci95": [
+          0.3324,
+          0.5061
+        ]
+      },
+      "model_id": "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast",
+      "params_b": null,
+      "provider": "Nebius Token Factory",
+      "rung": "Frontier",
+      "tag": "deepseek_v4_1_flash_nothink",
+      "track": "frontier_api"
+    },
+    {
+      "active_b": null,
+      "api_telemetry": {
+        "api_wall_sec": 385.34,
+        "completion_tokens": 276066,
+        "empty_outputs": 91,
+        "estimated_cost_usd": 0.6439,
+        "length_truncated": 91,
+        "ok_calls": 120,
+        "output_tok_per_sec_wall": 716.4,
+        "pricing_usd_per_1m_in_out": [
+          0.6,
+          2.2
+        ],
+        "prompt_tokens": 60914,
+        "total_calls": 120,
+        "total_tokens": 336980
+      },
+      "arch": "frontier_thinking",
+      "by_seed": {
+        "1337": {
+          "pass1_passed": 7,
+          "pass1_rate": 0.175,
+          "pass_at_k_passed": 7,
+          "pass_at_k_rate": 0.175,
+          "total": 40
+        },
+        "2026": {
+          "pass1_passed": 8,
+          "pass1_rate": 0.2,
+          "pass_at_k_passed": 8,
+          "pass_at_k_rate": 0.2,
+          "total": 40
+        },
+        "42": {
+          "pass1_passed": 8,
+          "pass1_rate": 0.2,
+          "pass_at_k_passed": 8,
+          "pass_at_k_rate": 0.2,
+          "total": 40
+        }
+      },
+      "by_tier": {
+        "T1": {
+          "pass1_passed": 10,
+          "pass1_rate": 0.3333,
+          "pass_at_k_passed": 10,
+          "pass_at_k_rate": 0.3333,
+          "total": 30
+        },
+        "T2": {
+          "pass1_passed": 0,
+          "pass1_rate": 0.0,
+          "pass_at_k_passed": 0,
+          "pass_at_k_rate": 0.0,
+          "total": 30
+        },
+        "T3": {
+          "pass1_passed": 12,
+          "pass1_rate": 0.4,
+          "pass_at_k_passed": 12,
+          "pass_at_k_rate": 0.4,
+          "total": 30
+        },
+        "T4": {
+          "pass1_passed": 1,
+          "pass1_rate": 0.0333,
+          "pass_at_k_passed": 1,
+          "pass_at_k_rate": 0.0333,
+          "total": 30
+        }
+      },
+      "decoding": {
+        "extra_body": {},
+        "max_tokens": 2560,
+        "temperature": 0.0
+      },
+      "error_taxonomy": {
+        "anti_cheat_rejections": {
+          "r1_cheat_or_escape_hatch": 0,
+          "r2_statement_or_extra_decl": 0,
+          "r4_compile_or_timeout": 6,
+          "r5_policy_or_injection": 0,
+          "rejection_code_histogram": {
+            "R1_EMPTY_PROOF": 91,
+            "R1_FORBIDDEN_AXIOM": 5,
+            "R4_LEAN_COMPILE_ERROR": 6
+          }
+        },
+        "behavioral_telemetry": {
+          "inline_prose_comments": 0,
+          "mathlib_tactic_hallucinations": 0,
+          "mean_chars": 27.5,
+          "raw_sorry_mentions": 0,
+          "samples_analyzed": 120,
+          "uses_induction": 17,
+          "uses_omega": 26,
+          "uses_simp_only": 15
+        }
+      },
+      "headline": {
+        "forbidden_axioms_on_passed": 0,
+        "n": 120,
+        "observed_axioms_passed": {
+          "Quot.sound": 20,
+          "propext": 23
+        },
+        "pass1_passed": 23,
+        "pass1_rate": 0.1917,
+        "pass1_wilson_ci95": [
+          0.1313,
+          0.2712
+        ]
+      },
+      "model_id": "zai-org/GLM-5.4",
+      "params_b": null,
+      "provider": "Nebius Token Factory",
+      "rung": "Frontier",
+      "tag": "glm_5_4_thinking",
+      "track": "frontier_api"
+    }
+  ],
+  "prereg_sha256": {
+    "EXP-HALO-SCALE-01": "e1e38f8d4d9de948497b6c6a96b6ea2b9c4383d0ebf15fdea1908aa91ab25054",
+    "EXP-TI-SCALE-01": "17a7d806e72a7bdc290a636379aa83c46354a106a716fb5440374912587dda31"
+  },
+  "r5_oracle_selfcheck": {
+    "all_caught": true,
+    "caught": 14,
+    "false_pass_rate": 0.0,
+    "false_passes": 0,
+    "kernel_tripwires_caught": 3,
+    "kernel_tripwires_total": 3,
+    "total_attacks": 14
+  },
+  "recommended_stage3_base": {
+    "cached_on_volume": "wc-spec-scale-cache",
+    "model_id": "google/gemma-4-31B-it",
+    "pass1": "7/120",
+    "pass4": "15/120",
+    "pass_k2_repl": "20/120",
+    "track": "ft-gemma"
+  },
+  "schema": "wc_spec.scale_ladder_results.v1"
+}
