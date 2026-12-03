@@ -50,9 +50,11 @@ Per [`whitecircle/halo`](https://github.com/whitecircle/halo) (`competition` bra
 | [`docs/EVAL_AND_CONTAMINATION_PROTOCOL.md`](docs/EVAL_AND_CONTAMINATION_PROTOCOL.md) | 3-seed AWS-retrainable eval contract, zero-leak theorem generator spec, `R1–R5` anti-reward-hacking gate, and pluggable Lean harness adapter interface |
 | [`docs/DAY1_TO_DAY8_ROADMAP.md`](docs/DAY1_TO_DAY8_ROADMAP.md) | Day-by-day execution plan through `Dec 10 22:59 UTC` with Go/Kill gates and partner credit constraints |
 | [`docs/SYNTHESIS_ROADMAP.md`](docs/SYNTHESIS_ROADMAP.md) | Day-2 `HALO ⊗ SiliStack ⊗ WSP` synthesis (`P3/P4/P5`), `NO_FORCED_BRIDGE` walls, and collaborator harness onboarding checklist |
+| [`docs/CONVERGENCE_PR6_HADAMARD_GS.md`](docs/CONVERGENCE_PR6_HADAMARD_GS.md) | Unnormalized Gram-Schmidt, dyadic $H_4/H_{16}$ BF16 error diagnosis (`P4` `6.28e-05` floor), and `T2–T4` Pure-`Init` RLVR proof patterns |
+| [`experiments/INDEX.md`](experiments/INDEX.md) | Self-verifying experiment ledger across unbroken chain `Round 01 (Day-1 SFT)` -> `Round 02 (4B GRPO+P4)` -> `Round 02b (Scale Ladder 4B..31B..Frontier)` |
 | [`simulated_submission/`](simulated_submission/) | Exact `whitecircle/halo@competition` (`schema: 1`, `base_commit=2e91de0e3aab`) simulated submission manifest, recipe, and AWS 3-seed template |
 | [`scripts/check_submission_readiness.py`](scripts/check_submission_readiness.py) | Readiness gate (`<10 MB`/file, `<100 MB` diff, `0` new `pip` installs, exact `schema: 1` keys, `0` forbidden patterns) |
-| [`src/wc_spec/`](src/wc_spec/) | Day-2 modular synthesis operators: `r_lex_oracle.py` (`P5a`), `offline_grpo.py` + `riccati_halt.py` (`P5b`), `gauge_whitened_lora.py` (`P4`), `prefix_hoist_cache.py` (`P3`) |
+| [`src/wc_spec/`](src/wc_spec/) | Converged modular synthesis operators: `actgra_lora.py` (`GaugeWhitenedActGRA` + 4-bit `RoundingRemainder`), `anti_goodhart_gate.py` (KL/proxy-hull gate), `lean_prompts.py` (`rstation_p40` + `T3–T4` `1536`-tok budget), `grpo_tree_adapter.py` + `prefix_hoist_cache.py` (zero-copy `P3`), `gauge_whitened_lora.py` (`P4`), `r_lex_oracle.py` (`P5a`), `offline_grpo.py` + `riccati_halt.py` (`P5b`) |
 | [`src/wc_spec/eval/`](src/wc_spec/eval/) | Fresh 3-seed Pure-`Init` Lean `4.36.0` generator (`fresh_lean_gen.py`), live `R1–R5` anti-reward-hacking oracle (`lean_oracle.py`), and Day-1 eval runner (`run_day1_eval.py`) |
 | [`src/wc_spec/harnesses/`](src/wc_spec/harnesses/) | Typed collaborator `LeanHarnessAdapter` protocol (`protocol.py`), live `AletheiaPureInitAdapter`, and `<45 LoC` `ExternalSubprocessAdapter` (`aletheia_pure_init.py`) |
 | [`src/wc_spec/data/build_ground0_corpus.py`](src/wc_spec/data/build_ground0_corpus.py) | Zero-leak public `ground0`/`continuum`/`math0`/`transverse-interp`/`holoemit` corpus extractor with strict AST + 13-gram eval disjointness audit |
@@ -62,6 +64,7 @@ Per [`whitecircle/halo`](https://github.com/whitecircle/halo) (`competition` bra
 | [`results/DAY1_CORPUS_STATS.md`](results/DAY1_CORPUS_STATS.md) | Live Day-1 zero-leak `ground0` corpus extraction stats (`4,266` pure verified pairs, `0` AST / `0` 13-gram overlap) |
 | [`tests/test_spec_v1.py`](tests/test_spec_v1.py) | Deterministic `3x -I -B` / `-I -O -B` / `-I -B -W error` v1 verification suite |
 | [`tests/test_spec_synth_v2.py`](tests/test_spec_synth_v2.py) | Deterministic Day-2 `P3/P4/P5` CPU + live Lean `4.36.0` `R_lex` & submission-readiness parity suite |
+| [`tests/test_spec_converge_v3.py`](tests/test_spec_converge_v3.py) | Deterministic v3 convergence suite (`GaugeWhitenedActGRA`, `AntiGoodhartGate`, `rstation_p40` + `T4` budget, zero-copy `P3` `>1.2x` CPU speedup, Round-01 `verify.py`) |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Branching, PR verification, secret/size hygiene, and peer collaboration workflow |
 | [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/) | Structured templates for training proposals and collaborator Lean harness integrations |
 
@@ -70,9 +73,13 @@ Per [`whitecircle/halo`](https://github.com/whitecircle/halo) (`competition` bra
 ## Quickstart (CPU-Only Verification)
 
 ```bash
-# 1. Run deterministic v1 & Day-2 synthesis test suites (no external pip installs required)
+# 1. Run deterministic v1, v2, and v3 convergence test suites + self-verifying experiment rounds
 CUDA_VISIBLE_DEVICES="" PYTHONDONTWRITEBYTECODE=1 python3 -I -B tests/test_spec_v1.py
 CUDA_VISIBLE_DEVICES="" PYTHONDONTWRITEBYTECODE=1 python3 -I -B tests/test_spec_synth_v2.py
+CUDA_VISIBLE_DEVICES="" PYTHONDONTWRITEBYTECODE=1 python3 -I -B tests/test_spec_converge_v3.py
+CUDA_VISIBLE_DEVICES="" PYTHONDONTWRITEBYTECODE=1 python3 -I -B experiments/round_01_day1_sft_baseline/verify.py
+CUDA_VISIBLE_DEVICES="" PYTHONDONTWRITEBYTECODE=1 python3 -I -B experiments/round_02_day2_offline_grpo_p4_repl/verify.py
+CUDA_VISIBLE_DEVICES="" PYTHONDONTWRITEBYTECODE=1 python3 -I -B experiments/round_02_scale_ladder/verify.py
 CUDA_VISIBLE_DEVICES="" PYTHONDONTWRITEBYTECODE=1 python3 -I -B scripts/check_submission_readiness.py --repo . --yaml simulated_submission/submission_ft_lean.yaml
 
 # 2. Run live 3-seed Lean 4.36.0 benchmark + 14-attack R5 anti-cheat oracle
