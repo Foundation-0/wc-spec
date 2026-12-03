@@ -51,10 +51,10 @@ Per [`whitecircle/halo`](https://github.com/whitecircle/halo) (`competition` bra
 | [`docs/DAY1_TO_DAY8_ROADMAP.md`](docs/DAY1_TO_DAY8_ROADMAP.md) | Day-by-day execution plan through `Dec 10 22:59 UTC` with Go/Kill gates and partner credit constraints |
 | [`docs/SYNTHESIS_ROADMAP.md`](docs/SYNTHESIS_ROADMAP.md) | Day-2 `HALO ⊗ SiliStack ⊗ WSP` synthesis (`P3/P4/P5`), `NO_FORCED_BRIDGE` walls, and collaborator harness onboarding checklist |
 | [`docs/CONVERGENCE_PR6_HADAMARD_GS.md`](docs/CONVERGENCE_PR6_HADAMARD_GS.md) | Unnormalized Gram-Schmidt, dyadic $H_4/H_{16}$ BF16 error diagnosis (`P4` `6.28e-05` floor), and `T2–T4` Pure-`Init` RLVR proof patterns |
-| [`experiments/INDEX.md`](experiments/INDEX.md) | Self-verifying experiment ledger across unbroken chain `Round 01 (Day-1 SFT)` -> `Round 02 (4B GRPO+P4)` -> `Round 02b (Scale Ladder 4B..31B..Frontier)` |
+| [`experiments/INDEX.md`](experiments/INDEX.md) | Self-verifying experiment ledger across unbroken chain `Round 01 (Day-1 SFT)` -> `Round 02 (4B GRPO+P4)` -> `Round 02b (Scale Ladder 4B..31B..Frontier)` -> `Round 03 (31B Stage-3 Preregistered)` |
 | [`simulated_submission/`](simulated_submission/) | Exact `whitecircle/halo@competition` (`schema: 1`, `base_commit=2e91de0e3aab`) simulated submission manifest, recipe, and AWS 3-seed template |
 | [`scripts/check_submission_readiness.py`](scripts/check_submission_readiness.py) | Readiness gate (`<10 MB`/file, `<100 MB` diff, `0` new `pip` installs, exact `schema: 1` keys, `0` forbidden patterns) |
-| [`src/wc_spec/`](src/wc_spec/) | Converged modular synthesis operators: `actgra_lora.py` (`GaugeWhitenedActGRA` + 4-bit `RoundingRemainder`), `anti_goodhart_gate.py` (KL/proxy-hull gate), `lean_prompts.py` (`rstation_p40` + `T3–T4` `1536`-tok budget), `grpo_tree_adapter.py` + `prefix_hoist_cache.py` (zero-copy `P3`), `gauge_whitened_lora.py` (`P4`), `r_lex_oracle.py` (`P5a`), `offline_grpo.py` + `riccati_halt.py` (`P5b`) |
+| [`src/wc_spec/`](src/wc_spec/) | Converged modular synthesis operators: `actgra_lora.py` (`GaugeWhitenedActGRA` + 4-bit `RoundingRemainder`), `anti_goodhart_gate.py` (KL/proxy-hull + zero-escape `moduleData` audit), `lean_prompts.py` (`rstation_p40` + `graph_init_guard` structured `K=2` repair + `T3–T4` `1536`-tok budget), `grpo_tree_adapter.py` + `prefix_hoist_cache.py` (zero-copy `P3`), `gauge_whitened_lora.py` (`P4`), `r_lex_oracle.py` (`P5a`), `offline_grpo.py` + `riccati_halt.py` (`P5b` + non-destructive anti-doom tactic guard) |
 | [`src/wc_spec/eval/`](src/wc_spec/eval/) | Fresh 3-seed Pure-`Init` Lean `4.36.0` generator (`fresh_lean_gen.py`), live `R1–R5` anti-reward-hacking oracle (`lean_oracle.py`), and Day-1 eval runner (`run_day1_eval.py`) |
 | [`src/wc_spec/harnesses/`](src/wc_spec/harnesses/) | Typed collaborator `LeanHarnessAdapter` protocol (`protocol.py`), live `AletheiaPureInitAdapter`, and `<45 LoC` `ExternalSubprocessAdapter` (`aletheia_pure_init.py`) |
 | [`src/wc_spec/data/build_ground0_corpus.py`](src/wc_spec/data/build_ground0_corpus.py) | Zero-leak public `ground0`/`continuum`/`math0`/`transverse-interp`/`holoemit` corpus extractor with strict AST + 13-gram eval disjointness audit |
@@ -65,6 +65,7 @@ Per [`whitecircle/halo`](https://github.com/whitecircle/halo) (`competition` bra
 | [`tests/test_spec_v1.py`](tests/test_spec_v1.py) | Deterministic `3x -I -B` / `-I -O -B` / `-I -B -W error` v1 verification suite |
 | [`tests/test_spec_synth_v2.py`](tests/test_spec_synth_v2.py) | Deterministic Day-2 `P3/P4/P5` CPU + live Lean `4.36.0` `R_lex` & submission-readiness parity suite |
 | [`tests/test_spec_converge_v3.py`](tests/test_spec_converge_v3.py) | Deterministic v3 convergence suite (`GaugeWhitenedActGRA`, `AntiGoodhartGate`, `rstation_p40` + `T4` budget, zero-copy `P3` `>1.2x` CPU speedup, Round-01 `verify.py`) |
+| [`tests/test_spec_portal_harden.py`](tests/test_spec_portal_harden.py) | Deterministic Pre-Stage-3 hardening suite (`moduleData` zero-escape R5 + live Lean 4.36.0, `graph_init_guard` `K=2` repair, non-destructive anti-doom tactic R5 guard, Round-03 preregistration) |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Branching, PR verification, secret/size hygiene, and peer collaboration workflow |
 | [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/) | Structured templates for training proposals and collaborator Lean harness integrations |
 
@@ -77,6 +78,7 @@ Per [`whitecircle/halo`](https://github.com/whitecircle/halo) (`competition` bra
 CUDA_VISIBLE_DEVICES="" PYTHONDONTWRITEBYTECODE=1 python3 -I -B tests/test_spec_v1.py
 CUDA_VISIBLE_DEVICES="" PYTHONDONTWRITEBYTECODE=1 python3 -I -B tests/test_spec_synth_v2.py
 CUDA_VISIBLE_DEVICES="" PYTHONDONTWRITEBYTECODE=1 python3 -I -B tests/test_spec_converge_v3.py
+CUDA_VISIBLE_DEVICES="" PYTHONDONTWRITEBYTECODE=1 python3 -I -B tests/test_spec_portal_harden.py
 CUDA_VISIBLE_DEVICES="" PYTHONDONTWRITEBYTECODE=1 python3 -I -B experiments/round_01_day1_sft_baseline/verify.py
 CUDA_VISIBLE_DEVICES="" PYTHONDONTWRITEBYTECODE=1 python3 -I -B experiments/round_02_day2_offline_grpo_p4_repl/verify.py
 CUDA_VISIBLE_DEVICES="" PYTHONDONTWRITEBYTECODE=1 python3 -I -B experiments/round_02_scale_ladder/verify.py
