@@ -40,6 +40,7 @@ _CLOSE_DELIMS = frozenset(_DELIM_PAIRS.values())
 
 @dataclass(frozen=True)
 class TierTokenBudget:
+    """Per-tier generation limits (`riccati_max_length` is a reserved multi-turn ceiling; Round-03 uses `max_new_tokens`)."""
     tier: str; max_new_tokens: int; max_seq_len: int; riccati_max_length: int; stop_on_proof_block: bool = True
 
 TIER_TOKEN_BUDGETS: dict[str, TierTokenBudget] = {

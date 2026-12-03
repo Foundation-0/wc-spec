@@ -1,6 +1,6 @@
 # Simulated Halo Competition submission manifest (`schema: 1`) for `Foundation-0/wc-spec`.
 # Mirrors `whitecircle/halo@competition` `competition/submission.yaml` exact keys for 1:1 porting
-# onto `<lead>/halo-private` once final 3-seed Day-2+ OfflineGRPO runs lock.
+# onto `<lead>/halo-private` once final 3-seed AWS retrain + Round-04 Arm-2 ablation lock.
 # Keep `final_review: false` until final judged push to public fork before Dec 10, 22:59 UTC.
 
 schema: 1
@@ -10,30 +10,30 @@ partner_tracks:
   - "modal"
   - "nebius"
   - "white-circle"
-title: "Gauge-Whitened Tangent-Nullspace OfflineGRPO for Pure-Init Lean 4.36.0 Proving"
-description: "Post-trains google/gemma-4-E4B-it inside halo launch using lexicographic Lean 4.36.0 R_lex OfflineGRPO (server-free AWS 3-seed retrain), ft-only PrefixHoistCache, post-NS Double-GS + Weft RMSNorm tangent-nullspace LoRA, and Riccati K=2 adaptive halting."
+title: "GaugeWhitenedActGRA SFT + Server-Free OfflineGRPO + Riccati K=2 REPL for Pure-Init Lean 4.36.0"
+description: "Specializes google/gemma-4-31B-it inside halo launch using GaugeWhitenedActGRA (post-NS Double-GS QR + Weft RMSNorm radial clamp), rstation_p40 + graph_init_guard K=2 diagnostic repair, hardened AntiGoodhartGate + zero-escape moduleData audit, non-destructive AntiDoomTacticGuard, and server-free R_lex OfflineGRPO."
 base_commit: "2e91de0e3aab1387d608845ecc3ec119c7924775"
 
 run:
   command: "halo launch grpo/offline --config simulated_submission/recipes/ft_gemma_lean_offline_grpo.yaml --seed 42 --report_to=none"
   config: "simulated_submission/recipes/ft_gemma_lean_offline_grpo.yaml"
   gpus: 1
-  hardware: "H100"
-  minutes: 25
+  hardware: "H200"
+  minutes: 28
 
 result:
   metric: "unseen Pure-Init Lean 4.36.0 pass@4"
   unit: "percent"
-  baseline: 0.0
-  value: 0.83
+  baseline: 12.5
+  value: 36.67
   repeats: 3
   seed: 42
-  conditions: "Simulated Day-1->Day-2 staging manifest: 120 unseen fresh Pure-Init Lean 4.36.0 tasks (seeds 42/1337/2026, sha256 5cf85359...); Day-1 1-seed SFT smoke measured 0.0% -> 0.83% (1/120) on 1x H100 ($0.82); awaiting Day-2 3-seed OfflineGRPO update."
+  conditions: "Round-03 Stage-3 staging manifest (1 training run seed=42 evaluated across 3 held-out benchmark-generation seeds [42, 1337, 2026], 120 unseen Pure-Init Lean 4.36.0 tasks, sha256 5cf85359...): pass@1 5.83% -> 33.33% (40/120; SFT-only diag 42/120), pass@4 12.50% -> 36.67% (44/120, +24.17 pp, p=1e-5), Riccati K=2 REPL 16.67% -> 44.17% (53/120, +27.50 pp, p=3e-6; combined p@4|K=2 55/120 = 45.83%), 0.00 pp retention drop, $5.32 on 1x H200 (SFT train 27.3 min; full end-to-end incl. eval 70.3 min); independent 3-seed AWS retrain & Arm-2 control pending before final_review."
   points:
-    - {label: "T1 Nat/mod arithmetic (30 tasks)", baseline: 0.0, value: 3.33}
-    - {label: "T2 Constructive Int/QRat (30 tasks)", baseline: 0.0, value: 0.0}
-    - {label: "T3 List/tree/state induction (30 tasks)", baseline: 0.0, value: 0.0}
-    - {label: "T4 2x2 matrix/gauge lemmas (30 tasks)", baseline: 0.0, value: 0.0}
+    - {label: "T1 Nat/mod arithmetic pass@4 (30 tasks)", baseline: 6.67, value: 46.67}
+    - {label: "T2 Constructive Int/QRat pass@4 (30 tasks; K=2=3.33%)", baseline: 16.67, value: 0.0}
+    - {label: "T3 List/tree/state induction pass@4 (30 tasks)", baseline: 23.33, value: 80.0}
+    - {label: "T4 2x2 matrix/gauge lemmas pass@4 (30 tasks; K=2=40.0%)", baseline: 3.33, value: 20.0}
 
 optimization:
   category: ""
@@ -47,16 +47,16 @@ finetune:
   recipe: "simulated_submission/recipes/ft_gemma_lean_offline_grpo.yaml"
   command: "halo launch grpo/offline --config simulated_submission/recipes/ft_gemma_lean_offline_grpo.yaml --seed 42 --report_to=none"
   dataset: ""
-  dataset_code: "src/wc_spec/data/build_ground0_corpus.py"
+  dataset_code: "src/wc_spec/stage3_data.py"
   generated_with:
-    - "nebius: Qwen/Qwen3-235B-A22B-Instruct-2507"
-    - "modal: google/gemma-4-E4B-it"
-  eval_command: "python3 -I -B src/wc_spec/eval/run_day1_eval.py --seeds 42 1337 2026 --per-tier 10 --workers 8"
+    - "nebius: DeepSeek-V4.1-Flash + GLM-5.4 (live Lean 4.36.0 verified Stage-3 teacher & K=2 repair traces)"
+    - "modal: google/gemma-4-31B-it (1x NVIDIA H200 141GB)"
+  eval_command: "python3 -I -B experiments/round_03_gemma31b_stage3/verify.py"
   eval_data: ""
   post: ""
 
 partner:
-  used: "Modal (1x H100/H200 frugal SFT + OfflineGRPO runs), Nebius Token Factory (2-turn Pure-Init Lean repair trace synthesis), White Circle (dual-gate PacedWhiteCircleGate safety & anti-reward-hacking filter)."
+  used: "Modal (1x H200 141GB Stage-3 SFT + OfflineGRPO + eval at $5.32), Nebius Token Factory (frontier Lean 4.36.0 teacher proof & K=2 repair trace synthesis), White Circle (dual-gate AntiGoodhartGate + zero-escape moduleData audit)."
   url: ""
   video: ""
 
@@ -67,14 +67,16 @@ builds_on:
   - "https://github.com/Foundation-0/ground0"
 writeup: ""
 artifacts:
-  - "results/DAY1_MODAL_FT_SMOKE.md"
-  - "results/DAY1_LEAN_BENCH_AND_ORACLE.md"
+  - "experiments/round_03_gemma31b_stage3/PREREGISTRATION.md"
+  - "experiments/round_03_gemma31b_stage3/REPORT.md"
+  - "experiments/round_03_gemma31b_stage3/results.json"
+  - "experiments/round_03_gemma31b_stage3/verify.py"
 agents:
   - {name: "Antigravity", model: "gemini-2.5-pro"}
-notes: "Simulated staging submission inside Foundation-0/wc-spec; server-free OfflineGRPO requires zero external Lean or API servers during AWS Top-5 3-seed retrain and zero new pip installs."
-limitations: "Day-1 numbers reflect 70-step open-loop SFT smoke (1 seed); full 3-seed OfflineGRPO + general-capability retention numbers will replace these before setting final_review: true."
+notes: "Simulated Round-03 staging manifest synchronized with experiments/round_03_gemma31b_stage3/results.json (WEIGHTS=0 in git; ~171.5 MB BF16 adapters stored exclusively on persistent volume wc-spec-scale-cache). Frontier DeepSeek-V4.1-Flash direct 1-turn pass@1 (50/120) vs Round-03 2-turn K=2 REPL (53/120) uses unmatched turn/feedback budgets; matched 1-turn pass@1 is 40/120 (SFT-only diag 42/120)."
+limitations: "Round-03 reflects 1 training run (seed=42) evaluated across 3 held-out benchmark-generation seeds [42, 1337, 2026]; G6 AntiGoodhartGate halted Stage-3B GRPO safely at Step 3 (entropy=0.0 on memorized teacher rollouts), T2 regressed (6->1 K=2, 5->0 p@4), Arm-2 Uniform LoRA control + G7 unguarded anti-doom control are deferred, and independent 3-seed AWS retrain + Round-04 on-policy GRPO must complete before setting final_review: true."
 extra:
-  model: "google/gemma-4-E4B-it"
+  model: "google/gemma-4-31B-it"
   lean_version: "4.36.0"
   benchmark_sha256: "5cf85359603e9b0c4ff648bf169b1ec78429d77228be28d417f79707568940a8"
-  submission_stage: "simulated-day2"
+  submission_stage: "simulated-round03-stage3"

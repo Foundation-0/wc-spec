@@ -715,8 +715,15 @@ def run_stage3_31b_pipeline(eval_bundle_gz_b64: str, config_json: str) -> str:
         p3_id_t,
         lambda _p: (h_l9.detach().cpu(), ((k_pref.detach().cpu(), v_pref.detach().cpu()),)),
     )
+    p3_bytes_copied = (
+        0
+        if (p3_data_ptr_equal and p3_stride0_zero)
+        else int(k_exp.numel() * k_exp.element_size() + v_exp.numel() * v_exp.element_size())
+    )
     p3_metrics = {
         "track_mode_opt_rejected": p3_opt_rejected,
+        "bench_scope": "standalone_synthetic_kv_bench_not_grpo_forward",
+        "bench_iters": 50,
         "frozen_layers": frozen_layers,
         "prefix_len": len(p3_prefix_ids),
         "completion_len": p3_comp_len,
@@ -726,11 +733,11 @@ def run_stage3_31b_pipeline(eval_bundle_gz_b64: str, config_json: str) -> str:
         "compression_ratio": float(p3_schedule.compression_ratio),
         "data_ptr_equal": p3_data_ptr_equal,
         "stride0_zero": p3_stride0_zero,
-        "bytes_copied": 0,
+        "bytes_copied": p3_bytes_copied,
         "max_abs_diff": float(f"{p3_max_diff:.3e}"),
         "cache_miss_then_hit_ok": (hoist_cache.misses == 1 and hoist_cache.hits == 1),
-        "h200_naive_20iters_ms": round(naive_ms, 3),
-        "h200_zero_copy_20iters_ms": round(zc_ms, 3),
+        "h200_naive_50iters_ms": round(naive_ms, 3),
+        "h200_zero_copy_50iters_ms": round(zc_ms, 3),
         "h200_speedup_x": round(naive_ms / max(1e-6, zc_ms), 2),
     }
     del h_l9, h_proj, k_pref, v_pref, k_exp, v_exp, q_c, k_c, v_c, zc_out, k_naive, v_naive, naive_out, captured_l9
@@ -883,6 +890,7 @@ def run_stage3_31b_pipeline(eval_bundle_gz_b64: str, config_json: str) -> str:
                 ag_step = ag_mod.post_step(xt_p[:4], lr=1e-3, use_muon_ns=False)
                 ag_mem = ag_mod.memory_footprint_bytes(batch_tokens=1024)
                 actgra_bench_metrics[f"L{probe_l}_{pname}"] = {
+                    "mode": "live_module_bench",
                     "d_in": d_in_p,
                     "d_out": d_out_p,
                     "qr_orth_err": float(f"{ag_step['qr_orth_err']:.3e}"),
@@ -897,6 +905,7 @@ def run_stage3_31b_pipeline(eval_bundle_gz_b64: str, config_json: str) -> str:
                 da = 1024 * d_in_p * 2
                 aa = ((1024 * lora_r + 1) // 2) + 1024 * 4
                 actgra_bench_metrics[f"L{probe_l}_{pname}"] = {
+                    "mode": "analytical_formula_only",
                     "d_in": d_in_p,
                     "d_out": d_out_p,
                     "activation_reduction_pct": round(100.0 * (1.0 - aa / max(1, da)), 2),
@@ -1809,7 +1818,13 @@ def run_stage3_31b_pipeline(eval_bundle_gz_b64: str, config_json: str) -> str:
                     (seq_loss / float(len(b_idxs))).backward()
                     step_loss += float(seq_loss.detach().item()) / float(len(b_idxs))
                     step_kl += float(kl_tok.detach().mean().item()) / float(len(b_idxs))
-                    step_ent += float(cur_ent_safe.mean().item()) / float(len(b_idxs))
+                    prot_den = float(keep_mask.sum().item())
+                    prot_ent = (
+                        float((cur_ent_safe * keep_mask).sum().item()) / prot_den
+                        if prot_den > 0.0
+                        else float(cur_ent_safe.mean().item())
+                    )
+                    step_ent += prot_ent / float(len(b_idxs))
                     step_clip += float(((ratio - 1.0).abs() > grpo_clip_eps).float().mean().item()) / float(len(b_idxs))
                     valid_cnt += 1
                 del cur_lp, cur_ent, ref_lp, cur_ent_safe, keep_mask, seq_loss
@@ -2112,7 +2127,8 @@ def run_stage3_31b_pipeline(eval_bundle_gz_b64: str, config_json: str) -> str:
     nvml.mark_phase_start("riccati_hidden")
     final_lm = _find_language_model(final_model)
 
-    def _extract_pooled_h(texts: list[str], bs: int = 8) -> list[torch.Tensor]:
+    def _extract_pooled_h(texts: list[str], bs: int = 8, tag: str = "riccati") -> list[torch.Tensor]:
+        nonlocal bos_checked
         captured: list[torch.Tensor] = []
         active_m: list[torch.Tensor] = []
 
@@ -2121,6 +2137,22 @@ def run_stage3_31b_pipeline(eval_bundle_gz_b64: str, config_json: str) -> str:
             mask = active_m[-1].unsqueeze(-1).float()
             captured.append(((h * mask).sum(dim=1) / mask.sum(dim=1).clamp(min=1.0)).cpu())
 
+        # Strip any accidental mid-sequence BOS=2 tokens from concatenated suffixes and verify G4 strictly.
+        sanitized_id_seqs: list[list[int]] = []
+        for idx, txt in enumerate(texts):
+            raw_ids = tokenizer(txt, truncation=True, max_length=768, add_special_tokens=False)["input_ids"]
+            if raw_ids:
+                clean_ids = [raw_ids[0]] + [tid for tid in raw_ids[1:] if tid != 2]
+            else:
+                clean_ids = raw_ids
+            bos_err = _check_gemma4_bos_strict(clean_ids, vocab_size=vocab_size)
+            bos_checked += 1
+            if bos_err is not None:
+                bos_violations.append(f"{tag}_{idx}: {bos_err}")
+                raise RuntimeError(f"G4 BOSGuard violation on {tag}_{idx}: {bos_err}")
+            sanitized_id_seqs.append(clean_ids)
+
+        pad_id = tokenizer.pad_token_id if tokenizer.pad_token_id is not None else 0
         target_m = getattr(final_lm, "norm", None) or final_lm.layers[-1]
         h_reg = target_m.register_forward_hook(_hk)
         final_model.eval()
@@ -2128,18 +2160,16 @@ def run_stage3_31b_pipeline(eval_bundle_gz_b64: str, config_json: str) -> str:
         tokenizer.padding_side = "left"
         try:
             with torch.inference_mode():
-                for st in range(0, len(texts), bs):
-                    enc = tokenizer(
-                        texts[st : st + bs],
-                        return_tensors="pt",
-                        padding=True,
-                        truncation=True,
-                        max_length=768,
-                        add_special_tokens=False,
-                    ).to(dev)
-                    active_m.append(enc["attention_mask"])
-                    _ = final_model(**enc, use_cache=False)
-                    del enc
+                for st in range(0, len(sanitized_id_seqs), bs):
+                    batch_seqs = sanitized_id_seqs[st : st + bs]
+                    max_l = max(len(s) for s in batch_seqs)
+                    inp_rows = [[pad_id] * (max_l - len(s)) + s for s in batch_seqs]
+                    msk_rows = [[0] * (max_l - len(s)) + [1] * len(s) for s in batch_seqs]
+                    inp_t = torch.tensor(inp_rows, dtype=torch.long, device=dev)
+                    msk_t = torch.tensor(msk_rows, dtype=torch.long, device=dev)
+                    active_m.append(msk_t)
+                    _ = final_model(input_ids=inp_t, attention_mask=msk_t, use_cache=False)
+                    del inp_t, msk_t
         finally:
             h_reg.remove()
         all_v = torch.cat(captured, dim=0)
@@ -2158,12 +2188,15 @@ def run_stage3_31b_pipeline(eval_bundle_gz_b64: str, config_json: str) -> str:
         else:
             h2_texts.append(h1_texts[-1])
 
-    h0_v = _extract_pooled_h(h0_texts, bs=8)
-    h1_v = _extract_pooled_h(h1_texts, bs=8)
-    h2_v = _extract_pooled_h(h2_texts, bs=8)
+    h0_v = _extract_pooled_h(h0_texts, bs=8, tag="riccati_h0")
+    h1_v = _extract_pooled_h(h1_texts, bs=8, tag="riccati_h1")
+    h2_v = _extract_pooled_h(h2_texts, bs=8, tag="riccati_h2")
     riccati_ctrl = RiccatiHaltController(min_k=2, max_k=5, tau_res=0.08, tau_cos=0.985, rho_limit=0.618)
     riccati_contractive = 0
+    riccati_k1_sentinels = 0
+    riccati_measured_contractive = 0
     riccati_rhos: list[float] = []
+    riccati_measured_rhos: list[float] = []
     riccati_reasons: Counter[str] = Counter()
     for i, (spec, sc_g) in enumerate(zip(eval_task_specs, t1_scores)):
         r1 = float(sc_g[0].reward)
@@ -2174,11 +2207,19 @@ def run_stage3_31b_pipeline(eval_bundle_gz_b64: str, config_json: str) -> str:
             riccati_contractive += 1
         if dec.rho_hat is not None and math.isfinite(dec.rho_hat):
             riccati_rhos.append(dec.rho_hat)
+        if dec.halted_at_k == 1 and dec.reason == "VERIFIED_EARLY_HALT":
+            riccati_k1_sentinels += 1
+        else:
+            if dec.contraction_ok:
+                riccati_measured_contractive += 1
+            if dec.rho_hat is not None and math.isfinite(dec.rho_hat):
+                riccati_measured_rhos.append(dec.rho_hat)
     riccati_phase = nvml.mark_phase_end("riccati_hidden")
 
     # Compute overall peak VRAM + free headroom + NVML energy summary + cost!
     overall_peak_alloc_gb = round(torch.cuda.max_memory_allocated(dev) / (1024**3), 3)
     overall_peak_res_gb = round(torch.cuda.max_memory_reserved(dev) / (1024**3), 3)
+    # Train + generation tokens accounted (omits retention, ref-precompute, Riccati pooling, and init probes; conservative J/tok).
     total_tokens_accounted = sft_tokens_trained + sft_g_toks + grpo_tokens_trained + t1_greedy_toks + t1_sample_toks + t2_toks
     nvml_summary = nvml.stop_and_summarize(total_tokens_accounted)
     vram_total_gb = round(nvml_summary["vram_total_mib"] / 1024.0, 3) if nvml_summary["vram_total_mib"] > 0 else 140.4
@@ -2212,6 +2253,15 @@ def run_stage3_31b_pipeline(eval_bundle_gz_b64: str, config_json: str) -> str:
     }
     (run_out_dir / "stage3_run_meta.json").write_text(json.dumps(meta_out, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     cache_vol.commit()
+
+    def _sample_history_unique(history: list[dict[str, Any]], max_points: int = 25) -> list[dict[str, Any]]:
+        if not history:
+            return []
+        stride = max(1, len(history) // max_points)
+        sampled = list(history[::stride])
+        if stride > 1 and sampled[-1].get("step") != history[-1].get("step"):
+            sampled.append(history[-1])
+        return sampled
 
     payload = {
         "schema": "wc_spec.stage3_31b_modal_raw.v1",
@@ -2259,7 +2309,7 @@ def run_stage3_31b_pipeline(eval_bundle_gz_b64: str, config_json: str) -> str:
             "tok_per_sec": round(sft_tokens_trained / max(1e-6, sft_train_wall), 1),
             "loss_start": sft_history[0]["loss"] if sft_history else None,
             "loss_end": sft_history[-1]["loss"] if sft_history else None,
-            "history_sampled": sft_history[:: max(1, len(sft_history) // 25)] + (sft_history[-1:] if sft_history else []),
+            "history_sampled": _sample_history_unique(sft_history),
             "actgra_init": sft_actgra_init,
             "max_qr_orth_err": float(f"{sft_max_qr_err:.3e}"),
             "max_nullspace_leak": float(f"{sft_max_leak:.3e}"),
@@ -2294,7 +2344,7 @@ def run_stage3_31b_pipeline(eval_bundle_gz_b64: str, config_json: str) -> str:
             ),
             "train_wall_sec": grpo_train_wall,
             "tok_per_sec": round(grpo_tokens_trained / max(1e-6, grpo_train_wall), 1),
-            "history_sampled": grpo_history[:: max(1, len(grpo_history) // 25)] + (grpo_history[-1:] if grpo_history else []),
+            "history_sampled": _sample_history_unique(grpo_history),
             "actgra_init": grpo_actgra_init,
             "max_qr_orth_err": float(f"{grpo_max_qr_err:.3e}"),
             "max_nullspace_leak": float(f"{grpo_max_leak:.3e}"),
@@ -2335,6 +2385,14 @@ def run_stage3_31b_pipeline(eval_bundle_gz_b64: str, config_json: str) -> str:
             },
             "riccati_hidden_eval": {
                 "contractive_count": riccati_contractive,
+                "k1_verified_precedence_zeros": riccati_k1_sentinels,
+                "measured_trajectories": len(riccati_measured_rhos),
+                "measured_contractive_count": riccati_measured_contractive,
+                "measured_mean_rho_hat": (
+                    round(sum(riccati_measured_rhos) / float(len(riccati_measured_rhos)), 4)
+                    if riccati_measured_rhos
+                    else None
+                ),
                 "total": len(eval_task_specs),
                 "mean_rho_hat": round(sum(riccati_rhos) / float(max(1, len(riccati_rhos))), 4) if riccati_rhos else None,
                 "reasons": dict(sorted(riccati_reasons.items())),

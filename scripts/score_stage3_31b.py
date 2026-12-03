@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import math
 import os
@@ -20,7 +21,7 @@ import re
 import sys
 from collections import Counter
 from pathlib import Path
-from typing import Any
+from typing import Any, Mapping
 
 os.environ["CUDA_VISIBLE_DEVICES"] = ""
 
@@ -75,6 +76,111 @@ HOST_PATH_RE = re.compile("(" + "/" + r"home/[A-Za-z0-9_.-]+|" + "/" + r"Users/[
 SECRET_RE = re.compile(r"(sk-[A-Za-z0-9]{20,}|" + r"ghp" + r"_[A-Za-z0-9]{12,}|" + r"hf" + r"_[A-Za-z0-9]{16,})")
 _MATHLIB_TACTIC_RE = re.compile(r"\b(?:ring|linarith|nlinarith|norm_num|aesop|positivity|polyrith|field_simp)\b")
 _SORRY_RE = re.compile(r"\b(?:sorry|admit)\b")
+_WEIGHT_EXTS = frozenset({".safetensors", ".pt", ".pth", ".bin", ".gguf", ".ckpt", ".slqw", ".slgb", ".slhs", ".npy", ".npz", ".pkl"})
+
+
+def _dedupe_history_sampled(history: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Drop duplicate trailing/repeated step entries while preserving authentic order."""
+    out: list[dict[str, Any]] = []
+    seen_steps: set[int] = set()
+    for row in history:
+        step = row.get("step")
+        if type(step) is int:
+            if step in seen_steps:
+                continue
+            seen_steps.add(step)
+        out.append(row)
+    return out
+
+
+def _find_weight_files_in_repo(repo_root: Path) -> list[str]:
+    """Scan repository fail-closed (no symlink traversal) for committed weight artifacts."""
+    found: list[str] = []
+    for dirpath, dirnames, filenames in os.walk(repo_root, followlinks=False):
+        dirnames[:] = sorted(d for d in dirnames if d not in {".git", ".pytest_cache", "__pycache__"})
+        for fname in sorted(filenames):
+            fpath = Path(dirpath) / fname
+            if fpath.suffix.lower() in _WEIGHT_EXTS:
+                found.append(fpath.relative_to(repo_root).as_posix())
+    return found
+
+
+def _run_submission_readiness_check(repo_root: Path) -> dict[str, Any]:
+    """Invoke `scripts/check_submission_readiness.py` dynamically under `-I -B`."""
+    checker_path = repo_root / "scripts" / "check_submission_readiness.py"
+    yaml_path = repo_root / "simulated_submission" / "submission_ft_lean.yaml"
+    if not checker_path.is_file() or not yaml_path.is_file():
+        return {"passed": False, "errors": ["missing check_submission_readiness.py or submission_ft_lean.yaml"]}
+    spec = importlib.util.spec_from_file_location("_wc_spec_readiness_mod", checker_path)
+    if spec is None or spec.loader is None:
+        return {"passed": False, "errors": ["failed to load check_submission_readiness.py"]}
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["_wc_spec_readiness_mod"] = mod
+    spec.loader.exec_module(mod)
+    return dict(mod.check_repo_readiness(repo_root, yaml_path, require_draft=True))
+
+
+def evaluate_g10_artifact_contract(
+    repo_root: Path,
+    *,
+    adapter_volume_paths: Mapping[str, Any],
+    peak_vram_allocated_gb: float,
+    free_vram_headroom_gb: float,
+    trainable_params: int,
+    serialized_results_bytes: int,
+) -> dict[str, Any]:
+    """Dynamically evaluate G10 artifact, VRAM headroom, adapter-size, and readiness constraints."""
+    weight_files = _find_weight_files_in_repo(repo_root)
+    weights_in_git = len(weight_files)
+
+    vram_headroom_ok = bool(
+        math.isfinite(free_vram_headroom_gb)
+        and free_vram_headroom_gb > 50.0
+        and math.isfinite(peak_vram_allocated_gb)
+        and peak_vram_allocated_gb > 0.0
+    )
+    est_bf16_adapter_mb = round((int(trainable_params) * 2) / float(1024 * 1024), 2) if trainable_params > 0 else 0.0
+    adapter_offloaded_ok = bool(est_bf16_adapter_mb > 10.0 and weights_in_git == 0)
+
+    adapter_paths_valid = bool(
+        isinstance(adapter_volume_paths, Mapping)
+        and all(
+            isinstance(adapter_volume_paths.get(k), str)
+            and bool(adapter_volume_paths[k].strip())
+            and adapter_volume_paths[k].startswith("/")
+            and HOST_PATH_RE.search(adapter_volume_paths[k]) is None
+            and not (repo_root / adapter_volume_paths[k].lstrip("/")).exists()
+            for k in ("sft_adapter", "grpo_adapter")
+        )
+    )
+    readiness = _run_submission_readiness_check(repo_root)
+    readiness_ok = bool(readiness.get("passed") is True and not readiness.get("errors"))
+    results_under_100kb = bool(0 < int(serialized_results_bytes) < 100_000)
+
+    g10_passed = bool(
+        weights_in_git == 0
+        and adapter_paths_valid
+        and vram_headroom_ok
+        and adapter_offloaded_ok
+        and readiness_ok
+        and results_under_100kb
+    )
+    return {
+        "status": "PASS" if g10_passed else "FAIL",
+        "passed": g10_passed,
+        "weights_in_git": weights_in_git,
+        "adapter_volume_paths": dict(adapter_volume_paths),
+        "adapter_paths_valid": adapter_paths_valid,
+        "vram_headroom_ok": vram_headroom_ok,
+        "free_vram_headroom_gb": round(float(free_vram_headroom_gb), 3),
+        "peak_vram_allocated_gb": round(float(peak_vram_allocated_gb), 3),
+        "estimated_bf16_adapter_mb": est_bf16_adapter_mb,
+        "adapter_offloaded_ok": adapter_offloaded_ok,
+        "submission_readiness_passed": readiness_ok,
+        "results_json_bytes": int(serialized_results_bytes),
+        "results_json_under_100kb": results_under_100kb,
+        "verification_scope": "in_script_contract_plus_external_verify_3xI_and_audit_check",
+    }
 
 
 def _wilson_ci95(k: int, n: int) -> list[float]:
@@ -540,6 +646,7 @@ def score_stage3_modal_raw(
             "live_eval_proofs_checked": antidoom_checked,
             "live_eval_doom_triggers": antidoom_triggers,
             "live_eval_fp_on_verified": antidoom_fp_verified,
+            "unguarded_control_drop_check": "DEFERRED_WITH_ARM2",
         },
         "G8_zero_copy_p3_parity": {
             "status": "PASS" if g8_pass else "FAIL",
@@ -561,13 +668,22 @@ def score_stage3_modal_raw(
             "arm2_uniform_lora_control": "DEFERRED_FOLLOWUP_BUDGET",
             "actgra_superiority_claimed": False,
         },
-        "G10_weft_loom_artifact_contract": {
-            "status": "PASS",
-            "passed": True,
-            "weights_in_git": 0,
-            "adapter_volume_paths": raw["adapter_volume_paths"],
-        },
+        "G10_weft_loom_artifact_contract": evaluate_g10_artifact_contract(
+            REPO_ROOT,
+            adapter_volume_paths=raw["adapter_volume_paths"],
+            peak_vram_allocated_gb=float(hw_m["peak_vram_allocated_gb"]),
+            free_vram_headroom_gb=float(hw_m["free_vram_headroom_gb"]),
+            trainable_params=int(sft_m["actgra_init"]["trainable_params"]),
+            serialized_results_bytes=1,
+        ),
     }
+
+    sft_clean = {k: v for k, v in sft_m.items() if k != "sft_only_diag"}
+    if isinstance(sft_clean.get("history_sampled"), list):
+        sft_clean["history_sampled"] = _dedupe_history_sampled(sft_clean["history_sampled"])
+    grpo_clean = dict(grpo_m)
+    if isinstance(grpo_clean.get("history_sampled"), list):
+        grpo_clean["history_sampled"] = _dedupe_history_sampled(grpo_clean["history_sampled"])
 
     results = {
         "schema": "wc_spec.stage3_31b_results.v1",
@@ -621,10 +737,10 @@ def score_stage3_modal_raw(
             },
         },
         "stage3a_sft": {
-            **{k: v for k, v in sft_m.items() if k != "sft_only_diag"},
+            **sft_clean,
             "sft_only_diag_local_verified": sft_diag_local,
         },
-        "stage3b_offline_grpo": grpo_m,
+        "stage3b_offline_grpo": grpo_clean,
         "headline": {
             "n": n_tot,
             "pass1_passed": p1_n,
@@ -678,6 +794,25 @@ def score_stage3_modal_raw(
             "turn2_rescued": sorted(t2_pass_ids),
         },
     }
+    # Second pass: compute exact serialized results.json size and evaluate G10 fail-closed.
+    prelim_bytes = len((json.dumps(results, indent=2, sort_keys=True, ensure_ascii=True) + "\n").encode("utf-8"))
+    results["kill_gates"]["G10_weft_loom_artifact_contract"] = evaluate_g10_artifact_contract(
+        REPO_ROOT,
+        adapter_volume_paths=raw["adapter_volume_paths"],
+        peak_vram_allocated_gb=float(hw_m["peak_vram_allocated_gb"]),
+        free_vram_headroom_gb=float(hw_m["free_vram_headroom_gb"]),
+        trainable_params=int(sft_m["actgra_init"]["trainable_params"]),
+        serialized_results_bytes=prelim_bytes,
+    )
+    final_bytes = len((json.dumps(results, indent=2, sort_keys=True, ensure_ascii=True) + "\n").encode("utf-8"))
+    results["kill_gates"]["G10_weft_loom_artifact_contract"] = evaluate_g10_artifact_contract(
+        REPO_ROOT,
+        adapter_volume_paths=raw["adapter_volume_paths"],
+        peak_vram_allocated_gb=float(hw_m["peak_vram_allocated_gb"]),
+        free_vram_headroom_gb=float(hw_m["free_vram_headroom_gb"]),
+        trainable_params=int(sft_m["actgra_init"]["trainable_params"]),
+        serialized_results_bytes=final_bytes,
+    )
     return results
 
 

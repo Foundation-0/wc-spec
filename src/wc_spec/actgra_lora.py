@@ -119,7 +119,7 @@ class GaugeWhitenedActGRA(nn.Module):
         _, _, vh = torch.linalg.svd((omega @ x_null) @ proj, full_matrices=False)
         q_new = double_gs_qr(project_post_ns_double_gs(vh[:rank, :].contiguous(), self.q_keep).T)
         self.m_bf16.copy_((self.m_bf16.float() @ (q_old.T @ q_new)).to(torch.bfloat16)); self.q_basis.copy_(q_new)
-        return float(torch.linalg.matrix_norm(self.q_basis.T @ self.q_keep).item())
+        return float(torch.linalg.matrix_norm(self.q_basis.double().T @ self.q_keep.double()).item())
 
     @torch.no_grad()
     def post_step(self, x_probe: torch.Tensor, *, lr: float = 1e-2, beta1: float = 0.9, beta2: float = 0.999, use_muon_ns: bool = False, generator: torch.Generator | None = None) -> dict[str, float]:
@@ -135,7 +135,7 @@ class GaugeWhitenedActGRA(nn.Module):
         self.lora_b.copy_(b_clamped)
         eye_r = torch.eye(self.q_basis.shape[1], dtype=torch.float64, device=self.q_basis.device)
         qr_err = float(torch.linalg.matrix_norm(self.q_basis.double().T @ self.q_basis.double() - eye_r).item())
-        leak = float(torch.linalg.matrix_norm(self.q_basis.T @ self.q_keep).item()) / max(float(self.q_basis.norm().item()), 1e-12)
+        leak = float(torch.linalg.matrix_norm(self.q_basis.double().T @ self.q_keep.double()).item()) / max(float(self.q_basis.double().norm().item()), 1e-12)
         u0 = self.h0_anchor.double() / float(torch.linalg.vector_norm(self.h0_anchor.double()).item())
         rad_cos = float(torch.linalg.vector_norm(u0 @ self.lora_b.double()).item()) / max(float(torch.linalg.matrix_norm(self.lora_b.double()).item()), 1e-12)
         return {"qr_orth_err": qr_err, "nullspace_leak": leak, "radial_cos": rad_cos, "eta_post": eta_post, "s_eta": s_eta}

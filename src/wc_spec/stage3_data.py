@@ -158,7 +158,12 @@ def verify_stage3_zero_contamination(
     corpus_dir: Path,
     eval_statements: Sequence[str],
 ) -> dict[str, Any]:
-    """Verify exact 0 AST matches and 0 13-gram overlaps across ALL Stage-3 training shards vs eval."""
+    """Verify exact 0 AST matches and 0 13-gram overlaps across all 5 Stage-3 training-bearing shards vs eval.
+
+    Note: `verify_stage3_corpus_manifest` checks SHA-256 integrity across all 8 manifest artifacts;
+    only the 5 training-bearing shards below enter SFT/GRPO loaders (the remaining 3 manifest files
+    are non-training auxiliary artifacts excluded from training loaders).
+    """
     from wc_spec.eval.model_eval import extract_lean_proof as _unused  # noqa: F401
     from wc_spec.eval.lean_oracle import check_contamination
 

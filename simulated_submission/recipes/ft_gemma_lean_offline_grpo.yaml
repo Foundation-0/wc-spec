@@ -1,12 +1,14 @@
-# Server-free AWS-safe OfflineGRPO recipe for `ft-gemma` (Pure-Init Lean 4.36.0).
+# Server-free AWS-safe Stage-3 SFT + OfflineGRPO recipe for `ft-gemma` (Pure-Init Lean 4.36.0).
+# Synchronized with Round-03 (`EXP-HALO-STAGE3-31B`, `google/gemma-4-31B-it`, `1x H200`).
 # Zero live Lean/API servers required at retrain time; zero extra pip installs.
-model_id: "google/gemma-4-E4B-it"
+model_id: "google/gemma-4-31B-it"
 trainer: "grpo/offline"
 reference_mode: "ADAPTERS_OFF"
 report_to: "none"
 seed: 42
-max_seq_len: 1024
-group_size: 4
+gradient_checkpointing: true
+max_seq_len: 2304
+group_size: 8
 drop_degenerate_groups: true
 bos_contract:
   bos_token_id: 2
@@ -16,12 +18,30 @@ prefix_hoist:
   enabled: true
   track_mode: "ft"
   frozen_prefix_layers: 10
+  bench_scope: "standalone_microbench_v3"
 lora:
   rank: 16
   alpha: 32
+  freeze_layers: "0..9"
+  adapted_layers: "10..59"
   henrici_exclude_kv_from_layer: 15
   post_ns_double_gs: true
   weft_eta_max: 0.04
+anti_goodhart_gate:
+  kl_cap: 1.5
+  tactic_kl_cap: 1.5
+  min_protected_entropy: 0.05
+  zero_escape_module_data: true
+anti_doom_guard:
+  enabled: true
+rstation_p40:
+  enabled: true
+  graph_init_guard: true
+  tier_max_new_tokens:
+    T1: 512
+    T2: 768
+    T3: 1536
+    T4: 1536
 protected_tokens:
   - "by"
   - ":="
