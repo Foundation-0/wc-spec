@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wc-spec"
+version = "0.1.0"
+description = "Contamination-proof Pure-Init Lean 4.36.0 benchmark, R1-R5 anti-reward-hacking oracle, collaborator harness adapters, and HALO 1.3.0 3-seed post-training guards."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "Apache-2.0" }
+dependencies = []
+
+[project.optional-dependencies]
+cloud = ["modal>=0.73.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -1,0 +1,114 @@
+{
+  "all_lean_declarations_seen": 8975,
+  "by_kind": {
+    "theorem": 4266
+  },
+  "by_package": {
+    "affine-zpoly-counterexample": 61,
+    "continuum-core": 228,
+    "coxeter-pi-dichotomy-nonade": 248,
+    "exact-bareiss-diagdom-psd": 20,
+    "galactic-shadow-duality": 20,
+    "gl-gauge-theory": 148,
+    "holoemit/lean": 66,
+    "integer-mult": 34,
+    "isp-pure-init": 305,
+    "kahler-schur-ptkrein": 266,
+    "lattice-isotropy-upgrade": 569,
+    "nimbus-sheaf-lean": 227,
+    "pi-packing-covering-dichotomy": 219,
+    "pure-init-physics-pack": 316,
+    "s75-vp-vnp-mechanism-tomography": 15,
+    "s76-circular-pc-loop-schur-holonomy": 21,
+    "s81-motifbench-esmfold-grafting-duality": 15,
+    "s82-vpvnp-cross-field-propagation": 11,
+    "schur-omitted-gauge-invariance": 39,
+    "schur-steklov-galois": 227,
+    "sm86-workqueue-verifier": 89,
+    "spectral-combinatorial-exact-witnesses": 12,
+    "taylor-tower-ad-schur-inertia": 55,
+    "transverse-dag-theory": 113,
+    "transverse-interp/polymer-lean": 201,
+    "trig-creal": 628,
+    "ultrametric-tensor-rank-witnesses": 24,
+    "wall-breaker-adelic": 89
+  },
+  "by_repo": {
+    "Foundation-0/continuum": 3806,
+    "Foundation-0/math0": 193,
+    "Moissanite-Labs/holoemit": 66,
+    "Moissanite-Labs/transverse-interp": 201
+  },
+  "by_tier": {
+    "T1_arith_mod": 282,
+    "T2_algebra_qrat": 1230,
+    "T3_inductive_struct": 1014,
+    "T4_matrix_gauge_spectral": 1740
+  },
+  "corpus_fingerprint_sha256": "9c246472e17338226d089e7b437898e433b07f3dff9dbe130807ca2fbddeb341",
+  "duplicates_dropped": 1740,
+  "eval_disjointness_audit": {
+    "corpus_count": 4266,
+    "eval_count": 120,
+    "eval_problems": 120,
+    "eval_seeds": [
+      42,
+      1337,
+      2026
+    ],
+    "exact_ast_matches": 0,
+    "matched_eval_indices": [],
+    "ngram_overlaps": 0,
+    "ngram_size": 13,
+    "zero_leak_pass": true
+  },
+  "ground0_manifest": {
+    "indexed_theorem_count_sum": 2610,
+    "lean_manifest_entries": 32,
+    "present": true,
+    "total_manifest_entries": 83
+  },
+  "impure_skipped": 0,
+  "no_proof_skipped": 106,
+  "public_repos_scanned": [
+    "Foundation-0/continuum",
+    "Foundation-0/math0",
+    "Moissanite-Labs/holoemit",
+    "Moissanite-Labs/transverse-interp"
+  ],
+  "pure_verified_pairs": 4266,
+  "schema": "wc_spec.day1_corpus_stats.v1",
+  "theorem_lemma_raw": 6112,
+  "token_length_distribution": {
+    "mean_total_tokens": 212.1,
+    "proof_tokens": {
+      "max": 8173,
+      "min": 1,
+      "p25": 14,
+      "p50": 39,
+      "p75": 141,
+      "p90": 421,
+      "p99": 2002
+    },
+    "statement_tokens": {
+      "max": 493,
+      "min": 4,
+      "p25": 21,
+      "p50": 31,
+      "p75": 47,
+      "p90": 77,
+      "p99": 182
+    },
+    "total_tokens": {
+      "max": 8231,
+      "min": 7,
+      "p25": 43,
+      "p50": 78,
+      "p75": 197,
+      "p90": 492,
+      "p99": 2055
+    }
+  },
+  "unique_lean_files": 165,
+  "unique_packages": 28
+}

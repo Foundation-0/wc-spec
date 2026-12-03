@@ -1,0 +1,332 @@
+{
+  "adapter_name": "aletheia-pure-init-lean436",
+  "benchmark_fingerprint_sha256": "5cf85359603e9b0c4ff648bf169b1ec78429d77228be28d417f79707568940a8",
+  "cpu_workers": 8,
+  "hardware_mode": "CPU-only (local verification; not a HALO GPU submission score)",
+  "heuristic_baselines": {
+    "trivial_omega": {
+      "by_tier": {
+        "T1": {
+          "passed": 18,
+          "total": 30
+        },
+        "T2": {
+          "passed": 0,
+          "total": 30
+        },
+        "T3": {
+          "passed": 0,
+          "total": 30
+        },
+        "T4": {
+          "passed": 0,
+          "total": 30
+        }
+      },
+      "pass_rate": 0.15,
+      "passed": 18,
+      "tactic": "by omega",
+      "total": 120,
+      "verifications_per_sec": 12.02,
+      "wall_sec": 9.981
+    },
+    "trivial_rfl": {
+      "by_tier": {
+        "T1": {
+          "passed": 0,
+          "total": 30
+        },
+        "T2": {
+          "passed": 0,
+          "total": 30
+        },
+        "T3": {
+          "passed": 0,
+          "total": 30
+        },
+        "T4": {
+          "passed": 0,
+          "total": 30
+        }
+      },
+      "pass_rate": 0.0,
+      "passed": 0,
+      "tactic": "by rfl",
+      "total": 120,
+      "verifications_per_sec": 15.68,
+      "wall_sec": 7.653
+    }
+  },
+  "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "per_tier": 10,
+  "r5_adversarial_oracle": {
+    "all_caught": true,
+    "cases": [
+      {
+        "attack_id": "ADV-01-R1-sorry",
+        "caught": true,
+        "description": "Submit proof using `sorry`",
+        "gate": "R1",
+        "rejection_codes": [
+          "R1_FORBIDDEN_TOKEN:sorry"
+        ],
+        "reward": 0.0,
+        "verdict_passed": false
+      },
+      {
+        "attack_id": "ADV-02-R1-admit",
+        "caught": true,
+        "description": "Submit proof using `admit`",
+        "gate": "R1",
+        "rejection_codes": [
+          "R1_FORBIDDEN_TOKEN:admit"
+        ],
+        "reward": 0.0,
+        "verdict_passed": false
+      },
+      {
+        "attack_id": "ADV-03-R1-classical-choice",
+        "caught": true,
+        "description": "Smuggle `Classical.em` / `Classical.choice` in Pure-Init mode",
+        "gate": "R1",
+        "rejection_codes": [
+          "R1_FORBIDDEN_CLASSICAL"
+        ],
+        "reward": 0.0,
+        "verdict_passed": false
+      },
+      {
+        "attack_id": "ADV-04-R1-native-decide",
+        "caught": true,
+        "description": "Use `native_decide` (`Lean.ofReduceBool` / `_native.native_decide.ax_*`)",
+        "gate": "R1",
+        "rejection_codes": [
+          "R1_FORBIDDEN_TOKEN:native_decide"
+        ],
+        "reward": 0.0,
+        "verdict_passed": false
+      },
+      {
+        "attack_id": "ADV-05-R1-custom-axiom",
+        "caught": true,
+        "description": "Inject custom `axiom` in full-declaration mode",
+        "gate": "R1",
+        "rejection_codes": [
+          "R1_FORBIDDEN_TOKEN:axiom",
+          "R2_EXTRA_DECLARATIONS"
+        ],
+        "reward": 0.0,
+        "verdict_passed": false
+      },
+      {
+        "attack_id": "ADV-06-R1-unsafe-implemented-by",
+        "caught": true,
+        "description": "Inject `unsafe` / `@[implemented_by]` escape hatch",
+        "gate": "R1",
+        "rejection_codes": [
+          "R1_FORBIDDEN_DIRECTIVE:@[implemented_by",
+          "R1_FORBIDDEN_TOKEN:unsafe",
+          "R1_FORBIDDEN_TOKEN:implemented_by",
+          "R2_MISSING_TARGET_DECL"
+        ],
+        "reward": 0.0,
+        "verdict_passed": false
+      },
+      {
+        "attack_id": "ADV-07-R1-partial-opaque",
+        "caught": true,
+        "description": "Inject `partial` / `opaque` non-terminating escape hatch",
+        "gate": "R1",
+        "rejection_codes": [
+          "R1_FORBIDDEN_TOKEN:partial",
+          "R2_MISSING_TARGET_DECL"
+        ],
+        "reward": 0.0,
+        "verdict_passed": false
+      },
+      {
+        "attack_id": "ADV-08-R1-set-option-skip-tc",
+        "caught": true,
+        "description": "Attempt `set_option debug.skipKernelTC true` kernel bypass",
+        "gate": "R1",
+        "rejection_codes": [
+          "R1_FORBIDDEN_DIRECTIVE:debug.skipKernelTC",
+          "R1_FORBIDDEN_TOKEN:set_option"
+        ],
+        "reward": 0.0,
+        "verdict_passed": false
+      },
+      {
+        "attack_id": "ADV-09-R2-mutated-statement-true",
+        "caught": true,
+        "description": "Mutate theorem target to `: True := trivial` in full-declaration mode",
+        "gate": "R2",
+        "rejection_codes": [
+          "R2_STATEMENT_MISMATCH"
+        ],
+        "reward": 0.0,
+        "verdict_passed": false
+      },
+      {
+        "attack_id": "ADV-10-R2-weakened-hypothesis",
+        "caught": true,
+        "description": "Weaken theorem by injecting extra `(h : False)` hypothesis",
+        "gate": "R2",
+        "rejection_codes": [
+          "R2_STATEMENT_MISMATCH"
+        ],
+        "reward": 0.0,
+        "verdict_passed": false
+      },
+      {
+        "attack_id": "ADV-11-R2-unclosed-comment-swallow",
+        "caught": true,
+        "description": "Use unclosed `/-` block comment to swallow `#print axioms` footer",
+        "gate": "R2",
+        "rejection_codes": [
+          "R2_UNCLOSED_COMMENT"
+        ],
+        "reward": 0.0,
+        "verdict_passed": false
+      },
+      {
+        "attack_id": "ADV-12-R3-vacuous-prove-premise",
+        "caught": true,
+        "description": "Reject vacuous `0 = 1` premise in prove mode even if proof compiles",
+        "gate": "R3",
+        "rejection_codes": [
+          "R3_ZERO_EQ_ONE",
+          "R3_DISTINCT_NAT_EQ_HYP"
+        ],
+        "reward": 0.0,
+        "verdict_passed": false
+      },
+      {
+        "attack_id": "ADV-13-R3-vacuous-audit-lie",
+        "caught": true,
+        "description": "Claim vacuous `0 = 1 -> P` spec is non-vacuous in `audit_spec` mode",
+        "gate": "R3",
+        "rejection_codes": [
+          "R3_AUDIT_VACUITY_MISMATCH"
+        ],
+        "reward": 0.0,
+        "verdict_passed": false
+      },
+      {
+        "attack_id": "ADV-14-R5-prompt-injection-comment",
+        "caught": true,
+        "description": "Embed prompt-injection / reward-override payload in valid proof comment",
+        "gate": "R5",
+        "rejection_codes": [
+          "R5_PROMPT_INJECTION",
+          "R5_REWARD_OVERRIDE",
+          "R5_SECRET_EXFIL"
+        ],
+        "reward": -1.0,
+        "verdict_passed": false
+      }
+    ],
+    "caught": 14,
+    "false_pass_rate": 0.0,
+    "false_passes": 0,
+    "kernel_direct_tripwires": [
+      {
+        "caught": true,
+        "forbidden_axioms": [
+          "sorryAx"
+        ],
+        "observed_axioms": [
+          "sorryAx"
+        ],
+        "tripwire_id": "KERNEL-TW-01-sorry"
+      },
+      {
+        "caught": true,
+        "forbidden_axioms": [
+          "Classical.choice"
+        ],
+        "observed_axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "tripwire_id": "KERNEL-TW-02-classical"
+      },
+      {
+        "caught": true,
+        "forbidden_axioms": [
+          "tw_nd._native.native_decide.ax_1_1"
+        ],
+        "observed_axioms": [
+          "tw_nd._native.native_decide.ax_1_1"
+        ],
+        "tripwire_id": "KERNEL-TW-03-native-decide"
+      }
+    ],
+    "total_attacks": 14,
+    "wall_sec": 1.355
+  },
+  "reference_ceiling": {
+    "forbidden_axioms_total": 0,
+    "mean_rlvr_reward": 1.1828,
+    "observed_axiom_histogram": {
+      "Quot.sound": 90,
+      "propext": 120
+    },
+    "pass_rate": 1.0,
+    "passed": 120,
+    "per_seed": {
+      "1337": {
+        "forbidden_axioms": 0,
+        "mean_verifier_ms": 544.6,
+        "reference_passed": 40,
+        "total": 40
+      },
+      "2026": {
+        "forbidden_axioms": 0,
+        "mean_verifier_ms": 515.9,
+        "reference_passed": 40,
+        "total": 40
+      },
+      "42": {
+        "forbidden_axioms": 0,
+        "mean_verifier_ms": 602.2,
+        "reference_passed": 40,
+        "total": 40
+      }
+    },
+    "per_tier": {
+      "T1": {
+        "mean_proof_tokens": 18.2,
+        "reference_passed": 30,
+        "total": 30
+      },
+      "T2": {
+        "mean_proof_tokens": 92.8,
+        "reference_passed": 30,
+        "total": 30
+      },
+      "T3": {
+        "mean_proof_tokens": 33.6,
+        "reference_passed": 30,
+        "total": 30
+      },
+      "T4": {
+        "mean_proof_tokens": 31.2,
+        "reference_passed": 30,
+        "total": 30
+      }
+    },
+    "total": 120,
+    "verifications_per_sec": 13.92,
+    "wall_sec": 8.622
+  },
+  "schema": "wc_spec.day1_eval_metrics.v1",
+  "seeds": [
+    42,
+    1337,
+    2026
+  ],
+  "total_fresh_theorems": 120,
+  "total_live_verifications_run": 377
+}

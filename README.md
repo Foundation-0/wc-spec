@@ -45,11 +45,36 @@ Per [`whitecircle/halo`](https://github.com/whitecircle/halo) (`competition` bra
 | Path | Purpose |
 |---|---|
 | [`docs/BRAINSTORM_SPEC.md`](docs/BRAINSTORM_SPEC.md) | Specialization tracks, Lean 4.36.0 SFT -> RLVR thesis, geometry-guided LoRA ablations, HALO `v1.3.0` footguns, and Partner Stack architecture |
+| [`docs/HALO_FT_AUDIT.md`](docs/HALO_FT_AUDIT.md) | Read-only audit of `whitecircle/halo@competition` (`v1.3.0`), `#340` loop-depth sampling fix, `BOS=2` contract, `#327/#322` `WhiteCircleScorer` pacing + offline fallback, and AWS 3-seed retrain contract |
 | [`docs/PRIOR_WORK_AND_REFERENCES.md`](docs/PRIOR_WORK_AND_REFERENCES.md) | Verified public prior work (`ground0`, `continuum`, `math0`, `transverse-interp`, `silistack`, `silitok`, `holoemit`, `whitecircle/halo` ecosystem) |
 | [`docs/EVAL_AND_CONTAMINATION_PROTOCOL.md`](docs/EVAL_AND_CONTAMINATION_PROTOCOL.md) | 3-seed AWS-retrainable eval contract, zero-leak theorem generator spec, `R1–R5` anti-reward-hacking gate, and pluggable Lean harness adapter interface |
 | [`docs/DAY1_TO_DAY8_ROADMAP.md`](docs/DAY1_TO_DAY8_ROADMAP.md) | Day-by-day execution plan through `Dec 10 22:59 UTC` with Go/Kill gates and partner credit constraints |
+| [`src/wc_spec/eval/`](src/wc_spec/eval/) | Fresh 3-seed Pure-`Init` Lean `4.36.0` generator (`fresh_lean_gen.py`), live `R1–R5` anti-reward-hacking oracle (`lean_oracle.py`), and Day-1 eval runner (`run_day1_eval.py`) |
+| [`src/wc_spec/harnesses/`](src/wc_spec/harnesses/) | Typed collaborator `LeanHarnessAdapter` protocol (`protocol.py`), live `AletheiaPureInitAdapter`, and `<45 LoC` `ExternalSubprocessAdapter` (`aletheia_pure_init.py`) |
+| [`src/wc_spec/data/build_ground0_corpus.py`](src/wc_spec/data/build_ground0_corpus.py) | Zero-leak public `ground0`/`continuum`/`math0`/`transverse-interp`/`holoemit` corpus extractor with strict AST + 13-gram eval disjointness audit |
+| [`src/wc_spec/train/halo_guards.py`](src/wc_spec/train/halo_guards.py) | Day-1 HALO `v1.3.0` guards (`BOSGuard`, `WeightedLoopDepthSampler`, `PacedWhiteCircleGate`, `SpectralLoRAPlan`, `validate_submission_yaml`) |
+| [`infra/modal_ft_train.py`](infra/modal_ft_train.py) | Frugal Modal (`H100`/`H200`/`B200`, persistent cache volume, `timeout=900`, 1-seed smoke + 3-seed AWS-retrainable) launcher with CPU `--dry-run` |
+| [`results/DAY1_LEAN_BENCH_AND_ORACLE.md`](results/DAY1_LEAN_BENCH_AND_ORACLE.md) | Live Day-1 Lean `4.36.0` benchmark (`120/120` ref PASS, tactic baseline floor, `14/14` R5 anti-cheat caught) |
+| [`results/DAY1_CORPUS_STATS.md`](results/DAY1_CORPUS_STATS.md) | Live Day-1 zero-leak `ground0` corpus extraction stats (`4,266` pure verified pairs, `0` AST / `0` 13-gram overlap) |
+| [`tests/test_spec_v1.py`](tests/test_spec_v1.py) | Deterministic `3x -I -B` / `-I -O -B` / `-I -B -W error` verification suite |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Branching, PR verification, secret/size hygiene, and peer collaboration workflow |
 | [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/) | Structured templates for training proposals and collaborator Lean harness integrations |
+
+---
+
+## Quickstart (CPU-Only Verification)
+
+```bash
+# 1. Run deterministic v1 test suite (no external pip installs required)
+CUDA_VISIBLE_DEVICES="" PYTHONDONTWRITEBYTECODE=1 python3 -I -B tests/test_spec_v1.py
+
+# 2. Run live 3-seed Lean 4.36.0 benchmark + 14-attack R5 anti-cheat oracle
+CUDA_VISIBLE_DEVICES="" PYTHONDONTWRITEBYTECODE=1 python3 -I -B src/wc_spec/eval/run_day1_eval.py --seeds 42 1337 2026 --per-tier 10 --workers 8
+
+# 3. Validate frugal Modal 1-seed smoke & 3-seed HALO launch plans locally (CPU-only dry-run)
+CUDA_VISIBLE_DEVICES="" PYTHONDONTWRITEBYTECODE=1 python3 -I -B infra/modal_ft_train.py --track ft-gemma --mode smoke --dry-run
+CUDA_VISIBLE_DEVICES="" PYTHONDONTWRITEBYTECODE=1 python3 -I -B infra/modal_ft_train.py --track ft-inkling --mode full-3seed --dry-run
+```
 
 ---
 
