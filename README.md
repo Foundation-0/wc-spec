@@ -88,6 +88,7 @@ CUDA_VISIBLE_DEVICES="" PYTHONDONTWRITEBYTECODE=1 python3 -I -B experiments/roun
 CUDA_VISIBLE_DEVICES="" PYTHONDONTWRITEBYTECODE=1 python3 -I -B experiments/round_04_t2_recovery/verify.py
 CUDA_VISIBLE_DEVICES="" PYTHONDONTWRITEBYTECODE=1 python3 -I -B experiments/round_05_stage4_cispo_bbp/verify.py
 CUDA_VISIBLE_DEVICES="" PYTHONDONTWRITEBYTECODE=1 python3 -I -B experiments/round_05_stage4_cispo_bbp/test_round5.py
+CUDA_VISIBLE_DEVICES="" PYTHONDONTWRITEBYTECODE=1 python3 -I -B scripts/score_round5_stage4.py
 CUDA_VISIBLE_DEVICES="" PYTHONDONTWRITEBYTECODE=1 python3 -I -B scripts/check_submission_readiness.py --repo . --yaml simulated_submission/submission_ft_lean.yaml
 
 # 2. Run live 3-seed Lean 4.36.0 benchmark + 14-attack R5 anti-cheat oracle

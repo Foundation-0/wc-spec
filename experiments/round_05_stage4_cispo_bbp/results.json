@@ -1867,7 +1867,27 @@
       "val_total": 30
     }
   },
-  "preregistration_commit": "d99bf97d857e9ac6dc6463d62877349b5924d56c",
+  "preregistration_commit": "d99bf97d857e9ac6dc6463d62877349b924d56c",
+  "preregistration_deviations": [
+    {
+      "actual": "28 disjoint tasks (112 rollouts, 31 verified, 12 active groups; time_cutoff_hit=False)",
+      "cause_and_impact": "Reduced cispo_tasks_limit from 40 to 28 at Container-2 launch to keep combined two-container H200 spend under the $7.50 cap ($7.2921 <= $7.50) after Container 1 consumed 4,015.0s ($5.0634); G6 passed cleanly across 8/8 live steps (min_ent=0.17625 > 0.05).",
+      "id": "DEV-01-CISPO-POOL-40-TO-28",
+      "preregistered": "40 disjoint Stage-4 train tasks (160 rollouts at G=4)"
+    },
+    {
+      "actual": "Container-2 T1/T2 greedy eval used bs=10 (modal_round5_h200.py:1582), peaking at 91.925 GB (48.476 GB <= 50.0 GB free headroom)",
+      "cause_and_impact": "Direct cause of honest G5 FAIL (1.524 GB short of > 50.0 GB headroom lock); forward-looking default in modal_round5_h200.py restored to bs=8 without re-running GPU.",
+      "id": "DEV-02-EVAL-GREEDY-BS-8-TO-10",
+      "preregistered": "greedy eval bs=8 (num_ret=1), sampled bs=3 (num_ret=3), bs=2 (num_ret=4) to hold peak VRAM < 90 GB (> 50 GB free headroom)"
+    },
+    {
+      "actual": "119 SFT steps (952 examples actually stepped = 119 x 8; 5 skipped_long > 2560 tok -> 955 usable -> 3 tail unstepped; final BBP checkpoint at step 119)",
+      "cause_and_impact": "Raw phase_a_sft.tier_seen_in_steps in modal_raw.json sums to 960 (pre-filter split_stats.sft_by_tier carried forward via resume_from_saved_sft) rather than 952 because Container 1 did not serialize per-tier counts of the 5 skipped-long and 3 tail examples.",
+      "id": "DEV-03-SFT-120-TO-119-AND-TIER-SEEN",
+      "preregistered": "120 SFT steps x eff_batch 8 = 960 unique examples; final BBP checkpoint at step 120"
+    }
+  ],
   "preregistration_sha256": "7c8090309e0f2ebd08b186b89511e161129ec31314de000f473024e9384606de",
   "prompt_style": "rstation_p40_v3",
   "protocol_scope": {
@@ -1971,5 +1991,48 @@
     "transformers_version": "5.24.1"
   },
   "schema": "wc_spec.round5_stage4_cispo_bbp.v1",
-  "status_tag": "[PRE-AUDIT / TEAM-OPEN]"
+  "status_tag": "[PRE-AUDIT / TEAM-OPEN]",
+  "two_container_provenance": {
+    "bos_audit_disk_verified_checked": 776,
+    "bos_audit_scope": "Container-2 sequences only (776/776 checked, 0 violations); Container-1 per-sequence BOS count was not serialized to disk.",
+    "combined_cost_usd": 7.2921,
+    "combined_wall_sec": 5782.32,
+    "container1_carried_bbp_steps": [
+      15,
+      30,
+      45,
+      60,
+      75,
+      90,
+      105
+    ],
+    "container1_carried_forward_fields": [
+      "phase_a_sft.train_wall_sec",
+      "phase_a_sft.peak_vram_allocated_gb",
+      "phase_a_sft.steps_completed",
+      "phase_a_sft.skipped_long",
+      "phase_a_sft.tier_seen_in_steps (pre-filter split_stats.sft_by_tier sum=960 vs 952 stepped)",
+      "phase_a_sft.geometry",
+      "phase_a_sft.actgra_init",
+      "phase_a_sft.history (3 milestone steps: 1, 60, 119)",
+      "phase_a_sft.val_step80",
+      "phase_a_sft.val_step120",
+      "g10_bbp_telemetry.checkpoints steps 15/30/45/60/75/90/105 (source=phase_a_container1_live)"
+    ],
+    "container1_json_receipt_committed": false,
+    "container1_wall_sec": 4015.0,
+    "container2_live_reverified_bbp_steps": [
+      80,
+      119
+    ],
+    "container2_wall_sec": 1767.32,
+    "sft_examples_stepped": 952,
+    "sft_post_filter_usable": 955,
+    "sft_skipped_long": 5,
+    "sft_split_total": 960,
+    "sft_tail_unstepped": 3,
+    "sft_tokens_trained_logged_in_modal_raw": 0,
+    "sft_tokens_trained_note": "0 in modal_raw.json because Container-1 SFT token count was not persisted before teardown crash; Container-2 NVML energy (196.7839 Wh / 708.42 kJ) and total_tokens_accounted (106,787) both scope exclusively to Container 2.",
+    "submission_manifest_scope": "simulated_submission/submission_ft_lean.yaml remains pinned to Round-03 (submission_stage=simulated-round03-stage3, final_review=false) because Round 05 honestly failed G5 VRAM headroom and G9 combined wall time; check_submission_readiness.py validates structural schema: 1 hygiene and records extra.round05_status."
+  }
 }

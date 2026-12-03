@@ -361,14 +361,15 @@ def verify_stage4_corpus_integrity_and_zero_leak(
             eval_ng13.update(_ngrams_13(f"{pre}\n{sig}"))
 
     exact_hits, alpha_hits, ng13_hits = 0, 0, 0
-    rows_scanned = 0
-    for fname in ("stage4_combined_sft.jsonl", "stage4_train_tasks.jsonl"):
+    shard_rows_scanned: dict[str, int] = {}
+    for fname in expected_shards:
+        cnt = 0
         with (corpus_dir / fname).open("r", encoding="utf-8") as fh:
             for line in fh:
                 if not line.strip():
                     continue
                 row = json.loads(line)
-                rows_scanned += 1
+                cnt += 1
                 sig = str(row.get("theorem_signature", ""))
                 pre = str(row.get("prelude_code", ""))
                 if _normalize_sig_for_leak(sig) in eval_exact:
@@ -379,6 +380,26 @@ def verify_stage4_corpus_integrity_and_zero_leak(
                     ng13_hits += 1
                 elif pre.strip() and (_ngrams_13(f"{pre}\n{sig}") & eval_ng13):
                     ng13_hits += 1
+        expected_lines = int(verified_shards[fname]["lines"])
+        if cnt != expected_lines:
+            raise RuntimeError(f"G2 FAIL: shard {fname} line count {cnt} != manifest {expected_lines}")
+        shard_rows_scanned[fname] = cnt
+
+    component_sft_sum = sum(
+        shard_rows_scanned[f]
+        for f in (
+            "base_standalone_clean_sft.jsonl",
+            "t2_gold_verified_sft.jsonl",
+            "t3_gold_verified_sft.jsonl",
+            "k2_repair_traces_sft.jsonl",
+        )
+    )
+    if component_sft_sum != shard_rows_scanned["stage4_combined_sft.jsonl"]:
+        raise RuntimeError(
+            f"G2 FAIL: 4 component SFT shards sum ({component_sft_sum}) != stage4_combined_sft.jsonl ({shard_rows_scanned['stage4_combined_sft.jsonl']})"
+        )
+    rows_scanned = shard_rows_scanned["stage4_combined_sft.jsonl"] + shard_rows_scanned["stage4_train_tasks.jsonl"]
+    rows_scanned_all_shards = sum(shard_rows_scanned.values())
 
     if exact_hits > 0 or alpha_hits > 0 or ng13_hits > 0:
         raise RuntimeError(
@@ -387,8 +408,11 @@ def verify_stage4_corpus_integrity_and_zero_leak(
     return {
         "manifest_sha256": manifest_sha,
         "verified_shards_count": len(verified_shards),
+        "shards_content_scanned_count": len(shard_rows_scanned),
         "verified_shards": verified_shards,
+        "shard_rows_scanned": shard_rows_scanned,
         "rows_scanned": rows_scanned,
+        "rows_scanned_all_shards": rows_scanned_all_shards,
         "exact_matches": exact_hits,
         "alpha_ast_matches": alpha_hits,
         "ngram13_overlaps": ng13_hits,
@@ -425,8 +449,9 @@ def build_round5_splits(
     val_target: int = 30,
     cispo_target: int = 40,
     sft_target: int = 960,
+    eval_task_ids: Sequence[str] | set[str] | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]], dict[str, Any]]:
-    """Construct strict pairwise-disjoint Stage-4 SFT, Online CISPO, and Val splits."""
+    """Construct strict 4-way pairwise-disjoint Stage-4 SFT, Online CISPO, Val, and Eval splits."""
     rng = random.Random(seed)
     val_seed_set = {int(s) for s in val_seeds}
 
@@ -562,6 +587,10 @@ def build_round5_splits(
     sft_task_ids = {str(r["task_id"]) for r in sft_selected}
     if (sft_task_ids & val_task_ids) or (sft_task_ids & cispo_task_ids) or (val_task_ids & cispo_task_ids):
         raise RuntimeError("G2 FAIL: pairwise disjointness violated across SFT / CISPO / Val splits")
+    eval_id_set = {str(x) for x in eval_task_ids} if eval_task_ids is not None else None
+    if eval_id_set is not None:
+        if (sft_task_ids & eval_id_set) or (cispo_task_ids & eval_id_set) or (val_task_ids & eval_id_set):
+            raise RuntimeError("G2 FAIL: 4-way pairwise disjointness violated vs held-out Eval task IDs")
 
     stats = {
         "val_seeds": list(val_seeds),
@@ -575,6 +604,7 @@ def build_round5_splits(
         "sft_qrat_count": sum(1 for r in sft_selected if r.get("subfamily") == "t2_qrat_field_order"),
         "sft_k2_repair_count": sum(1 for r in sft_selected if r["dataset_split"] == "stage4_k2_repair"),
         "pairwise_disjoint_verified": True,
+        "four_way_eval_disjoint_verified": eval_id_set is not None,
     }
     return sft_selected, cispo_tasks, val_tasks, stats
 
@@ -928,6 +958,7 @@ def _run_remote_pipeline_impl(eval_bundle_gz_b64: str, config_json: str) -> str:
         val_target=30,
         cispo_target=40,
         sft_target=sft_max_steps * sft_eff_batch,
+        eval_task_ids={str(t["task_id"]) for t in eval_tasks_raw},
     )
     if cispo_tasks_limit < len(cispo_tasks_all):
         c_t2 = [t for t in cispo_tasks_all if t["tier"] == "T2"][: cispo_tasks_limit // 2]
@@ -1575,11 +1606,13 @@ def _run_remote_pipeline_impl(eval_bundle_gz_b64: str, config_json: str) -> str:
                 max_new = budget.max_new_tokens
                 if max_new_cap_by_tier and tier in max_new_cap_by_tier:
                     max_new = min(max_new, int(max_new_cap_by_tier[tier]))
-                # G5 headroom lock: <= 9-10 active KV sequences (matches R03 54 GB free headroom!)
+                # G5 headroom lock (PREREGISTRATION.md:42): bs=8 (num_ret=1), bs=3 (num_ret=3), bs=2 (num_ret=4).
+                # Note: historical Container-2 H200 run used bs=10 on T1/T2 greedy eval (causing honest G5 FAIL at 48.476 GB);
+                # restored to preregistered bs=8 for future runs without re-running GPU.
                 if do_sample:
                     bs = 2 if num_return_sequences >= 4 else 3
                 else:
-                    bs = 10 if tier in ("T1", "T2") else 8
+                    bs = 8
 
                 for st in range(0, len(idxs), bs):
                     chunk = idxs[st : st + bs]
@@ -1828,6 +1861,10 @@ def _run_remote_pipeline_impl(eval_bundle_gz_b64: str, config_json: str) -> str:
         gc.collect()
         torch.cuda.empty_cache()
 
+        # Container-1 carried-forward Phase-A telemetry (Container 1 crashed at teardown without JSON receipt):
+        # - sft_tokens_trained=0 reflects Container-1 token counter not persisted to Container 2.
+        # - sft_steps_done=119 (952 stepped = 119*8; 5 skipped_long > 2560 tok + 3 tail unstepped from 960 split).
+        # - sft_tier_seen carries pre-filter split_stats['sft_by_tier'] (sum=960) because per-tier skipped counts were unlogged.
         sft_target_steps = 119
         sft_steps_done = 119
         sft_tokens_trained = 0
@@ -3361,11 +3398,15 @@ def _run_cpu_selftest(corpus_dir: Path | None = None) -> dict[str, Any]:
             for p in suite
         ]
         g2 = verify_stage4_corpus_integrity_and_zero_leak(corpus_dir, eval_raw)
-        sft_c, cispo_t, val_t, st = build_round5_splits(corpus_dir, seed=42)
+        sft_c, cispo_t, val_t, st = build_round5_splits(
+            corpus_dir, seed=42, eval_task_ids={p.task.task_id for p in suite}
+        )
         split_summary = {
             "checked": True,
             "manifest_sha256": g2["manifest_sha256"],
+            "shards_content_scanned_count": g2["shards_content_scanned_count"],
             "rows_scanned": g2["rows_scanned"],
+            "four_way_eval_disjoint_verified": st["four_way_eval_disjoint_verified"],
             "sft_count": len(sft_c),
             "cispo_count": len(cispo_t),
             "val_count": len(val_t),
