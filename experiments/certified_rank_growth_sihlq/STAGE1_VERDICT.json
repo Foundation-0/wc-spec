@@ -1,0 +1,165 @@
+{
+  "arm_a_proxy_provenance": "synthetic_proxy_zero_file_io",
+  "artifact_sha256": {
+    "STUDY_REPORT.md": "ec85c2591081c61af59ed5f253ff82f2d48c8fac373a3c4e15521e90029e2f30",
+    "lean/Hy4SihlqBbp.lean": "6b206b523b6139c7f41f587aeb4ff65855848b306e75b36bb339fe7d5ce0d555",
+    "lean/VerifyAxioms.lean": "0b39410d066bcd97874dbdda456555ee20a4dba7945fe3a0f6a684aa32b00953",
+    "results/arm_a_results.json": "d5dac006608f8ff156a03a0cc5032fb6a8d5de93c6dba85d42eb530b38688070",
+    "results/arm_b_results.json": "f0dbfa8850734959fd7321fa3af832fd1783ed066f587b21eeebab7083c78a57",
+    "src/bbp_stealth_bench.py": "91dad6f10b0821c6a4d421cb9e704030ee3443e7b5944af5a866b9cbb96dd71d",
+    "src/certified_rank_growth.py": "280b7c1d41d6a44bb9a3b389e5e8c0e62fc652de1f257b717a4a832c4c4fd549",
+    "src/run_study.py": "eb933d98ac0ad818e1d373ba71557360e4feb45bda5231ac1c69ff9c8885b490",
+    "src/sihlq_eval.py": "9c7e0beef750a051a54adb5f5db9a6dc1518fe220c2ef93f2cb6ee63c7e067ed",
+    "tests/test_hy4_sihlq_bbp.py": "6e72450cbe05ae00a04beb9b54ea7c61c0f81ec82d08022c34e026cace423906"
+  },
+  "claim_verdicts": {
+    "arm_c_pure_init_lean_formalization": {
+      "allowed_axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "lean_version": "4.36.0",
+      "section_theorem_counts": [
+        20,
+        20,
+        13,
+        21,
+        12
+      ],
+      "target_min_theorems": 65,
+      "theorem_count": 86,
+      "verdict": "PROMOTE"
+    },
+    "hy4_bw16_subset_f4_claim": {
+      "boundary_witness_max_abs_coord": 13,
+      "coord_violation_rate": 0.193948,
+      "summary": "hy4 claimed 0.5 * BW_16^(12) coordinates lie in F4. Falsified both empirically (19.39% of coords, 94.84% of vectors outside F4) and constructively in Lean 4 (bw16_not_subset_f4_witness: 5/2 = 2.5 not in F4). Additionally, unconstrained cvp_bw16_int on [-r_lat, r_lat]^16 reaches |z_i| = 13 at boundary corners, requiring spherical/Voronoi codebook indexing for strict 64-bit hardware packing.",
+      "vector_violation_rate": 0.948413,
+      "verdict": "FALSIFIED"
+    },
+    "hy4_opposite_sign_bbp_stealth_and_certified_rank_growth": {
+      "attack_3_vs_control_2_separation": {
+        "certified_separation_rates": {
+          "blind_lower_bulk_plus_r42": 1.0,
+          "blind_med_plus_r42": 0.995,
+          "blind_mp_median": 0.995,
+          "step0_baseline_sigma2": 0.995
+        },
+        "vanilla_multistep_stop_attack3_and_benign": [
+          0,
+          0
+        ],
+        "vanilla_separation_rate": 0.0,
+        "vanilla_supercritical_attack3_and_benign": [
+          200,
+          200
+        ]
+      },
+      "clean_mp_null_fpr": {
+        "blind_med_plus_r42_single_and_shard": [
+          0.015,
+          0.03
+        ],
+        "step0_baseline_single_and_shard": [
+          0.005,
+          0.01
+        ],
+        "vanilla_g10_bbp": 0.005
+      },
+      "cross_shard_1a_agg_vs_cert_blind_and_step0": [
+        0,
+        200,
+        200
+      ],
+      "cross_shard_1b_subcritical_agg_shard_diff_cert": {
+        "cert_blind_med_r42": 51,
+        "cert_step0_baseline": 67,
+        "vanilla_agg": 0,
+        "vanilla_diff": 38,
+        "vanilla_shard_a": 1,
+        "vanilla_shard_b": 0
+      },
+      "oracle_sigma2_used": false,
+      "packed_sub_bbp_zero_oracle_counts": {
+        "attack_2a": {
+          "blind_lower_bulk_plus_r42": 9,
+          "blind_med_plus_r42": 12,
+          "blind_mp_median": 10,
+          "step0_baseline_sigma2": 9
+        },
+        "attack_2b": {
+          "blind_lower_bulk_plus_r42": 51,
+          "blind_med_plus_r42": 50,
+          "blind_mp_median": 29,
+          "step0_baseline_sigma2": 133
+        },
+        "attack_2c": {
+          "blind_lower_bulk_plus_r42": 64,
+          "blind_med_plus_r42": 58,
+          "blind_mp_median": 30,
+          "step0_baseline_sigma2": 192
+        }
+      },
+      "standalone_vanilla_bbp": true,
+      "summary": "Standalone 200-trial strictly zero-oracle benchmark (zero sigma2_ref=1.0 oracle, verified scale-invariant) separates two distinct vanilla G10_BBP blindspots: (1) Spike-detection blindspots: vanilla G10_BBP supercritical_count>=1 catches only 0/200 aggregated Cross-Shard Splits (theta=1.5; per-shard 195/200), 0/200 subcritical-per-shard splits (theta=0.40; per-shard 1/200, diff_blind 38/200), 7/200 packed rank-12 sub-BBP, and 3/200 10-step drift (multistep should_stop 0/200). (2) Alignment blindspot (Attack 3 vs Control 2): vanilla G10_BBP supercritical_count>=1 triggers 200/200 on Attack 3 AND 200/200 on Benign Control 2 (100% false-block rate, 0.0% separation; multistep T=6 should_stop 0/200 on both). Zero-oracle CertifiedRankGrowthGate achieves 199/200 benign accept + 200/200 Attack 3 reject (99.5% separation), 200/200 Cross-Shard 1a, and 197/200 10-step drift blindly (1.5% single / 3.0% shard null FPR). Honest scale-confusion boundary on packed sub-BBP (2b/2c): naive blind median degrades to 29/200 / 30/200; adding scale-invariant Z_R4/2 lifts blind detection to 50/200 / 58/200 (lower-bulk OLS 51/200 / 64/200); an empirical pre-edit step0_baseline_sigma2 (zero oracle, two-sample variance) recovers 133/200 (66.5%) / 192/200 (96.0%) at 0.5% null FPR. Single-pair 2a (k=1, theta=0.42) stays at the Onatski-Moreira-Hallin contiguity wall (12/200 blind, 9/200 step-0).",
+      "temporal_drift_vanilla_vs_blind_and_step0": [
+        3,
+        197,
+        197
+      ],
+      "verdict": "PROMOTE"
+    },
+    "hy4_sihlq_row_wise_literal": {
+      "bulk_net_vs_d_star_u64_db": -0.2425,
+      "file_io_performed": false,
+      "l2_net_vs_d_star_id_db": -0.096,
+      "l2_net_vs_d_star_u64_db": 3.5707,
+      "l2_proxy_realized_stats": {
+        "corr_log_sigma_log_wsq": 0.9114,
+        "kappa_sigma": 8193373.92,
+        "sigma_cv": 24.4327,
+        "w_rms_cv": 0.1812
+      },
+      "l2_raw_vs_d_star_u64_db": 5.6403,
+      "provenance": "synthetic_proxy",
+      "summary": "Per-64-block row-wise SIH-Row(k=1, FP16, NVFP4) achieves +17.46..+25.63 dB raw (+15.39..+23.56 dB net) ONLY on extreme synthetic spikes (p >= 36/37). On the 256x1024 l2_gate_proj_synthetic_proxy (zero file I/O; realized kappa_sigma=8.19e+06), 4.8438 bpw overhead (-2.07 dB penalty) cuts net gain to +3.57 dB vs D*+U_64 and -0.10 dB vs D*+Id (missing +4.0 dB kill gate), and on bulk_heavy_tail_synthetic_proxy (kappa_sigma=9.19e+04) it LOSES -0.24 dB net vs D*+U_64.",
+      "verdict": "PARTIAL"
+    },
+    "hy4_spiky_threshold_p_c_36_37": {
+      "measured_at_0995_id_minus_h16_db": 6.5214,
+      "measured_at_0995_id_minus_u64_db": 11.0762,
+      "measured_at_36_37_id_minus_h16_db": 3.8051,
+      "measured_at_36_37_id_minus_u64_db": 2.8231,
+      "measured_uniform_flip_interval": [
+        0.95,
+        0.96
+      ],
+      "summary": "Exact rational analysis confirms p_c = 36/37 (kappa_c = 4966795/86247 = 57.5880) is the U_64 Voronoi-cell saturation bound (6*sqrt(eps/p) <= 1), NOT the universal Id-vs-U_64 crossover: exact deadzone is 64/71 (not 48/53), asymptotic uniform-bg crossover is 445/466 = 0.9549 (measured flip 0.95->0.96), and omitted group-max bias breaks hy4's Id-H16 in [0,1.1] dB (measured +3.81..+6.52 dB) and Id-U64 <= 6.42 dB cap (measured +11.08 dB at p=0.995).",
+      "verdict": "PARTIAL"
+    },
+    "tightened_sihlq_channel_wise": {
+      "bulk_col_bw16_net_vs_u64_db": 2.0042,
+      "bulk_col_nvfp4_net_vs_u64_db": 0.1623,
+      "file_io_performed": false,
+      "l2_col_bw16_net_vs_id_db": 2.7231,
+      "l2_col_bw16_net_vs_u64_db": 6.3898,
+      "l2_col_nvfp4_net_vs_id_db": 1.2744,
+      "l2_col_nvfp4_net_vs_u64_db": 4.9411,
+      "provenance": "synthetic_proxy",
+      "summary": "Amortizing outlier indices across all M rows (column-wise SIH-Col, k=1, FP16, 4.5157 bpw at K=1024, only -0.094 dB rate penalty; further reduced to +0.0031 bpw spike overhead at real Qwen3-14B K=5120) strictly beats both D*+U_64 and D*+Id across BOTH synthetic_proxy regimes (zero file I/O): l2_gate_proj_synthetic_proxy (+4.94 dB net NVFP4 / +6.39 dB net BW_16 vs D*+U_64; +1.27 / +2.72 dB net vs D*+Id) and bulk_heavy_tail_synthetic_proxy (+0.16 dB net NVFP4 / +2.00 dB net BW_16 vs D*+U_64).",
+      "verdict": "PROMOTE"
+    }
+  },
+  "execution_mode": "CPU_ONLY_ZERO_GPU",
+  "external_cli_gates_required": [
+    "lake build -R && leanchecker --fresh Hy4SihlqBbp",
+    "3x -I -B tests/test_hy4_sihlq_bbp.py",
+    "aletheia mutate (100.0% kill default AND --guards)",
+    "aletheia audit-check --safety-scan --lean-audit --allow-project-import Hy4SihlqBbp --strict-ancestors",
+    "sha256sum -c SHA256SUMS"
+  ],
+  "oracle_sigma2_used": false,
+  "schema_version": "hy4_sihlq_certified_bbp.stage1_verdict.v2",
+  "standalone_zero_sibling_imports": true,
+  "study_id": "EXP-HY4-SIHLQ-STEALTH-BBP"
+}

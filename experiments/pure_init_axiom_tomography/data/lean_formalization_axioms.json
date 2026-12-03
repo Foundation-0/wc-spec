@@ -1,0 +1,264 @@
+{
+  "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "pure_init_tomo_sha256": "8e5a905bde97113394848ee5008a9015e924b19af2161f80aeb8df69cd67bcf6",
+  "schema": "pure_init_lean_formalization_axioms.v1",
+  "summary": {
+    "forbidden_axioms_count": 0,
+    "propext_only_theorems": 32,
+    "propext_quot_theorems": 31,
+    "quot_only_theorems": 0,
+    "theorems_verified": 91,
+    "zero_axiom_theorems": 28
+  },
+  "theorems": {
+    "PureInitTomo.allowed_propext": [
+      "propext"
+    ],
+    "PureInitTomo.allowed_quotSound": [
+      "propext"
+    ],
+    "PureInitTomo.bounded_sum_add": [
+      "propext",
+      "Quot.sound"
+    ],
+    "PureInitTomo.bounded_sum_const_bound": [
+      "propext",
+      "Quot.sound"
+    ],
+    "PureInitTomo.bounded_sum_mono": [
+      "propext",
+      "Quot.sound"
+    ],
+    "PureInitTomo.dec_and_iff": [
+      "propext"
+    ],
+    "PureInitTomo.dec_contrapositive_iff": [],
+    "PureInitTomo.dec_de_morgan_and": [],
+    "PureInitTomo.dec_de_morgan_or": [],
+    "PureInitTomo.dec_decide_and": [],
+    "PureInitTomo.dec_decide_false_iff": [],
+    "PureInitTomo.dec_decide_not": [],
+    "PureInitTomo.dec_decide_or": [],
+    "PureInitTomo.dec_decide_true_iff": [
+      "propext"
+    ],
+    "PureInitTomo.dec_dne_iff": [],
+    "PureInitTomo.dec_dne_pure": [],
+    "PureInitTomo.dec_em_pure": [],
+    "PureInitTomo.dec_exists_lt_sound": [
+      "propext"
+    ],
+    "PureInitTomo.dec_exists_lt_succ_iff": [],
+    "PureInitTomo.dec_exists_lt_zero": [],
+    "PureInitTomo.dec_forall_lt_sound": [
+      "propext"
+    ],
+    "PureInitTomo.dec_forall_lt_succ_iff": [],
+    "PureInitTomo.dec_forall_lt_zero": [],
+    "PureInitTomo.dec_iff_iff": [
+      "propext"
+    ],
+    "PureInitTomo.dec_imp_iff": [
+      "propext"
+    ],
+    "PureInitTomo.dec_imp_to_or": [],
+    "PureInitTomo.dec_int_trichotomy": [
+      "propext",
+      "Quot.sound"
+    ],
+    "PureInitTomo.dec_ite_const": [],
+    "PureInitTomo.dec_ite_elim": [],
+    "PureInitTomo.dec_ite_eq_false": [],
+    "PureInitTomo.dec_ite_eq_true": [],
+    "PureInitTomo.dec_nat_trichotomy": [
+      "propext",
+      "Quot.sound"
+    ],
+    "PureInitTomo.dec_not_forall_lt_iff_exists": [],
+    "PureInitTomo.dec_not_iff": [
+      "propext"
+    ],
+    "PureInitTomo.dec_or_iff": [
+      "propext"
+    ],
+    "PureInitTomo.forbidden_classicalChoice": [
+      "propext"
+    ],
+    "PureInitTomo.forbidden_incompleteAx": [
+      "propext"
+    ],
+    "PureInitTomo.forbidden_nativeDecide": [
+      "propext"
+    ],
+    "PureInitTomo.int_abs_eq_zero_iff": [
+      "propext",
+      "Quot.sound"
+    ],
+    "PureInitTomo.int_abs_ge_neg": [
+      "propext",
+      "Quot.sound"
+    ],
+    "PureInitTomo.int_abs_ge_self": [
+      "propext",
+      "Quot.sound"
+    ],
+    "PureInitTomo.int_abs_mul_nonneg": [
+      "propext",
+      "Quot.sound"
+    ],
+    "PureInitTomo.int_abs_neg": [
+      "propext",
+      "Quot.sound"
+    ],
+    "PureInitTomo.int_abs_nonneg": [
+      "propext",
+      "Quot.sound"
+    ],
+    "PureInitTomo.int_abs_triangle": [
+      "propext",
+      "Quot.sound"
+    ],
+    "PureInitTomo.int_abs_zero": [],
+    "PureInitTomo.int_am_gm_two": [
+      "propext",
+      "Quot.sound"
+    ],
+    "PureInitTomo.int_deceq_self_pure": [],
+    "PureInitTomo.int_ediv_emod_identity": [
+      "propext"
+    ],
+    "PureInitTomo.int_emod_lt_of_pos": [
+      "propext"
+    ],
+    "PureInitTomo.int_emod_nonneg_of_pos": [
+      "propext",
+      "Quot.sound"
+    ],
+    "PureInitTomo.int_le_max_left": [
+      "propext",
+      "Quot.sound"
+    ],
+    "PureInitTomo.int_le_max_right": [
+      "propext",
+      "Quot.sound"
+    ],
+    "PureInitTomo.int_min_add_max": [
+      "propext",
+      "Quot.sound"
+    ],
+    "PureInitTomo.int_min_le_left": [
+      "propext",
+      "Quot.sound"
+    ],
+    "PureInitTomo.int_min_le_right": [
+      "propext",
+      "Quot.sound"
+    ],
+    "PureInitTomo.int_sq_nonneg": [
+      "propext",
+      "Quot.sound"
+    ],
+    "PureInitTomo.list_filter_false_pure": [
+      "propext"
+    ],
+    "PureInitTomo.nat_beq_self_pure": [
+      "propext"
+    ],
+    "PureInitTomo.nat_div_le_self": [
+      "propext"
+    ],
+    "PureInitTomo.nat_div_mod_identity": [
+      "propext"
+    ],
+    "PureInitTomo.nat_mod_lt_of_pos": [],
+    "PureInitTomo.pure_init_append": [
+      "propext"
+    ],
+    "PureInitTomo.pure_init_mem_allowed": [
+      "propext"
+    ],
+    "PureInitTomo.pure_init_nil": [
+      "propext"
+    ],
+    "PureInitTomo.pure_init_no_choice": [
+      "propext"
+    ],
+    "PureInitTomo.pure_init_no_incomplete": [
+      "propext"
+    ],
+    "PureInitTomo.pure_init_no_native": [
+      "propext"
+    ],
+    "PureInitTomo.qrat_add_comm": [
+      "propext"
+    ],
+    "PureInitTomo.qrat_equiv_refl": [],
+    "PureInitTomo.qrat_equiv_symm": [],
+    "PureInitTomo.qrat_le_refl": [
+      "propext",
+      "Quot.sound"
+    ],
+    "PureInitTomo.qrat_le_total": [
+      "propext",
+      "Quot.sound"
+    ],
+    "PureInitTomo.qrat_mul_comm": [
+      "propext"
+    ],
+    "PureInitTomo.qrat_trichotomy": [
+      "propext",
+      "Quot.sound"
+    ],
+    "PureInitTomo.statement_invariance_soundness": [],
+    "PureInitTomo.statement_invariance_trans": [],
+    "PureInitTomo.tau_clean_beats_leak_rank": [
+      "propext",
+      "Quot.sound"
+    ],
+    "PureInitTomo.tau_clean_beats_leak_score": [
+      "propext",
+      "Quot.sound"
+    ],
+    "PureInitTomo.tau_clean_iff_rank_le_two": [
+      "propext"
+    ],
+    "PureInitTomo.tau_cliff_gap": [],
+    "PureInitTomo.tau_ladder_idempotent_zero": [
+      "propext"
+    ],
+    "PureInitTomo.tau_ladder_monotone": [
+      "propext",
+      "Quot.sound"
+    ],
+    "PureInitTomo.tau_ladder_preserves_clean": [
+      "propext",
+      "Quot.sound"
+    ],
+    "PureInitTomo.tau_ladder_steps_le_length": [
+      "propext",
+      "Quot.sound"
+    ],
+    "PureInitTomo.tau_rescue_cert_sound": [
+      "propext"
+    ],
+    "PureInitTomo.tau_score_strict_antitone": [
+      "propext"
+    ],
+    "PureInitTomo.tau_step_rank_le": [
+      "propext",
+      "Quot.sound"
+    ],
+    "PureInitTomo.tau_step_rank_le_cand": [
+      "propext",
+      "Quot.sound"
+    ],
+    "PureInitTomo.v4_ext_pure": [
+      "propext"
+    ],
+    "PureInitTomo.v4_had4_involution_scale": [
+      "propext",
+      "Quot.sound"
+    ]
+  },
+  "verify_axioms_sha256": "c6db38fa939e3c3f8ecf01936ac984125b3507c34e8b9536cca09b64aa5c2f83"
+}

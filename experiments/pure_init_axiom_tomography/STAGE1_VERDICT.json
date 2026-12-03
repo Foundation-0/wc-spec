@@ -1,0 +1,133 @@
+{
+  "arm_a_tomography": {
+    "batch_fresh_certified_count": 179,
+    "batch_leanchecker_fresh_rc": 0,
+    "clean_propext_only": 18,
+    "clean_propext_quot": 58,
+    "clean_pure_init": 125,
+    "clean_quot_only": 1,
+    "clean_zero_axioms": 48,
+    "compiled_rc0": 180,
+    "families_count": 18,
+    "init_roots_verified": 8,
+    "leak_classical_choice": 49,
+    "leak_native_decide": 5,
+    "leak_sorry": 1,
+    "leanchecker_rc0": 180,
+    "r5_controls_caught": 10,
+    "r5_controls_total": 10,
+    "total_probes": 180
+  },
+  "arm_b_heldout_60": {
+    "constructive_rescuable": 57,
+    "constructive_rescued": 56,
+    "leanchecker_fresh_rc": 0,
+    "nonconstructive_controls": 3,
+    "nonconstructive_refused": 3,
+    "rescued_to_zero_axioms": 19,
+    "total_cases": 60
+  },
+  "arm_b_p395_mit": {
+    "baseline_choice_infected": 12,
+    "baseline_pure_init_clean": 3,
+    "leanchecker_fresh_rc": 0,
+    "license_file_sha256": "8d3e798f4830466f0423a0da6de27a3dc984ced874a609149e379e1d4dd69ca0",
+    "license_spdx": "MIT",
+    "post_tau_pure_init_clean": 15,
+    "rescued_by_tau_ladder": 12,
+    "sample_size": 15,
+    "source_file_sha256": "f241d4833564741c8eb32c75cd404ee4e7d51b093721c67ae493703cbac968ba",
+    "upgraded_to_zero_axioms": 6
+  },
+  "arm_b_wcspec_live": {
+    "eval_signatures_scanned": 120,
+    "rounds_01_04_choice_only": 0,
+    "rounds_01_04_histograms_scanned": 17,
+    "rounds_01_04_scanned": 5,
+    "stage4_choice_only_found": 15,
+    "stage4_leanchecker_fresh_rc": 0,
+    "stage4_rescued": 15,
+    "stage4_unique_task_ids": 13,
+    "stage4_verdicts_scanned": 3788
+  },
+  "arm_c_lean_live": {
+    "axiom_verification_mode": "live_lean_and_leanchecker_fresh",
+    "forbidden_axioms_count": 0,
+    "lake_build_rc": 0,
+    "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+    "leanchecker_fresh_spec_rc": 0,
+    "leanchecker_fresh_vax_rc": 0,
+    "propext_only_theorems": 32,
+    "propext_quot_theorems": 31,
+    "quot_only_theorems": 0,
+    "theorems_verified": 91,
+    "verify_axioms_rc": 0,
+    "warning_as_error_rc": 0,
+    "zero_axiom_theorems": 28
+  },
+  "arm_c_lean_static": {
+    "axioms_snapshot_summary": {
+      "forbidden_axioms_count": 0,
+      "propext_only_theorems": 32,
+      "propext_quot_theorems": 31,
+      "quot_only_theorems": 0,
+      "theorems_verified": 91,
+      "zero_axiom_theorems": 28
+    },
+    "manifest_packages_count": 0,
+    "pure_init_tomo_sha256": "8e5a905bde97113394848ee5008a9015e924b19af2161f80aeb8df69cd67bcf6",
+    "theorem_count": 91,
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "verify_axioms_sha256": "c6db38fa939e3c3f8ecf01936ac984125b3507c34e8b9536cca09b64aa5c2f83"
+  },
+  "arm_d_hygiene": {
+    "banned_artifacts": 0,
+    "bare_assert_count": 0,
+    "crlf_files": 0,
+    "files_scanned": 20,
+    "host_path_leaks": 0,
+    "python_files_scanned": 6,
+    "secret_leaks": 0
+  },
+  "artifact_sha256": {
+    "STUDY_REPORT.md": "8dfe20b6f8ffe400ae3036e4476a2b7c58cc1cefbbea59c0c9c867043e17058d",
+    "data/axiom_tomography_matrix.json": "511909395b159d0044661f28383de5f0432c3a6360f571c86dc72fd3b5cb8420",
+    "data/heldout_60_benchmark.json": "bf2893599e19509dec71cc4ed2dab498085ff3bf9dd43750924185a3d9c4fc78",
+    "data/lean_formalization_axioms.json": "d323b265da74458a6839fd6f9690bc8ae6b48674b02d9ad3399ae129103d160f",
+    "data/p395_mit_LICENSE.txt": "8d3e798f4830466f0423a0da6de27a3dc984ced874a609149e379e1d4dd69ca0",
+    "data/p395_mit_sample_audit.json": "97631f3532e1ea19138ca1a41dc68fa7b4d36d8d943718651567c97f6ed0503b",
+    "data/p395_mit_source_snapshot.txt": "f241d4833564741c8eb32c75cd404ee4e7d51b093721c67ae493703cbac968ba",
+    "data/wcspec_live_rescue.json": "58c3af5a9f4555200b2753610111bd760e28d69b304d2fdd4c42af5c769fe362",
+    "lean/PureInitTomo.lean": "8e5a905bde97113394848ee5008a9015e924b19af2161f80aeb8df69cd67bcf6",
+    "lean/VerifyAxioms.lean": "c6db38fa939e3c3f8ecf01936ac984125b3507c34e8b9536cca09b64aa5c2f83",
+    "lean/lake-manifest.json": "bba5bf67ce7cd51f8bf4450509066fff4c8f9815518eaf96e2ba2b0956e252d2",
+    "lean/lakefile.toml": "af1b54b44293b5530b2cff1a741e8ceb1e7fb7022558ec036ae5dd7e41fa238c",
+    "lean/lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
+    "src/axiom_tomography.py": "0b15faca709d7106ab37fb9fbef8a2fa3f388532178ae92c59794cc545f0c163",
+    "src/lean_kernel_utils.py": "7762189558626d4d8f7b6cc5c9cd494d85592f06cbf6c75b14351a22a7b61094",
+    "src/pure_init_rewriter.py": "ef7d7427d860eb7ca2e4e315f21a3c334515a5a748fecf6b391019127cee18d7",
+    "src/run_rewriter_benchmarks.py": "49a4c0520718cec46aa8f7b33c0c57f47aec389703c3ac124df87c3d15f3d9be",
+    "src/verify_study.py": "7799f9a80bf3907be09ab383b4b9faf681216585e3de52ee7e1980fb630ab5fb",
+    "tests/test_pure_init_tomo.py": "55fea5a744fe3522194e9e781a79acc3a3e4671a40cf6cd31c760c19f536b82f"
+  },
+  "execution_envelope": "CPU_ONLY_ZERO_GPU",
+  "experiment_id": "EXP-PURE-INIT-AXIOM-TOMOGRAPHY",
+  "kill_gates": {
+    "KG1_tomography_150plus_live_r5_clean": true,
+    "KG2_tau_rewriter_heldout60_sound": true,
+    "KG3_wcspec_and_p395_mit_live_verified": true,
+    "KG4_lean_70plus_pure_init_fresh_certified": true,
+    "KG5_hygiene_zero_bare_assert_zero_host_paths": true
+  },
+  "overall_pass": true,
+  "schema": "pure_init_axiom_tomography_stage1_verdict.v1",
+  "verification_scope": {
+    "external_cli_gates_required": [
+      "3x -I (-I -B, -I -O -B, -I -B -W error) on tests/test_pure_init_tomo.py and src/verify_study.py",
+      "aletheia mutate src/verify_study.py --test-cmd 'python3 -I -B tests/test_pure_init_tomo.py' --max-mutants 0",
+      "aletheia audit-check <study_dir> --safety-scan --lean-audit --allow-project-import PureInitTomo"
+    ],
+    "in_script_mode": "live_lean",
+    "mit_provenance_check": "offline_local_mit_license_and_source_snapshot_sha256"
+  }
+}

@@ -1,0 +1,8 @@
+name = "hy4_sihlq_certified_bbp"
+defaultTargets = ["Hy4SihlqBbp", "VerifyAxioms"]
+
+[[lean_lib]]
+name = "Hy4SihlqBbp"
+
+[[lean_lib]]
+name = "VerifyAxioms"

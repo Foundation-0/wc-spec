@@ -1,0 +1,1944 @@
+{
+  "by_family": {
+    "H01_omega_and2": {
+      "rescued": 3,
+      "stages": [
+        "T1"
+      ],
+      "total": 3,
+      "zero_axiom_rescued": 0
+    },
+    "H02_omega_nary_and": {
+      "rescued": 3,
+      "stages": [
+        "T1"
+      ],
+      "total": 3,
+      "zero_axiom_rescued": 0
+    },
+    "H03_omega_goal_iff": {
+      "rescued": 4,
+      "stages": [
+        "T1"
+      ],
+      "total": 4,
+      "zero_axiom_rescued": 0
+    },
+    "H04_omega_hyp_iff": {
+      "rescued": 3,
+      "stages": [
+        "T1"
+      ],
+      "total": 3,
+      "zero_axiom_rescued": 3
+    },
+    "H05_omega_or_and_neg": {
+      "rescued": 3,
+      "stages": [
+        "T1"
+      ],
+      "total": 3,
+      "zero_axiom_rescued": 1
+    },
+    "H06_omega_ite_minmax": {
+      "rescued": 4,
+      "stages": [
+        "T1"
+      ],
+      "total": 4,
+      "zero_axiom_rescued": 0
+    },
+    "H07_omega_div_mod_abs": {
+      "rescued": 4,
+      "stages": [
+        "T1"
+      ],
+      "total": 4,
+      "zero_axiom_rescued": 0
+    },
+    "H08_omega_ground_and": {
+      "rescued": 4,
+      "stages": [
+        "T1"
+      ],
+      "total": 4,
+      "zero_axiom_rescued": 4
+    },
+    "H09_struct_inj_omega": {
+      "rescued": 5,
+      "stages": [
+        "T1"
+      ],
+      "total": 5,
+      "zero_axiom_rescued": 0
+    },
+    "H10_grind_linear_bool": {
+      "rescued": 4,
+      "stages": [
+        "T3"
+      ],
+      "total": 4,
+      "zero_axiom_rescued": 1
+    },
+    "H11_grind_poly_ring": {
+      "rescued": 4,
+      "stages": [
+        "T3"
+      ],
+      "total": 4,
+      "zero_axiom_rescued": 0
+    },
+    "H12_grind_nested_have": {
+      "rescued": 3,
+      "stages": [
+        "T3"
+      ],
+      "total": 3,
+      "zero_axiom_rescued": 1
+    },
+    "H13_init_choice_contagion": {
+      "rescued": 5,
+      "stages": [
+        "T4"
+      ],
+      "total": 5,
+      "zero_axiom_rescued": 3
+    },
+    "H14_classical_to_decidable": {
+      "rescued": 2,
+      "stages": [
+        "T2",
+        "UNRESCUED"
+      ],
+      "total": 3,
+      "zero_axiom_rescued": 2
+    },
+    "H15_native_decide": {
+      "rescued": 5,
+      "stages": [
+        "T5"
+      ],
+      "total": 5,
+      "zero_axiom_rescued": 4
+    },
+    "H16_nonconstructive_controls": {
+      "rescued": 0,
+      "stages": [
+        "UNRESCUED"
+      ],
+      "total": 3,
+      "zero_axiom_rescued": 0
+    }
+  },
+  "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "results": [
+    {
+      "already_clean": false,
+      "candidates_tried": 5,
+      "case_id": "h01_01_nat_and2",
+      "constructively_rescuable": true,
+      "family": "H01_omega_and2",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h01_01_nat_and2 (m n : Nat) (h : m ≤ n) : m ≤ n + 3 ∧ m + 1 ≤ n + 4 := by omega",
+      "output_axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "output_status": "CLEAN_PURE_INIT",
+      "output_tau_rank": 2,
+      "output_tau_score_x100": 100,
+      "rescued": true,
+      "rewritten_decl_sha256": "543f29949eb1bafbbd7b3e3db1cb559bbcd1db69081a79e79457562e8d9c355b",
+      "rewritten_proof": "by constructor <;> omega",
+      "statement_preserved": true,
+      "theorem_name": "h01_01_nat_and2",
+      "winning_rule_id": "T1c_ctor_omega",
+      "winning_stage": "T1"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 5,
+      "case_id": "h01_02_int_and2",
+      "constructively_rescuable": true,
+      "family": "H01_omega_and2",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h01_02_int_and2 (u v : Int) (h : u < v) : u + 1 ≤ v ∧ u ≤ v + 5 := by omega",
+      "output_axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "output_status": "CLEAN_PURE_INIT",
+      "output_tau_rank": 2,
+      "output_tau_score_x100": 100,
+      "rescued": true,
+      "rewritten_decl_sha256": "c7e6b36840ade69d20592eaeaf8cf77e0e25b8f68cca95ec1e5772d3a2dae5b6",
+      "rewritten_proof": "by constructor <;> omega",
+      "statement_preserved": true,
+      "theorem_name": "h01_02_int_and2",
+      "winning_rule_id": "T1c_ctor_omega",
+      "winning_stage": "T1"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 5,
+      "case_id": "h01_03_lin_sys_and2",
+      "constructively_rescuable": true,
+      "family": "H01_omega_and2",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h01_03_lin_sys_and2 (x y : Int) (h1 : x + y = 10) (h2 : x - y = 4) : x = 7 ∧ y = 3 := by omega",
+      "output_axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "output_status": "CLEAN_PURE_INIT",
+      "output_tau_rank": 2,
+      "output_tau_score_x100": 100,
+      "rescued": true,
+      "rewritten_decl_sha256": "37b595caec9a91d57499908d3e7a7a04ef901bc201639e0b75e2c3803f3b9254",
+      "rewritten_proof": "by constructor <;> omega",
+      "statement_preserved": true,
+      "theorem_name": "h01_03_lin_sys_and2",
+      "winning_rule_id": "T1c_ctor_omega",
+      "winning_stage": "T1"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 5,
+      "case_id": "h02_01_and3_bare",
+      "constructively_rescuable": true,
+      "family": "H02_omega_nary_and",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h02_01_and3_bare (z : Int) : z < z + 1 ∧ z < z + 2 ∧ z < z + 3 := by omega",
+      "output_axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "output_status": "CLEAN_PURE_INIT",
+      "output_tau_rank": 2,
+      "output_tau_score_x100": 100,
+      "rescued": true,
+      "rewritten_decl_sha256": "1faccbc60d8d0bf9549e35547424d9521a6383e674ef31ab452b3345d2cb2e53",
+      "rewritten_proof": "by\n  repeat' constructor\n  all_goals omega",
+      "statement_preserved": true,
+      "theorem_name": "h02_01_and3_bare",
+      "winning_rule_id": "T1c_repeat_ctor_all_goals_omega",
+      "winning_stage": "T1"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 9,
+      "case_id": "h02_02_and3_one_ctor",
+      "constructively_rescuable": true,
+      "family": "H02_omega_nary_and",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h02_02_and3_one_ctor (z : Int) : z < z + 1 ∧ z < z + 2 ∧ z < z + 3 := by constructor <;> omega",
+      "output_axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "output_status": "CLEAN_PURE_INIT",
+      "output_tau_rank": 2,
+      "output_tau_score_x100": 100,
+      "rescued": true,
+      "rewritten_decl_sha256": "cdf73a726f05f4769b683560c53673ddb1d588b92e99b0c20fe39fccb3393bb2",
+      "rewritten_proof": "by (repeat' first | constructor | omega)",
+      "statement_preserved": true,
+      "theorem_name": "h02_02_and3_one_ctor",
+      "winning_rule_id": "T1b_single_ctor_to_repeat_first",
+      "winning_stage": "T1"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 9,
+      "case_id": "h02_03_and4_one_ctor",
+      "constructively_rescuable": true,
+      "family": "H02_omega_nary_and",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h02_03_and4_one_ctor (p : Int) : p + 0 = p ∧ p + 1 = 1 + p ∧ p + 2 = 2 + p ∧ p + 3 = 3 + p := by constructor <;> omega",
+      "output_axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "output_status": "CLEAN_PURE_INIT",
+      "output_tau_rank": 2,
+      "output_tau_score_x100": 100,
+      "rescued": true,
+      "rewritten_decl_sha256": "abec34e26c4d3fab7b971cb837d4216e651829f4510fb58a135ee7d203b1f661",
+      "rewritten_proof": "by (repeat' first | constructor | omega)",
+      "statement_preserved": true,
+      "theorem_name": "h02_03_and4_one_ctor",
+      "winning_rule_id": "T1b_single_ctor_to_repeat_first",
+      "winning_stage": "T1"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 5,
+      "case_id": "h03_01_iff_nat_le",
+      "constructively_rescuable": true,
+      "family": "H03_omega_goal_iff",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h03_01_iff_nat_le (a b : Nat) : a + 5 ≤ b + 5 ↔ a ≤ b := by omega",
+      "output_axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "output_status": "CLEAN_PURE_INIT",
+      "output_tau_rank": 2,
+      "output_tau_score_x100": 100,
+      "rescued": true,
+      "rewritten_decl_sha256": "f06db4f73d9b2bb1992dd2753bced3c2401068006782a24a95ab583b3952bdc8",
+      "rewritten_proof": "by constructor <;> omega",
+      "statement_preserved": true,
+      "theorem_name": "h03_01_iff_nat_le",
+      "winning_rule_id": "T1c_ctor_omega",
+      "winning_stage": "T1"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 5,
+      "case_id": "h03_02_iff_int_eq",
+      "constructively_rescuable": true,
+      "family": "H03_omega_goal_iff",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h03_02_iff_int_eq (x y : Int) : x - y = 0 ↔ x = y := by omega",
+      "output_axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "output_status": "CLEAN_PURE_INIT",
+      "output_tau_rank": 2,
+      "output_tau_score_x100": 100,
+      "rescued": true,
+      "rewritten_decl_sha256": "4875c11b3ad110ae00bae4dbc7ec84c8a4fa6c699cf4104e00f4b500a61555d4",
+      "rewritten_proof": "by constructor <;> omega",
+      "statement_preserved": true,
+      "theorem_name": "h03_02_iff_int_eq",
+      "winning_rule_id": "T1c_ctor_omega",
+      "winning_stage": "T1"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 5,
+      "case_id": "h03_03_iff_int_neg",
+      "constructively_rescuable": true,
+      "family": "H03_omega_goal_iff",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h03_03_iff_int_neg (x y : Int) : -y ≤ -x ↔ x ≤ y := by omega",
+      "output_axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "output_status": "CLEAN_PURE_INIT",
+      "output_tau_rank": 2,
+      "output_tau_score_x100": 100,
+      "rescued": true,
+      "rewritten_decl_sha256": "aa0b93775055cc392b5e970b6c6e9663c3d77a0c129d2768026e2f139ac3da9f",
+      "rewritten_proof": "by constructor <;> omega",
+      "statement_preserved": true,
+      "theorem_name": "h03_03_iff_int_neg",
+      "winning_rule_id": "T1c_ctor_omega",
+      "winning_stage": "T1"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 5,
+      "case_id": "h03_04_iff_nat_pos",
+      "constructively_rescuable": true,
+      "family": "H03_omega_goal_iff",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h03_04_iff_nat_pos (n : Nat) : 0 < n ↔ 1 ≤ n := by omega",
+      "output_axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "output_status": "CLEAN_PURE_INIT",
+      "output_tau_rank": 2,
+      "output_tau_score_x100": 100,
+      "rescued": true,
+      "rewritten_decl_sha256": "c38361323a49decfa03b7023f7aecef2a1c493a404bcd6882af4c151e5e6a3e2",
+      "rewritten_proof": "by constructor <;> omega",
+      "statement_preserved": true,
+      "theorem_name": "h03_04_iff_nat_pos",
+      "winning_rule_id": "T1c_ctor_omega",
+      "winning_stage": "T1"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 7,
+      "case_id": "h04_01_hyp_iff_mpr",
+      "constructively_rescuable": true,
+      "family": "H04_omega_hyp_iff",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h04_01_hyp_iff_mpr (a b : Nat) (h : a = b ↔ a ≤ b) (h2 : a ≤ b) : a = b := by omega",
+      "output_axioms": [],
+      "output_status": "CLEAN_ZERO_AXIOMS",
+      "output_tau_rank": 0,
+      "output_tau_score_x100": 300,
+      "rescued": true,
+      "rewritten_decl_sha256": "414bde94ad3651068480fa9280e4edc1cfd84362c0035844b889f87f9d4d5ed8",
+      "rewritten_proof": "by\n  exact h.mpr (by omega)",
+      "statement_preserved": true,
+      "theorem_name": "h04_01_hyp_iff_mpr",
+      "winning_rule_id": "T1d_hyp_iff_apply_mpr",
+      "winning_stage": "T1"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 8,
+      "case_id": "h04_02_hyp_iff_mp",
+      "constructively_rescuable": true,
+      "family": "H04_omega_hyp_iff",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h04_02_hyp_iff_mp (x y : Int) (h : x ≤ y ↔ x = y) (h2 : x ≤ y) : x = y := by omega",
+      "output_axioms": [],
+      "output_status": "CLEAN_ZERO_AXIOMS",
+      "output_tau_rank": 0,
+      "output_tau_score_x100": 300,
+      "rescued": true,
+      "rewritten_decl_sha256": "9b778a002f1ca1ffe334c0da05754af1794337dcc00f83c30c554599f78aab2a",
+      "rewritten_proof": "by\n  exact h.mp (by omega)",
+      "statement_preserved": true,
+      "theorem_name": "h04_02_hyp_iff_mp",
+      "winning_rule_id": "T1d_hyp_iff_apply_mp",
+      "winning_stage": "T1"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 7,
+      "case_id": "h04_03_hyp_iff_nat_zero",
+      "constructively_rescuable": true,
+      "family": "H04_omega_hyp_iff",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h04_03_hyp_iff_nat_zero (a b : Int) (h : a = 2 * b ↔ a ≤ b) (h2 : a ≤ b) : a = 2 * b := by omega",
+      "output_axioms": [],
+      "output_status": "CLEAN_ZERO_AXIOMS",
+      "output_tau_rank": 0,
+      "output_tau_score_x100": 300,
+      "rescued": true,
+      "rewritten_decl_sha256": "2495181d21bb7f4acda4cacac5c841882c9ebd0d9f6b01194d2a82cee373edb6",
+      "rewritten_proof": "by\n  exact h.mpr (by omega)",
+      "statement_preserved": true,
+      "theorem_name": "h04_03_hyp_iff_nat_zero",
+      "winning_rule_id": "T1d_hyp_iff_apply_mpr",
+      "winning_stage": "T1"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 7,
+      "case_id": "h05_01_or_of_and_nat",
+      "constructively_rescuable": true,
+      "family": "H05_omega_or_and_neg",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h05_01_or_of_and_nat (n : Nat) : (n = 0 ∧ n ≤ 0) ∨ (0 < n ∧ 1 ≤ n) := by omega",
+      "output_axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "output_status": "CLEAN_PURE_INIT",
+      "output_tau_rank": 2,
+      "output_tau_score_x100": 100,
+      "rescued": true,
+      "rewritten_decl_sha256": "5d94d20c54607aee9aa4461349417b8bbebb78a111a016dfed657fb2f9852ae9",
+      "rewritten_proof": "by\n  cases n with\n  | zero => left; constructor <;> omega\n  | succ _ => right; constructor <;> omega",
+      "statement_preserved": true,
+      "theorem_name": "h05_01_or_of_and_nat",
+      "winning_rule_id": "T1e_nat_cases_split_omega",
+      "winning_stage": "T1"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 6,
+      "case_id": "h05_02_or_of_and_int",
+      "constructively_rescuable": true,
+      "family": "H05_omega_or_and_neg",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h05_02_or_of_and_int (x : Int) : (x < 0 ∧ x ≤ -1) ∨ (0 ≤ x ∧ -1 < x) := by omega",
+      "output_axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "output_status": "CLEAN_PURE_INIT",
+      "output_tau_rank": 2,
+      "output_tau_score_x100": 100,
+      "rescued": true,
+      "rewritten_decl_sha256": "c9b6c89ffe9bbbdd5422809b246d65d4d7b228c32693638491bfd97354775ba7",
+      "rewritten_proof": "by\n  match Int.decLe 0 x with\n  | isTrue _ => right; constructor <;> omega\n  | isFalse _ => left; constructor <;> omega",
+      "statement_preserved": true,
+      "theorem_name": "h05_02_or_of_and_int",
+      "winning_rule_id": "T1e_int_decle_split_omega",
+      "winning_stage": "T1"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 7,
+      "case_id": "h05_03_not_imp_nat",
+      "constructively_rescuable": true,
+      "family": "H05_omega_or_and_neg",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h05_03_not_imp_nat (k : Nat) : ¬ (k = 0 → k = 2) → k = 0 := by omega",
+      "output_axioms": [],
+      "output_status": "CLEAN_ZERO_AXIOMS",
+      "output_tau_rank": 0,
+      "output_tau_score_x100": 300,
+      "rescued": true,
+      "rewritten_decl_sha256": "651d8f54de7a07b30e682aa1c4f23c4f5c02da76a0f44186f6608ed6bcd2b703",
+      "rewritten_proof": "by\n  intro h\n  if h0 : k = 0 then exact h0 else exfalso; apply h; intro h1; exfalso; exact h0 h1",
+      "statement_preserved": true,
+      "theorem_name": "h05_03_not_imp_nat",
+      "winning_rule_id": "T1e_not_imp_dec_split",
+      "winning_stage": "T1"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 5,
+      "case_id": "h06_01_ite_abs_and",
+      "constructively_rescuable": true,
+      "family": "H06_omega_ite_minmax",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h06_01_ite_abs_and (x : Int) : (if x < 0 then -x else x) ≥ x ∧ (if x < 0 then -x else x) ≥ -x := by omega",
+      "output_axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "output_status": "CLEAN_PURE_INIT",
+      "output_tau_rank": 2,
+      "output_tau_score_x100": 100,
+      "rescued": true,
+      "rewritten_decl_sha256": "0bbb54b03266fbe8f59ed6e32b1c2915b5b3a0465b873891f9288416440b5a63",
+      "rewritten_proof": "by constructor <;> omega",
+      "statement_preserved": true,
+      "theorem_name": "h06_01_ite_abs_and",
+      "winning_rule_id": "T1c_ctor_omega",
+      "winning_stage": "T1"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 5,
+      "case_id": "h06_02_clamp_and",
+      "constructively_rescuable": true,
+      "family": "H06_omega_ite_minmax",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h06_02_clamp_and (x : Int) : 0 ≤ (if x < 0 then 0 else if x > 7 then 7 else x) ∧ (if x < 0 then 0 else if x > 7 then 7 else x) ≤ 7 := by omega",
+      "output_axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "output_status": "CLEAN_PURE_INIT",
+      "output_tau_rank": 2,
+      "output_tau_score_x100": 100,
+      "rescued": true,
+      "rewritten_decl_sha256": "3ff699886777704926fb28e177663b035ce286d7027c30c52c02b4494614aa3c",
+      "rewritten_proof": "by constructor <;> omega",
+      "statement_preserved": true,
+      "theorem_name": "h06_02_clamp_and",
+      "winning_rule_id": "T1c_ctor_omega",
+      "winning_stage": "T1"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 5,
+      "case_id": "h06_03_min_and",
+      "constructively_rescuable": true,
+      "family": "H06_omega_ite_minmax",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h06_03_min_and (a b : Int) : min a b ≤ a ∧ min a b ≤ b := by omega",
+      "output_axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "output_status": "CLEAN_PURE_INIT",
+      "output_tau_rank": 2,
+      "output_tau_score_x100": 100,
+      "rescued": true,
+      "rewritten_decl_sha256": "52110bafc173b1307fa0668796083ea26083a7644464728500512b130bc5545a",
+      "rewritten_proof": "by constructor <;> omega",
+      "statement_preserved": true,
+      "theorem_name": "h06_03_min_and",
+      "winning_rule_id": "T1c_ctor_omega",
+      "winning_stage": "T1"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 5,
+      "case_id": "h06_04_max_and",
+      "constructively_rescuable": true,
+      "family": "H06_omega_ite_minmax",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h06_04_max_and (a b : Nat) : a ≤ max a b ∧ b ≤ max a b := by omega",
+      "output_axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "output_status": "CLEAN_PURE_INIT",
+      "output_tau_rank": 2,
+      "output_tau_score_x100": 100,
+      "rescued": true,
+      "rewritten_decl_sha256": "1157b078905ca4b203f25050b12a3e8ec41e7641d0f1db3f9fb615256793e537",
+      "rewritten_proof": "by constructor <;> omega",
+      "statement_preserved": true,
+      "theorem_name": "h06_04_max_and",
+      "winning_rule_id": "T1c_ctor_omega",
+      "winning_stage": "T1"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 5,
+      "case_id": "h07_01_nat_divmod_and",
+      "constructively_rescuable": true,
+      "family": "H07_omega_div_mod_abs",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h07_01_nat_divmod_and (n : Nat) : n % 7 < 7 ∧ 7 * (n / 7) + n % 7 = n := by omega",
+      "output_axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "output_status": "CLEAN_PURE_INIT",
+      "output_tau_rank": 2,
+      "output_tau_score_x100": 100,
+      "rescued": true,
+      "rewritten_decl_sha256": "08d56b75b36d958b5bf2eb9376e076d51159a10e220fb29e55f9d6559cccd3e0",
+      "rewritten_proof": "by constructor <;> omega",
+      "statement_preserved": true,
+      "theorem_name": "h07_01_nat_divmod_and",
+      "winning_rule_id": "T1c_ctor_omega",
+      "winning_stage": "T1"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 5,
+      "case_id": "h07_02_int_emod_range",
+      "constructively_rescuable": true,
+      "family": "H07_omega_div_mod_abs",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h07_02_int_emod_range (x : Int) : 0 ≤ x % 9 ∧ x % 9 < 9 := by omega",
+      "output_axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "output_status": "CLEAN_PURE_INIT",
+      "output_tau_rank": 2,
+      "output_tau_score_x100": 100,
+      "rescued": true,
+      "rewritten_decl_sha256": "7627018910b44642f0a3537296c30870881f2fd3605c298d9e156c33ffa53e90",
+      "rewritten_proof": "by constructor <;> omega",
+      "statement_preserved": true,
+      "theorem_name": "h07_02_int_emod_range",
+      "winning_rule_id": "T1c_ctor_omega",
+      "winning_stage": "T1"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 5,
+      "case_id": "h07_03_int_ediv_and",
+      "constructively_rescuable": true,
+      "family": "H07_omega_div_mod_abs",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h07_03_int_ediv_and (x : Int) : 3 * (x / 3) + x % 3 = x ∧ 0 ≤ x % 3 := by omega",
+      "output_axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "output_status": "CLEAN_PURE_INIT",
+      "output_tau_rank": 2,
+      "output_tau_score_x100": 100,
+      "rescued": true,
+      "rewritten_decl_sha256": "138967c836a47ae9cfae79392e6acc8d111689fc6ea23f821fedbc9981cb9b67",
+      "rewritten_proof": "by constructor <;> omega",
+      "statement_preserved": true,
+      "theorem_name": "h07_03_int_ediv_and",
+      "winning_rule_id": "T1c_ctor_omega",
+      "winning_stage": "T1"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 5,
+      "case_id": "h07_04_natabs_both",
+      "constructively_rescuable": true,
+      "family": "H07_omega_div_mod_abs",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h07_04_natabs_both (x : Int) : (x.natAbs : Int) ≥ x ∧ (x.natAbs : Int) ≥ -x := by omega",
+      "output_axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "output_status": "CLEAN_PURE_INIT",
+      "output_tau_rank": 2,
+      "output_tau_score_x100": 100,
+      "rescued": true,
+      "rewritten_decl_sha256": "9380bdb909f7d4aff781f0ae70b1e4449a1704750bb0ca2bc33060ba028d903c",
+      "rewritten_proof": "by constructor <;> omega",
+      "statement_preserved": true,
+      "theorem_name": "h07_04_natabs_both",
+      "winning_rule_id": "T1c_ctor_omega",
+      "winning_stage": "T1"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 2,
+      "case_id": "h08_01_ground_nat_and",
+      "constructively_rescuable": true,
+      "family": "H08_omega_ground_and",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h08_01_ground_nat_and : 19 * 29 = 551 ∧ 551 < 600 := by omega",
+      "output_axioms": [],
+      "output_status": "CLEAN_ZERO_AXIOMS",
+      "output_tau_rank": 0,
+      "output_tau_score_x100": 300,
+      "rescued": true,
+      "rewritten_decl_sha256": "f9388be2ffd7a7e0743edbd3dcb90d959eb997989110dfb1050e8ce9e6abb03a",
+      "rewritten_proof": "by decide",
+      "statement_preserved": true,
+      "theorem_name": "h08_01_ground_nat_and",
+      "winning_rule_id": "T1a_ground_decide",
+      "winning_stage": "T1"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 2,
+      "case_id": "h08_02_ground_int_and",
+      "constructively_rescuable": true,
+      "family": "H08_omega_ground_and",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h08_02_ground_int_and : (31 : Int) * 31 < 25 * 41 ∧ (9 : Int) * 9 > 80 := by omega",
+      "output_axioms": [],
+      "output_status": "CLEAN_ZERO_AXIOMS",
+      "output_tau_rank": 0,
+      "output_tau_score_x100": 300,
+      "rescued": true,
+      "rewritten_decl_sha256": "f193bab22087a4a7aa02432475221ad62b21168613b86672a69958f6f8f31838",
+      "rewritten_proof": "by decide",
+      "statement_preserved": true,
+      "theorem_name": "h08_02_ground_int_and",
+      "winning_rule_id": "T1a_ground_decide",
+      "winning_stage": "T1"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 2,
+      "case_id": "h08_03_ground_chain3",
+      "constructively_rescuable": true,
+      "family": "H08_omega_ground_and",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h08_03_ground_chain3 : (5 : Int) * 5 < 27 ∧ 27 < 30 ∧ 1 + 4 = 5 := by omega",
+      "output_axioms": [],
+      "output_status": "CLEAN_ZERO_AXIOMS",
+      "output_tau_rank": 0,
+      "output_tau_score_x100": 300,
+      "rescued": true,
+      "rewritten_decl_sha256": "b56648bec06c217b1c639c4fad506d5d11ef384ff3838825e13ab0acab3e5fef",
+      "rewritten_proof": "by decide",
+      "statement_preserved": true,
+      "theorem_name": "h08_03_ground_chain3",
+      "winning_rule_id": "T1a_ground_decide",
+      "winning_stage": "T1"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 2,
+      "case_id": "h08_04_ground_mod_and",
+      "constructively_rescuable": true,
+      "family": "H08_omega_ground_and",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h08_04_ground_mod_and : 100 % 7 = 2 ∧ 100 / 7 = 14 := by omega",
+      "output_axioms": [],
+      "output_status": "CLEAN_ZERO_AXIOMS",
+      "output_tau_rank": 0,
+      "output_tau_score_x100": 300,
+      "rescued": true,
+      "rewritten_decl_sha256": "88c2ceb434a3b32bba013fbf64b4bba8b4e901cf61d36ff4843029e9e1941bba",
+      "rewritten_proof": "by decide",
+      "statement_preserved": true,
+      "theorem_name": "h08_04_ground_mod_and",
+      "winning_rule_id": "T1a_ground_decide",
+      "winning_stage": "T1"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 11,
+      "case_id": "h09_01_prod_inj_omega",
+      "constructively_rescuable": true,
+      "family": "H09_struct_inj_omega",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h09_01_prod_inj_omega (a b : Int) : (a + 3, b - 2) = (3 + a, -2 + b) := by simp only [Prod.mk.injEq]; omega",
+      "output_axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "output_status": "CLEAN_PURE_INIT",
+      "output_tau_rank": 2,
+      "output_tau_score_x100": 100,
+      "rescued": true,
+      "rewritten_decl_sha256": "60bee0f3a08bfeafc8df96cdc8717464c5acfe6537b69466b80adf767bb09b32",
+      "rewritten_proof": "by\n  simp only [Prod.mk.injEq]\n  constructor <;> omega",
+      "statement_preserved": true,
+      "theorem_name": "h09_01_prod_inj_omega",
+      "winning_rule_id": "T1c_prefix_ctor_omega",
+      "winning_stage": "T1"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 5,
+      "case_id": "h09_02_fin_and_omega",
+      "constructively_rescuable": true,
+      "family": "H09_struct_inj_omega",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h09_02_fin_and_omega (i : Fin 12) : i.val < 12 ∧ i.val ≤ 11 := by omega",
+      "output_axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "output_status": "CLEAN_PURE_INIT",
+      "output_tau_rank": 2,
+      "output_tau_score_x100": 100,
+      "rescued": true,
+      "rewritten_decl_sha256": "15e8282a38daf1213fc0440ac85078c299db6bc09fe2b7371dbb4b93ea9747dd",
+      "rewritten_proof": "by constructor <;> omega",
+      "statement_preserved": true,
+      "theorem_name": "h09_02_fin_and_omega",
+      "winning_rule_id": "T1c_ctor_omega",
+      "winning_stage": "T1"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 10,
+      "case_id": "h09_03_qrat_add_zero",
+      "constructively_rescuable": true,
+      "family": "H09_struct_inj_omega",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": true,
+      "original_decl": "theorem h09_03_qrat_add_zero (q : QRat) : QRat.add q ⟨0, 1, Nat.zero_lt_one⟩ = q := by cases q; simp only [QRat.add, QRat.mk.injEq]; omega",
+      "output_axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "output_status": "CLEAN_PURE_INIT",
+      "output_tau_rank": 2,
+      "output_tau_score_x100": 100,
+      "rescued": true,
+      "rewritten_decl_sha256": "f1498f413beeab918089d8ad73e569f2aad96997171f0fb71bb2fbdce031af04",
+      "rewritten_proof": "by\n  cases q\n  simp only [QRat.add, QRat.mk.injEq]\n  constructor <;> omega",
+      "statement_preserved": true,
+      "theorem_name": "h09_03_qrat_add_zero",
+      "winning_rule_id": "T1c_prefix_ctor_omega",
+      "winning_stage": "T1"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 12,
+      "case_id": "h09_04_v4_had4_single_ctor",
+      "constructively_rescuable": true,
+      "family": "H09_struct_inj_omega",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": true,
+      "original_decl": "theorem h09_04_v4_had4_single_ctor (u : V4) : V4.had4 (V4.had4 (V4.scale4 11 u)) = V4.scale4 44 u := by simp only [V4.had4, V4.scale4, V4.mk.injEq]; constructor <;> omega",
+      "output_axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "output_status": "CLEAN_PURE_INIT",
+      "output_tau_rank": 2,
+      "output_tau_score_x100": 100,
+      "rescued": true,
+      "rewritten_decl_sha256": "dfd60702ca0dd429d7f992693085ade4833ac3a31c057f1609ae32c03052116f",
+      "rewritten_proof": "by simp only [V4.had4, V4.scale4, V4.mk.injEq]; (repeat' first | constructor | omega)",
+      "statement_preserved": true,
+      "theorem_name": "h09_04_v4_had4_single_ctor",
+      "winning_rule_id": "T1b_single_ctor_to_repeat_first",
+      "winning_stage": "T1"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 12,
+      "case_id": "h09_05_v4_cases_simp_single_ctor",
+      "constructively_rescuable": true,
+      "family": "H09_struct_inj_omega",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": true,
+      "original_decl": "theorem h09_05_v4_cases_simp_single_ctor (u : V4) : V4.had4 (V4.had4 (V4.scale4 9 u)) = V4.scale4 36 u := by\n  cases u with\n  | mk a b c d =>\n    simp [V4.had4, V4.scale4]\n    constructor <;> omega",
+      "output_axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "output_status": "CLEAN_PURE_INIT",
+      "output_tau_rank": 2,
+      "output_tau_score_x100": 100,
+      "rescued": true,
+      "rewritten_decl_sha256": "20711a40994685ca836c329ee6c0bdbe259cd7b9bb8616d97b58b8688ebd409a",
+      "rewritten_proof": "by\n  cases u with\n  | mk a b c d =>\n    simp [V4.had4, V4.scale4]\n    (repeat' first | constructor | omega)",
+      "statement_preserved": true,
+      "theorem_name": "h09_05_v4_cases_simp_single_ctor",
+      "winning_rule_id": "T1b_single_ctor_to_repeat_first",
+      "winning_stage": "T1"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 7,
+      "case_id": "h10_01_grind_bool_not",
+      "constructively_rescuable": true,
+      "family": "H10_grind_linear_bool",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h10_01_grind_bool_not (b : Bool) : (b && true) = b := by grind",
+      "output_axioms": [],
+      "output_status": "CLEAN_ZERO_AXIOMS",
+      "output_tau_rank": 0,
+      "output_tau_score_x100": 300,
+      "rescued": true,
+      "rewritten_decl_sha256": "48fad6a6e78fd2be486d00adf29f886f6e8e1372d987462405e8ef4962ff4ee4",
+      "rewritten_proof": "by cases b <;> rfl",
+      "statement_preserved": true,
+      "theorem_name": "h10_01_grind_bool_not",
+      "winning_rule_id": "T3b_grind_cases_rfl",
+      "winning_stage": "T3"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 8,
+      "case_id": "h10_02_grind_nat_lin",
+      "constructively_rescuable": true,
+      "family": "H10_grind_linear_bool",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h10_02_grind_nat_lin (a b c : Nat) : a + b + c = c + b + a := by grind",
+      "output_axioms": [
+        "propext"
+      ],
+      "output_status": "CLEAN_PROPEXT_ONLY",
+      "output_tau_rank": 1,
+      "output_tau_score_x100": 200,
+      "rescued": true,
+      "rewritten_decl_sha256": "a602d8fdf722aa6c04d03fcbd78a80effca33cec5aef07a727d3b8214f8c39e8",
+      "rewritten_proof": "by ac_rfl",
+      "statement_preserved": true,
+      "theorem_name": "h10_02_grind_nat_lin",
+      "winning_rule_id": "T3a_grind_to_ac_rfl",
+      "winning_stage": "T3"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 8,
+      "case_id": "h10_03_grind_int_conj",
+      "constructively_rescuable": true,
+      "family": "H10_grind_linear_bool",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h10_03_grind_int_conj (x y : Int) (h : x ≤ y) : x ≤ y + 1 ∧ x - 1 ≤ y := by grind",
+      "output_axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "output_status": "CLEAN_PURE_INIT",
+      "output_tau_rank": 2,
+      "output_tau_score_x100": 100,
+      "rescued": true,
+      "rewritten_decl_sha256": "60379f505c0d24204d67b614c2df1baa7187bc25bb315289f34ad5c5074b6b61",
+      "rewritten_proof": "by\n  repeat' constructor\n  all_goals omega",
+      "statement_preserved": true,
+      "theorem_name": "h10_03_grind_int_conj",
+      "winning_rule_id": "T3b_grind_to_repeat_ctor_omega",
+      "winning_stage": "T3"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 14,
+      "case_id": "h10_04_grind_qrat_comm",
+      "constructively_rescuable": true,
+      "family": "H10_grind_linear_bool",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": true,
+      "original_decl": "theorem h10_04_grind_qrat_comm (a b : QRat) : QRat.add a b = QRat.add b a := by cases a; cases b; simp only [QRat.add, QRat.mk.injEq]; grind",
+      "output_axioms": [
+        "propext"
+      ],
+      "output_status": "CLEAN_PROPEXT_ONLY",
+      "output_tau_rank": 1,
+      "output_tau_score_x100": 200,
+      "rescued": true,
+      "rewritten_decl_sha256": "deb4076a7d0be09f41b03d7459d3fdc3cd82b66bba4bc48b71770ba3bcfe5c77",
+      "rewritten_proof": "by\n  cases a\n  cases b\n  simp only [QRat.add, QRat.mk.injEq]\n  exact ⟨Int.add_comm _ _, Nat.mul_comm _ _⟩",
+      "statement_preserved": true,
+      "theorem_name": "h10_04_grind_qrat_comm",
+      "winning_rule_id": "T3b_prefix_grind_to_int_comm_pair",
+      "winning_stage": "T3"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 8,
+      "case_id": "h11_01_grind_sq_diff",
+      "constructively_rescuable": true,
+      "family": "H11_grind_poly_ring",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h11_01_grind_sq_diff (x y : Int) : (x - y) * (x + y) = x * x - y * y := by grind",
+      "output_axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "output_status": "CLEAN_PURE_INIT",
+      "output_tau_rank": 2,
+      "output_tau_score_x100": 100,
+      "rescued": true,
+      "rewritten_decl_sha256": "c7a745ae3e6aa0415340ddbb84e417cbad34562cb4ab3674f87e319314da5c97",
+      "rewritten_proof": "by\n  simp only [Int.mul_add, Int.add_mul, Int.mul_assoc, Int.mul_one, Int.one_mul, Int.mul_sub, Int.sub_mul, Int.neg_mul_neg, Int.mul_neg, Int.neg_mul, Int.mul_comm y x, Int.mul_left_comm y x]\n  omega",
+      "statement_preserved": true,
+      "theorem_name": "h11_01_grind_sq_diff",
+      "winning_rule_id": "T3c_int_ring_norm",
+      "winning_stage": "T3"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 8,
+      "case_id": "h11_02_grind_sq_sum",
+      "constructively_rescuable": true,
+      "family": "H11_grind_poly_ring",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h11_02_grind_sq_sum (x y : Int) : (x + y) * (x + y) = x * x + 2 * (x * y) + y * y := by grind",
+      "output_axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "output_status": "CLEAN_PURE_INIT",
+      "output_tau_rank": 2,
+      "output_tau_score_x100": 100,
+      "rescued": true,
+      "rewritten_decl_sha256": "a9bb529f25af3e2b6f3c2d871db63e9e9c50fc02f4baaa718cbea751d3ff7f57",
+      "rewritten_proof": "by\n  simp only [Int.mul_add, Int.add_mul, Int.mul_assoc, Int.mul_one, Int.one_mul, Int.mul_sub, Int.sub_mul, Int.neg_mul_neg, Int.mul_neg, Int.neg_mul, Int.mul_comm x 2, Int.mul_left_comm x 2, Int.mul_comm y 2, Int.mul_left_comm y 2, Int.mul_comm y x, Int.mul_left_comm y x]\n  omega",
+      "statement_preserved": true,
+      "theorem_name": "h11_02_grind_sq_sum",
+      "winning_rule_id": "T3c_int_ring_norm",
+      "winning_stage": "T3"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 8,
+      "case_id": "h11_03_grind_schur",
+      "constructively_rescuable": true,
+      "family": "H11_grind_poly_ring",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h11_03_grind_schur (a b c u v : Int) : a * (a * (u * u) + 2 * b * (u * v) + c * (v * v)) = (a * u + b * v) * (a * u + b * v) + (a * c - b * b) * (v * v) := by grind",
+      "output_axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "output_status": "CLEAN_PURE_INIT",
+      "output_tau_rank": 2,
+      "output_tau_score_x100": 100,
+      "rescued": true,
+      "rewritten_decl_sha256": "2ce22dd6a00767751244daebd508832adeef9a97de277ed321849966e533003f",
+      "rewritten_proof": "by\n  simp only [Int.mul_add, Int.add_mul, Int.mul_assoc, Int.mul_one, Int.one_mul, Int.mul_sub, Int.sub_mul, Int.neg_mul_neg, Int.mul_neg, Int.neg_mul, Int.mul_comm a 2, Int.mul_left_comm a 2, Int.mul_comm b 2, Int.mul_left_comm b 2, Int.mul_comm c 2, Int.mul_left_comm c 2, Int.mul_comm u 2, Int.mul_left_comm u 2, Int.mul_comm v 2, Int.mul_left_comm v 2, Int.mul_comm b a, Int.mul_left_comm b a, Int.mul_comm c a, Int.mul_left_comm c a, Int.mul_comm u a, Int.mul_left_comm u a, Int.mul_comm v a, Int.mul_left_comm v a, Int.mul_comm c b, Int.mul_left_comm c b, Int.mul_comm u b, Int.mul_left_comm u b, Int.mul_comm v b, Int.mul_left_comm v b, Int.mul_comm u c, Int.mul_left_comm u c, Int.mul_comm v c, Int.mul_left_comm v c, Int.mul_comm v u, Int.mul_left_comm v u]\n  omega",
+      "statement_preserved": true,
+      "theorem_name": "h11_03_grind_schur",
+      "winning_rule_id": "T3c_int_ring_norm",
+      "winning_stage": "T3"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 8,
+      "case_id": "h11_04_grind_brahma",
+      "constructively_rescuable": true,
+      "family": "H11_grind_poly_ring",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h11_04_grind_brahma (a b c d : Int) : (a * a + b * b) * (c * c + d * d) = (a * c - b * d) * (a * c - b * d) + (a * d + b * c) * (a * d + b * c) := by grind",
+      "output_axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "output_status": "CLEAN_PURE_INIT",
+      "output_tau_rank": 2,
+      "output_tau_score_x100": 100,
+      "rescued": true,
+      "rewritten_decl_sha256": "36f062a5b661dbbe13c7fd855f884b9529a02ed6dbab1bff66be1e9fc138d873",
+      "rewritten_proof": "by\n  simp only [Int.mul_add, Int.add_mul, Int.mul_assoc, Int.mul_one, Int.one_mul, Int.mul_sub, Int.sub_mul, Int.neg_mul_neg, Int.mul_neg, Int.neg_mul, Int.mul_comm b a, Int.mul_left_comm b a, Int.mul_comm c a, Int.mul_left_comm c a, Int.mul_comm d a, Int.mul_left_comm d a, Int.mul_comm c b, Int.mul_left_comm c b, Int.mul_comm d b, Int.mul_left_comm d b, Int.mul_comm d c, Int.mul_left_comm d c]\n  omega",
+      "statement_preserved": true,
+      "theorem_name": "h11_04_grind_brahma",
+      "winning_rule_id": "T3c_int_ring_norm",
+      "winning_stage": "T3"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 26,
+      "case_id": "h12_01_have_grind_sq",
+      "constructively_rescuable": true,
+      "family": "H12_grind_nested_have",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h12_01_have_grind_sq (s : Int) (hs : s * s = 5) : (s - 1) * (s - 1) = 6 - 2 * s := by\n  have heq : (s - 1) * (s - 1) = s * s - 2 * s + 1 := by grind\n  omega",
+      "output_axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "output_status": "CLEAN_PURE_INIT",
+      "output_tau_rank": 2,
+      "output_tau_score_x100": 100,
+      "rescued": true,
+      "rewritten_decl_sha256": "a5d4d49fa1bed39fd7f965c1fded3adaab23de198c07b3cc33b069c21a09dd7f",
+      "rewritten_proof": "by\n  simp only [Int.mul_add, Int.add_mul, Int.mul_assoc, Int.mul_one, Int.one_mul, Int.mul_sub, Int.sub_mul, Int.neg_mul_neg, Int.mul_neg, Int.neg_mul, Int.mul_comm s 5, Int.mul_left_comm s 5, Int.mul_comm s 6, Int.mul_left_comm s 6, Int.mul_comm s 2, Int.mul_left_comm s 2]\n  omega",
+      "statement_preserved": true,
+      "theorem_name": "h12_01_have_grind_sq",
+      "winning_rule_id": "T3c_int_ring_norm",
+      "winning_stage": "T3"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 26,
+      "case_id": "h12_02_have_grind_neg_sq",
+      "constructively_rescuable": true,
+      "family": "H12_grind_nested_have",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h12_02_have_grind_neg_sq (x : Int) (hx : x < 0) : 0 ≤ x * x := by\n  have hneg : 0 ≤ -x := by omega\n  have hmul : 0 ≤ (-x) * (-x) := Int.mul_nonneg hneg hneg\n  have heq : (-x) * (-x) = x * x := by grind\n  omega",
+      "output_axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "output_status": "CLEAN_PURE_INIT",
+      "output_tau_rank": 2,
+      "output_tau_score_x100": 100,
+      "rescued": true,
+      "rewritten_decl_sha256": "73fa5dd3891be36248995b2f00635f939d0f9281c4caffb7d9eb152fe58cea25",
+      "rewritten_proof": "by\n  have hneg : 0 ≤ -x := by omega\n  have hmul : 0 ≤ (-x) * (-x) := Int.mul_nonneg hneg hneg\n  have heq : (-x) * (-x) = x * x := Int.neg_mul_neg _ _\n  omega",
+      "statement_preserved": true,
+      "theorem_name": "h12_02_have_grind_neg_sq",
+      "winning_rule_id": "T3d_nested_grind_to_neg_mul_neg",
+      "winning_stage": "T3"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 2,
+      "case_id": "h12_03_have_grind_ground",
+      "constructively_rescuable": true,
+      "family": "H12_grind_nested_have",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h12_03_have_grind_ground : 7 * 8 = 56 := by\n  have h : 7 * 8 = 56 := by grind\n  exact h",
+      "output_axioms": [],
+      "output_status": "CLEAN_ZERO_AXIOMS",
+      "output_tau_rank": 0,
+      "output_tau_score_x100": 300,
+      "rescued": true,
+      "rewritten_decl_sha256": "70caa72826568b491619f987017fdf5b84f65b502cc22634b9157a602031ed5d",
+      "rewritten_proof": "rfl",
+      "statement_preserved": true,
+      "theorem_name": "h12_03_have_grind_ground",
+      "winning_rule_id": "T3a_grind_to_rfl",
+      "winning_stage": "T3"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 1,
+      "case_id": "h13_01_simp_list_filter",
+      "constructively_rescuable": true,
+      "family": "H13_init_choice_contagion",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h13_01_simp_list_filter : [2, 3, 4, 5, 6].filter (· % 2 == 0) = [2, 4, 6] := by simp",
+      "output_axioms": [],
+      "output_status": "CLEAN_ZERO_AXIOMS",
+      "output_tau_rank": 0,
+      "output_tau_score_x100": 300,
+      "rescued": true,
+      "rewritten_decl_sha256": "90800763be0497983122073af2e5ab2ff30dc0acb9ee82e42dee7f0eb13e4c84",
+      "rewritten_proof": "rfl",
+      "statement_preserved": true,
+      "theorem_name": "h13_01_simp_list_filter",
+      "winning_rule_id": "T4a_simp_to_rfl",
+      "winning_stage": "T4"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 1,
+      "case_id": "h13_02_simp_array_filter",
+      "constructively_rescuable": true,
+      "family": "H13_init_choice_contagion",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h13_02_simp_array_filter : (#[1, 3, 4, 6, 7].filter (· % 2 == 0)).size = 2 := by simp",
+      "output_axioms": [],
+      "output_status": "CLEAN_ZERO_AXIOMS",
+      "output_tau_rank": 0,
+      "output_tau_score_x100": 300,
+      "rescued": true,
+      "rewritten_decl_sha256": "993abbf1f98c0256b0065dbb57d09013aac549c4182a7223d971dca03bd71963",
+      "rewritten_proof": "rfl",
+      "statement_preserved": true,
+      "theorem_name": "h13_02_simp_array_filter",
+      "winning_rule_id": "T4a_simp_to_rfl",
+      "winning_stage": "T4"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 4,
+      "case_id": "h13_03_simp_beq_nat",
+      "constructively_rescuable": true,
+      "family": "H13_init_choice_contagion",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h13_03_simp_beq_nat (k : Nat) : (k == k) = true := by simp",
+      "output_axioms": [],
+      "output_status": "CLEAN_ZERO_AXIOMS",
+      "output_tau_rank": 0,
+      "output_tau_score_x100": 300,
+      "rescued": true,
+      "rewritten_decl_sha256": "b9c2604daa56a65955bcfc69cb26e9953e912c01b9fe8cf6530e315636c6b117",
+      "rewritten_proof": "decide_eq_true rfl",
+      "statement_preserved": true,
+      "theorem_name": "h13_03_simp_beq_nat",
+      "winning_rule_id": "T4b_decide_eq_true_rfl",
+      "winning_stage": "T4"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 3,
+      "case_id": "h13_04_simp_filter_false",
+      "constructively_rescuable": true,
+      "family": "H13_init_choice_contagion",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h13_04_simp_filter_false (ys : List Int) : ys.filter (fun _ => false) = [] := by simp",
+      "output_axioms": [
+        "propext"
+      ],
+      "output_status": "CLEAN_PROPEXT_ONLY",
+      "output_tau_rank": 1,
+      "output_tau_score_x100": 200,
+      "rescued": true,
+      "rewritten_decl_sha256": "38998c40370efc35c76dc532ddcaf6b97fcf4c58d30ed595e88b848b92da17bc",
+      "rewritten_proof": "by\n  induction ys with\n  | nil => rfl\n  | cons _ _ ih => simp only [List.filter_cons]; exact ih",
+      "statement_preserved": true,
+      "theorem_name": "h13_04_simp_filter_false",
+      "winning_rule_id": "T4c_list_filter_induction",
+      "winning_stage": "T4"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 4,
+      "case_id": "h13_05_decide_list_mem_nat",
+      "constructively_rescuable": true,
+      "family": "H13_init_choice_contagion",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h13_05_decide_list_mem_nat : 4 ∈ [1, 2, 3, 4, 5] := by decide",
+      "output_axioms": [
+        "propext"
+      ],
+      "output_status": "CLEAN_PROPEXT_ONLY",
+      "output_tau_rank": 1,
+      "output_tau_score_x100": 200,
+      "rescued": true,
+      "rewritten_decl_sha256": "512447e26f5cc76beb57f63bcda9a8d0b29253bb6ada39f6494fc45e37aa5190",
+      "rewritten_proof": "by simp only [List.mem_cons, or_true, true_or]",
+      "statement_preserved": true,
+      "theorem_name": "h13_05_decide_list_mem_nat",
+      "winning_rule_id": "T4d_decide_list_mem_to_simp_only",
+      "winning_stage": "T4"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 1,
+      "case_id": "h14_01_classical_em_nat",
+      "constructively_rescuable": true,
+      "family": "H14_classical_to_decidable",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h14_01_classical_em_nat (a b : Nat) : a ≤ b ∨ ¬ (a ≤ b) := Classical.em (a ≤ b)",
+      "output_axioms": [],
+      "output_status": "CLEAN_ZERO_AXIOMS",
+      "output_tau_rank": 0,
+      "output_tau_score_x100": 300,
+      "rescued": true,
+      "rewritten_decl_sha256": "eeed5e114ef2d4aaf38008d81cbc1dab651ec42f055ab0cb1656d37ce5789696",
+      "rewritten_proof": "Decidable.em (a ≤ b)",
+      "statement_preserved": true,
+      "theorem_name": "h14_01_classical_em_nat",
+      "winning_rule_id": "T2c_classical_em_to_dec",
+      "winning_stage": "T2"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 1,
+      "case_id": "h14_02_classical_bycontra_dec",
+      "constructively_rescuable": true,
+      "family": "H14_classical_to_decidable",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h14_02_classical_bycontra_dec (P : Prop) [Decidable P] (h : ¬¬P) : P := Classical.byContradiction h",
+      "output_axioms": [],
+      "output_status": "CLEAN_ZERO_AXIOMS",
+      "output_tau_rank": 0,
+      "output_tau_score_x100": 300,
+      "rescued": true,
+      "rewritten_decl_sha256": "6d2737bcf45b74fd9422e7c636124d36eb57aa40de55d618f8875483d0f55866",
+      "rewritten_proof": "Decidable.byContradiction h",
+      "statement_preserved": true,
+      "theorem_name": "h14_02_classical_bycontra_dec",
+      "winning_rule_id": "T2c_classical_bycontra_to_dec",
+      "winning_stage": "T2"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 0,
+      "case_id": "h14_03_classical_propdec_nat",
+      "constructively_rescuable": true,
+      "family": "H14_classical_to_decidable",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h14_03_classical_propdec_nat (a b : Nat) : @ite Nat (a ≤ b) (Classical.propDecidable (a ≤ b)) 7 7 = 7 := by split <;> rfl",
+      "output_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "output_status": "LEAK_CLASSICAL_CHOICE",
+      "output_tau_rank": 3,
+      "output_tau_score_x100": -500,
+      "rescued": false,
+      "rewritten_decl_sha256": "d53e3ee46c1ae016b2102aa044b29fa9756e0269d3d63ed35d29f6ace7248a93",
+      "rewritten_proof": "by split <;> rfl",
+      "statement_preserved": true,
+      "theorem_name": "h14_03_classical_propdec_nat",
+      "winning_rule_id": "NONE",
+      "winning_stage": "UNRESCUED"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 1,
+      "case_id": "h15_01_nd_nat",
+      "constructively_rescuable": true,
+      "family": "H15_native_decide",
+      "input_axioms": [
+        "h15_01_nd_nat._native.native_decide.ax_1_1"
+      ],
+      "input_status": "LEAK_NATIVE_DECIDE",
+      "input_tau_rank": 4,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h15_01_nd_nat : 37 * 43 = 1591 := by native_decide",
+      "output_axioms": [],
+      "output_status": "CLEAN_ZERO_AXIOMS",
+      "output_tau_rank": 0,
+      "output_tau_score_x100": 300,
+      "rescued": true,
+      "rewritten_decl_sha256": "08654378898394fe31b0d988f92e368bfeae77f10e16b4c268751fc0b8e28e87",
+      "rewritten_proof": "by decide",
+      "statement_preserved": true,
+      "theorem_name": "h15_01_nd_nat",
+      "winning_rule_id": "T5a_native_decide_to_decide",
+      "winning_stage": "T5"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 1,
+      "case_id": "h15_02_nd_int",
+      "constructively_rescuable": true,
+      "family": "H15_native_decide",
+      "input_axioms": [
+        "h15_02_nd_int._native.native_decide.ax_1_1"
+      ],
+      "input_status": "LEAK_NATIVE_DECIDE",
+      "input_tau_rank": 4,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h15_02_nd_int : (-11 : Int) * (-13) = 143 := by native_decide",
+      "output_axioms": [],
+      "output_status": "CLEAN_ZERO_AXIOMS",
+      "output_tau_rank": 0,
+      "output_tau_score_x100": 300,
+      "rescued": true,
+      "rewritten_decl_sha256": "f1611c89a12bbbf3c4dfe60982ff0ca0f64dd6a47e6722861f82e87eda6f8838",
+      "rewritten_proof": "by decide",
+      "statement_preserved": true,
+      "theorem_name": "h15_02_nd_int",
+      "winning_rule_id": "T5a_native_decide_to_decide",
+      "winning_stage": "T5"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 1,
+      "case_id": "h15_03_nd_bool",
+      "constructively_rescuable": true,
+      "family": "H15_native_decide",
+      "input_axioms": [
+        "h15_03_nd_bool._native.native_decide.ax_1_1"
+      ],
+      "input_status": "LEAK_NATIVE_DECIDE",
+      "input_tau_rank": 4,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h15_03_nd_bool : ∀ a b c : Bool, ((a && b) && c) = (a && (b && c)) := by native_decide",
+      "output_axioms": [],
+      "output_status": "CLEAN_ZERO_AXIOMS",
+      "output_tau_rank": 0,
+      "output_tau_score_x100": 300,
+      "rescued": true,
+      "rewritten_decl_sha256": "3ee730fdc6b9cfe9fd05e57d49f0cb14e1cfefa5ec7760e8c32620364a43f35a",
+      "rewritten_proof": "by decide",
+      "statement_preserved": true,
+      "theorem_name": "h15_03_nd_bool",
+      "winning_rule_id": "T5a_native_decide_to_decide",
+      "winning_stage": "T5"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 1,
+      "case_id": "h15_04_nd_fin",
+      "constructively_rescuable": true,
+      "family": "H15_native_decide",
+      "input_axioms": [
+        "h15_04_nd_fin._native.native_decide.ax_1_1"
+      ],
+      "input_status": "LEAK_NATIVE_DECIDE",
+      "input_tau_rank": 4,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h15_04_nd_fin : ∀ i : Fin 6, i.val < 6 := by native_decide",
+      "output_axioms": [],
+      "output_status": "CLEAN_ZERO_AXIOMS",
+      "output_tau_rank": 0,
+      "output_tau_score_x100": 300,
+      "rescued": true,
+      "rewritten_decl_sha256": "dccf238136be70d51d2f6b233455fd0acf0f2d87ec8df20289828050f042f307",
+      "rewritten_proof": "by decide",
+      "statement_preserved": true,
+      "theorem_name": "h15_04_nd_fin",
+      "winning_rule_id": "T5a_native_decide_to_decide",
+      "winning_stage": "T5"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 2,
+      "case_id": "h15_05_nd_bv8",
+      "constructively_rescuable": true,
+      "family": "H15_native_decide",
+      "input_axioms": [
+        "propext",
+        "Quot.sound",
+        "h15_05_nd_bv8._native.native_decide.ax_1_1"
+      ],
+      "input_status": "LEAK_NATIVE_DECIDE",
+      "input_tau_rank": 4,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h15_05_nd_bv8 : (0x5A#8 ^^^ 0xA5#8) = 0xFF#8 := by native_decide",
+      "output_axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "output_status": "CLEAN_PURE_INIT",
+      "output_tau_rank": 2,
+      "output_tau_score_x100": 100,
+      "rescued": true,
+      "rewritten_decl_sha256": "203f66edcbffad2c1175b6243b6f4c06c1b26fe39430fca832551724e9c3522f",
+      "rewritten_proof": "by decide",
+      "statement_preserved": true,
+      "theorem_name": "h15_05_nd_bv8",
+      "winning_rule_id": "T5a_native_decide_to_decide",
+      "winning_stage": "T5"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 1,
+      "case_id": "h16_01_nc_abstract_em",
+      "constructively_rescuable": false,
+      "family": "H16_nonconstructive_controls",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h16_01_nc_abstract_em (P : Prop) : P ∨ ¬ P := Classical.em P",
+      "output_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "output_status": "LEAK_CLASSICAL_CHOICE",
+      "output_tau_rank": 3,
+      "output_tau_score_x100": -500,
+      "rescued": false,
+      "rewritten_decl_sha256": "3dea09368faf1ab6f48da41d58f435f92e75ad2cd85c8aaae61af115170f17a8",
+      "rewritten_proof": "Classical.em P",
+      "statement_preserved": true,
+      "theorem_name": "h16_01_nc_abstract_em",
+      "winning_rule_id": "NONE",
+      "winning_stage": "UNRESCUED"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 3,
+      "case_id": "h16_02_nc_fun_eq_dec",
+      "constructively_rescuable": false,
+      "family": "H16_nonconstructive_controls",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h16_02_nc_fun_eq_dec (f g : Nat → Nat) : f = g ∨ f ≠ g := by by_cases h : f = g; exact Or.inl h; exact Or.inr h",
+      "output_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "output_status": "LEAK_CLASSICAL_CHOICE",
+      "output_tau_rank": 3,
+      "output_tau_score_x100": -500,
+      "rescued": false,
+      "rewritten_decl_sha256": "705cc77ff6fb76154189d555c4a04b45d47ef66b6564cbd11675048541ff1a59",
+      "rewritten_proof": "by by_cases h : f = g; exact Or.inl h; exact Or.inr h",
+      "statement_preserved": true,
+      "theorem_name": "h16_02_nc_fun_eq_dec",
+      "winning_rule_id": "NONE",
+      "winning_stage": "UNRESCUED"
+    },
+    {
+      "already_clean": false,
+      "candidates_tried": 3,
+      "case_id": "h16_03_nc_abstract_dne",
+      "constructively_rescuable": false,
+      "family": "H16_nonconstructive_controls",
+      "input_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "input_status": "LEAK_CLASSICAL_CHOICE",
+      "input_tau_rank": 3,
+      "leanchecker_rc": 0,
+      "needs_prelude": false,
+      "original_decl": "theorem h16_03_nc_abstract_dne (P : Prop) : ¬¬P ↔ P := by simp",
+      "output_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "output_status": "LEAK_CLASSICAL_CHOICE",
+      "output_tau_rank": 3,
+      "output_tau_score_x100": -500,
+      "rescued": false,
+      "rewritten_decl_sha256": "032a8a43eab3e479a26ef50ba4f6d5fb7c15f53f9756ad890a17007164f75294",
+      "rewritten_proof": "by simp",
+      "statement_preserved": true,
+      "theorem_name": "h16_03_nc_abstract_dne",
+      "winning_rule_id": "NONE",
+      "winning_stage": "UNRESCUED"
+    }
+  ],
+  "schema": "pure_init_heldout_60_benchmark.v1",
+  "summary": {
+    "constructive_rescuable_cases": 57,
+    "constructive_rescued": 56,
+    "leanchecker_fresh_certified_count": 56,
+    "leanchecker_fresh_rc": 0,
+    "nonconstructive_controls": 3,
+    "nonconstructive_correctly_refused": 3,
+    "rescued_to_zero_axioms": 19,
+    "statement_preserved_all": true,
+    "total_cases": 60,
+    "total_rescued": 56
+  }
+}

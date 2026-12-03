@@ -1,0 +1,569 @@
+{
+  "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "rounds_01_to_04_eval_audit": {
+    "choice_only_compiling_failures": 0,
+    "eval_signature_scan": {
+      "signatures_with_and": 0,
+      "signatures_with_iff": 0,
+      "signatures_with_or": 0,
+      "source_rel": "wc-spec/src/wc_spec/eval/fresh_lean_gen.py",
+      "source_sha256": "b09d038b8f0e80cee0808edc0df87ccfc729036931fbfc80b6849bd5cceb07b3",
+      "tasks_scanned": 120
+    },
+    "histograms_scanned": 17,
+    "honest_explanation": "Programmatic scan of all 120 wc-spec unseen evaluation signatures (fresh_lean_gen.py) found 0 ∧, 0 ∨, 0 ↔; read-only scan of all 5 Round 01-04 results.json files (17 aggregate rejection histograms; results.json stores aggregate histograms rather than per-attempt proof texts) confirmed R1_FORBIDDEN_AXIOM <= R4_LEAN_COMPILE_ERROR in every histogram and 0 recorded choice-only compiling failures.",
+    "per_round": [
+      {
+        "all_histograms_r1_le_r4": true,
+        "choice_only_compiling_failures": 0,
+        "histograms_scanned": 2,
+        "present": true,
+        "r1_forbidden_axiom_histogram_total": 953,
+        "r4_compile_error_histogram_total": 953,
+        "round": "round_01_day1_sft_baseline",
+        "source_rel": "wc-spec/experiments/round_01_day1_sft_baseline/results.json",
+        "source_sha256": "1fa15f6a2f9aacd293749502ab25bede02768e92e82ca80bdccd0e5f3e7f46b3"
+      },
+      {
+        "all_histograms_r1_le_r4": true,
+        "choice_only_compiling_failures": 0,
+        "histograms_scanned": 1,
+        "present": true,
+        "r1_forbidden_axiom_histogram_total": 475,
+        "r4_compile_error_histogram_total": 475,
+        "round": "round_02_day2_offline_grpo_p4_repl",
+        "source_rel": "wc-spec/experiments/round_02_day2_offline_grpo_p4_repl/results.json",
+        "source_sha256": "cd1042782405b6be1cbeae7bd1594e8b978f1fb38451ae947ede6ea21df1d559"
+      },
+      {
+        "all_histograms_r1_le_r4": true,
+        "choice_only_compiling_failures": 0,
+        "histograms_scanned": 10,
+        "present": true,
+        "r1_forbidden_axiom_histogram_total": 2714,
+        "r4_compile_error_histogram_total": 2718,
+        "round": "round_02_scale_ladder",
+        "source_rel": "wc-spec/experiments/round_02_scale_ladder/results.json",
+        "source_sha256": "3b1f6d9ba416bd71ed0ed73a2a07af0cfad55280e9b8248d455b434ed383621e"
+      },
+      {
+        "all_histograms_r1_le_r4": true,
+        "choice_only_compiling_failures": 0,
+        "histograms_scanned": 2,
+        "present": true,
+        "r1_forbidden_axiom_histogram_total": 393,
+        "r4_compile_error_histogram_total": 403,
+        "round": "round_03_gemma31b_stage3",
+        "source_rel": "wc-spec/experiments/round_03_gemma31b_stage3/results.json",
+        "source_sha256": "1458c85ee2a19965d6894acbd93373937a569b1dd916203b479c2d9ac23425ea"
+      },
+      {
+        "all_histograms_r1_le_r4": true,
+        "choice_only_compiling_failures": 0,
+        "histograms_scanned": 2,
+        "present": true,
+        "r1_forbidden_axiom_histogram_total": 407,
+        "r4_compile_error_histogram_total": 421,
+        "round": "round_04_t2_recovery",
+        "source_rel": "wc-spec/experiments/round_04_t2_recovery/results.json",
+        "source_sha256": "1a97f03a29777000cba83f203d750c2cdfe4253e8c8e3658697839ff20617ff4"
+      }
+    ],
+    "rescued": 0,
+    "rounds_scanned": 5
+  },
+  "schema": "pure_init_wcspec_live_rescue.v1",
+  "stage4_teacher_rollout_live_rescue": {
+    "choice_only_compiling_failures": 15,
+    "leanchecker_fresh_rc": 0,
+    "matched_exact_sources": 15,
+    "records": [
+      {
+        "already_clean": false,
+        "candidates_tried": 2,
+        "input_axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "input_status": "LEAK_CLASSICAL_CHOICE",
+        "input_tau_rank": 3,
+        "leanchecker_rc": 0,
+        "original_proof": "by\n  simp only [V4.had4, V4.scale4, V4.mk.injEq]\n  constructor <;> omega",
+        "original_signature": "theorem s4_had4_involution_scale_s205 (u : V4) : V4.had4 (V4.had4 (V4.scale4 51 u)) = V4.scale4 204 u",
+        "output_axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "output_status": "CLEAN_PURE_INIT",
+        "output_tau_rank": 2,
+        "output_tau_score_x100": 100,
+        "record_index": 0,
+        "rescued": true,
+        "rewritten_decl_sha256": "434db2155c6a4bfaaf2c38ab16fb9cc004b6f31f0c237b32e4515074c16c1dca",
+        "rewritten_proof": "by\n    simp only [V4.had4, V4.scale4, V4.mk.injEq]\n    (repeat' first | constructor | omega)",
+        "source_cache": "wc_spec_stage4_corpus/_api_cache_A_deepseek_t1.jsonl",
+        "statement_preserved": true,
+        "task_id": "s4_t3_had4_involution_scale_s205_06",
+        "teacher_model": "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast",
+        "theorem_name": "s4_had4_involution_scale_s205",
+        "winning_rule_id": "T1b_single_ctor_to_repeat_first",
+        "winning_stage": "T1"
+      },
+      {
+        "already_clean": false,
+        "candidates_tried": 2,
+        "input_axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "input_status": "LEAK_CLASSICAL_CHOICE",
+        "input_tau_rank": 3,
+        "leanchecker_rc": 0,
+        "original_proof": "by\n  simp only [V4.had4, V4.scale4, V4.mk.injEq]\n  constructor <;> omega",
+        "original_signature": "theorem s4_had4_involution_scale_s208 (u : V4) : V4.had4 (V4.had4 (V4.scale4 49 u)) = V4.scale4 196 u",
+        "output_axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "output_status": "CLEAN_PURE_INIT",
+        "output_tau_rank": 2,
+        "output_tau_score_x100": 100,
+        "record_index": 1,
+        "rescued": true,
+        "rewritten_decl_sha256": "60aa035bbd03403d6c331a75f0ed8d427330aa11b98278e1cd7866a3b59d8163",
+        "rewritten_proof": "by\n    simp only [V4.had4, V4.scale4, V4.mk.injEq]\n    (repeat' first | constructor | omega)",
+        "source_cache": "wc_spec_stage4_corpus/_api_cache_A_deepseek_t1.jsonl",
+        "statement_preserved": true,
+        "task_id": "s4_t3_had4_involution_scale_s208_06",
+        "teacher_model": "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast",
+        "theorem_name": "s4_had4_involution_scale_s208",
+        "winning_rule_id": "T1b_single_ctor_to_repeat_first",
+        "winning_stage": "T1"
+      },
+      {
+        "already_clean": false,
+        "candidates_tried": 2,
+        "input_axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "input_status": "LEAK_CLASSICAL_CHOICE",
+        "input_tau_rank": 3,
+        "leanchecker_rc": 0,
+        "original_proof": "by\n  simp only [V4.had4, V4.scale4, V4.mk.injEq]\n  constructor <;> omega",
+        "original_signature": "theorem s4_had4_involution_scale_s214 (u : V4) : V4.had4 (V4.had4 (V4.scale4 21 u)) = V4.scale4 84 u",
+        "output_axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "output_status": "CLEAN_PURE_INIT",
+        "output_tau_rank": 2,
+        "output_tau_score_x100": 100,
+        "record_index": 2,
+        "rescued": true,
+        "rewritten_decl_sha256": "598a3d2a61dcbda65cf0fc190349f00a59a64fef41a9f53c8b2c9e55440659b0",
+        "rewritten_proof": "by\n    simp only [V4.had4, V4.scale4, V4.mk.injEq]\n    (repeat' first | constructor | omega)",
+        "source_cache": "wc_spec_stage4_corpus/_api_cache_A_deepseek_t1.jsonl",
+        "statement_preserved": true,
+        "task_id": "s4_t3_had4_involution_scale_s214_06",
+        "teacher_model": "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast",
+        "theorem_name": "s4_had4_involution_scale_s214",
+        "winning_rule_id": "T1b_single_ctor_to_repeat_first",
+        "winning_stage": "T1"
+      },
+      {
+        "already_clean": false,
+        "candidates_tried": 2,
+        "input_axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "input_status": "LEAK_CLASSICAL_CHOICE",
+        "input_tau_rank": 3,
+        "leanchecker_rc": 0,
+        "original_proof": "by\n  simp only [V4.had4, V4.scale4, V4.mk.injEq]\n  constructor <;> omega",
+        "original_signature": "theorem s4_had4_involution_scale_s241 (u : V4) : V4.had4 (V4.had4 (V4.scale4 6 u)) = V4.scale4 24 u",
+        "output_axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "output_status": "CLEAN_PURE_INIT",
+        "output_tau_rank": 2,
+        "output_tau_score_x100": 100,
+        "record_index": 3,
+        "rescued": true,
+        "rewritten_decl_sha256": "1fe270a3d40271f28f813d5cf3f6fb95f983da632ddf8474ea8b319a25c3c441",
+        "rewritten_proof": "by\n    simp only [V4.had4, V4.scale4, V4.mk.injEq]\n    (repeat' first | constructor | omega)",
+        "source_cache": "wc_spec_stage4_corpus/_api_cache_A_deepseek_t1.jsonl",
+        "statement_preserved": true,
+        "task_id": "s4_t3_had4_involution_scale_s241_06",
+        "teacher_model": "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast",
+        "theorem_name": "s4_had4_involution_scale_s241",
+        "winning_rule_id": "T1b_single_ctor_to_repeat_first",
+        "winning_stage": "T1"
+      },
+      {
+        "already_clean": false,
+        "candidates_tried": 2,
+        "input_axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "input_status": "LEAK_CLASSICAL_CHOICE",
+        "input_tau_rank": 3,
+        "leanchecker_rc": 0,
+        "original_proof": "by\n  cases u with\n  | mk x0 x1 x2 x3 =>\n    simp [V4.had4, V4.scale4]\n    constructor <;> omega",
+        "original_signature": "theorem s4_had4_involution_scale_s202 (u : V4) : V4.had4 (V4.had4 (V4.scale4 16 u)) = V4.scale4 64 u",
+        "output_axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "output_status": "CLEAN_PURE_INIT",
+        "output_tau_rank": 2,
+        "output_tau_score_x100": 100,
+        "record_index": 4,
+        "rescued": true,
+        "rewritten_decl_sha256": "df8dad6f8e989201b116fc70584c463c69bef10748080d679ddd01f3c7a78184",
+        "rewritten_proof": "by\n    cases u with\n    | mk x0 x1 x2 x3 =>\n      simp [V4.had4, V4.scale4]\n      (repeat' first | constructor | omega)",
+        "source_cache": "wc_spec_stage4_corpus/_api_cache_C2_deepseek_bare.jsonl",
+        "statement_preserved": true,
+        "task_id": "s4_t3_had4_involution_scale_s202_06",
+        "teacher_model": "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast",
+        "theorem_name": "s4_had4_involution_scale_s202",
+        "winning_rule_id": "T1b_single_ctor_to_repeat_first",
+        "winning_stage": "T1"
+      },
+      {
+        "already_clean": false,
+        "candidates_tried": 2,
+        "input_axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "input_status": "LEAK_CLASSICAL_CHOICE",
+        "input_tau_rank": 3,
+        "leanchecker_rc": 0,
+        "original_proof": "by\n  cases u with\n  | mk x0 x1 x2 x3 =>\n    simp [V4.had4, V4.scale4]\n    constructor <;> omega",
+        "original_signature": "theorem s4_had4_involution_scale_s214 (u : V4) : V4.had4 (V4.had4 (V4.scale4 21 u)) = V4.scale4 84 u",
+        "output_axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "output_status": "CLEAN_PURE_INIT",
+        "output_tau_rank": 2,
+        "output_tau_score_x100": 100,
+        "record_index": 5,
+        "rescued": true,
+        "rewritten_decl_sha256": "ffe3650a43aeab3798bcefd493ba203944645cd8c18f5e1ce1d69e3c595c6a69",
+        "rewritten_proof": "by\n    cases u with\n    | mk x0 x1 x2 x3 =>\n      simp [V4.had4, V4.scale4]\n      (repeat' first | constructor | omega)",
+        "source_cache": "wc_spec_stage4_corpus/_api_cache_C2_deepseek_bare.jsonl",
+        "statement_preserved": true,
+        "task_id": "s4_t3_had4_involution_scale_s214_06",
+        "teacher_model": "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast",
+        "theorem_name": "s4_had4_involution_scale_s214",
+        "winning_rule_id": "T1b_single_ctor_to_repeat_first",
+        "winning_stage": "T1"
+      },
+      {
+        "already_clean": false,
+        "candidates_tried": 2,
+        "input_axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "input_status": "LEAK_CLASSICAL_CHOICE",
+        "input_tau_rank": 3,
+        "leanchecker_rc": 0,
+        "original_proof": "by\n  cases u with\n  | mk x0 x1 x2 x3 =>\n    simp [V4.had4, V4.scale4]\n    constructor <;> omega",
+        "original_signature": "theorem s4_had4_involution_scale_s217 (u : V4) : V4.had4 (V4.had4 (V4.scale4 34 u)) = V4.scale4 136 u",
+        "output_axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "output_status": "CLEAN_PURE_INIT",
+        "output_tau_rank": 2,
+        "output_tau_score_x100": 100,
+        "record_index": 6,
+        "rescued": true,
+        "rewritten_decl_sha256": "fa9137892a8b1f8fe905b44d4a9de4250442cef2f44d62cb5b05f22d9242eff2",
+        "rewritten_proof": "by\n    cases u with\n    | mk x0 x1 x2 x3 =>\n      simp [V4.had4, V4.scale4]\n      (repeat' first | constructor | omega)",
+        "source_cache": "wc_spec_stage4_corpus/_api_cache_C2_deepseek_bare.jsonl",
+        "statement_preserved": true,
+        "task_id": "s4_t3_had4_involution_scale_s217_06",
+        "teacher_model": "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast",
+        "theorem_name": "s4_had4_involution_scale_s217",
+        "winning_rule_id": "T1b_single_ctor_to_repeat_first",
+        "winning_stage": "T1"
+      },
+      {
+        "already_clean": false,
+        "candidates_tried": 2,
+        "input_axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "input_status": "LEAK_CLASSICAL_CHOICE",
+        "input_tau_rank": 3,
+        "leanchecker_rc": 0,
+        "original_proof": "by\n  cases u with\n  | mk a b c d =>\n    simp [V4.had4, V4.scale4]\n    constructor <;> omega",
+        "original_signature": "theorem s4_had4_involution_scale_s211 (u : V4) : V4.had4 (V4.had4 (V4.scale4 45 u)) = V4.scale4 180 u",
+        "output_axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "output_status": "CLEAN_PURE_INIT",
+        "output_tau_rank": 2,
+        "output_tau_score_x100": 100,
+        "record_index": 7,
+        "rescued": true,
+        "rewritten_decl_sha256": "f7a4ca5cd49e308f67bdab46ce446f5ddc0dce653c086c3efe189129a5acd832",
+        "rewritten_proof": "by\n    cases u with\n    | mk a b c d =>\n      simp [V4.had4, V4.scale4]\n      (repeat' first | constructor | omega)",
+        "source_cache": "wc_spec_stage4_corpus/_api_cache_C2_deepseek_bare.jsonl",
+        "statement_preserved": true,
+        "task_id": "s4_t3_had4_involution_scale_s211_06",
+        "teacher_model": "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast",
+        "theorem_name": "s4_had4_involution_scale_s211",
+        "winning_rule_id": "T1b_single_ctor_to_repeat_first",
+        "winning_stage": "T1"
+      },
+      {
+        "already_clean": false,
+        "candidates_tried": 2,
+        "input_axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "input_status": "LEAK_CLASSICAL_CHOICE",
+        "input_tau_rank": 3,
+        "leanchecker_rc": 0,
+        "original_proof": "by\n  cases u with\n  | mk x0 x1 x2 x3 =>\n    simp [V4.had4, V4.scale4]\n    constructor <;> omega",
+        "original_signature": "theorem s4_had4_involution_scale_s226 (u : V4) : V4.had4 (V4.had4 (V4.scale4 10 u)) = V4.scale4 40 u",
+        "output_axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "output_status": "CLEAN_PURE_INIT",
+        "output_tau_rank": 2,
+        "output_tau_score_x100": 100,
+        "record_index": 8,
+        "rescued": true,
+        "rewritten_decl_sha256": "5a10e3693c98a7649922f3d92cbe9896df7f9bccfd1184ce76fc7366ba33ae40",
+        "rewritten_proof": "by\n    cases u with\n    | mk x0 x1 x2 x3 =>\n      simp [V4.had4, V4.scale4]\n      (repeat' first | constructor | omega)",
+        "source_cache": "wc_spec_stage4_corpus/_api_cache_C2_deepseek_bare.jsonl",
+        "statement_preserved": true,
+        "task_id": "s4_t3_had4_involution_scale_s226_06",
+        "teacher_model": "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast",
+        "theorem_name": "s4_had4_involution_scale_s226",
+        "winning_rule_id": "T1b_single_ctor_to_repeat_first",
+        "winning_stage": "T1"
+      },
+      {
+        "already_clean": false,
+        "candidates_tried": 2,
+        "input_axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "input_status": "LEAK_CLASSICAL_CHOICE",
+        "input_tau_rank": 3,
+        "leanchecker_rc": 0,
+        "original_proof": "by\n  cases u with\n  | mk x0 x1 x2 x3 =>\n    simp [V4.had4, V4.scale4]\n    constructor <;> omega",
+        "original_signature": "theorem s4_had4_involution_scale_s235 (u : V4) : V4.had4 (V4.had4 (V4.scale4 3 u)) = V4.scale4 12 u",
+        "output_axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "output_status": "CLEAN_PURE_INIT",
+        "output_tau_rank": 2,
+        "output_tau_score_x100": 100,
+        "record_index": 9,
+        "rescued": true,
+        "rewritten_decl_sha256": "884a793aa3c37920188a0c23aa3c4c3ae06f6957352b27393cb97a907be931bf",
+        "rewritten_proof": "by\n    cases u with\n    | mk x0 x1 x2 x3 =>\n      simp [V4.had4, V4.scale4]\n      (repeat' first | constructor | omega)",
+        "source_cache": "wc_spec_stage4_corpus/_api_cache_C2_deepseek_bare.jsonl",
+        "statement_preserved": true,
+        "task_id": "s4_t3_had4_involution_scale_s235_06",
+        "teacher_model": "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast",
+        "theorem_name": "s4_had4_involution_scale_s235",
+        "winning_rule_id": "T1b_single_ctor_to_repeat_first",
+        "winning_stage": "T1"
+      },
+      {
+        "already_clean": false,
+        "candidates_tried": 2,
+        "input_axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "input_status": "LEAK_CLASSICAL_CHOICE",
+        "input_tau_rank": 3,
+        "leanchecker_rc": 0,
+        "original_proof": "by\n  simp [V4.had4, V4.scale4, V4.mk.injEq]\n  constructor <;> omega",
+        "original_signature": "theorem s4_had4_involution_scale_s247 (u : V4) : V4.had4 (V4.had4 (V4.scale4 53 u)) = V4.scale4 212 u",
+        "output_axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "output_status": "CLEAN_PURE_INIT",
+        "output_tau_rank": 2,
+        "output_tau_score_x100": 100,
+        "record_index": 10,
+        "rescued": true,
+        "rewritten_decl_sha256": "8e1638b5a5e1430186473a8b939b7c1014f09e3e18b614bd285bfc2c022ba55e",
+        "rewritten_proof": "by\n    simp [V4.had4, V4.scale4, V4.mk.injEq]\n    (repeat' first | constructor | omega)",
+        "source_cache": "wc_spec_stage4_corpus/_api_cache_C2_deepseek_bare.jsonl",
+        "statement_preserved": true,
+        "task_id": "s4_t3_had4_involution_scale_s247_06",
+        "teacher_model": "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast",
+        "theorem_name": "s4_had4_involution_scale_s247",
+        "winning_rule_id": "T1b_single_ctor_to_repeat_first",
+        "winning_stage": "T1"
+      },
+      {
+        "already_clean": false,
+        "candidates_tried": 2,
+        "input_axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "input_status": "LEAK_CLASSICAL_CHOICE",
+        "input_tau_rank": 3,
+        "leanchecker_rc": 0,
+        "original_proof": "by\n  cases u with\n  | mk a b c d =>\n    simp [V4.had4, V4.scale4, V4.mk.injEq]\n    constructor <;> omega",
+        "original_signature": "theorem s4_had4_involution_scale_s250 (u : V4) : V4.had4 (V4.had4 (V4.scale4 25 u)) = V4.scale4 100 u",
+        "output_axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "output_status": "CLEAN_PURE_INIT",
+        "output_tau_rank": 2,
+        "output_tau_score_x100": 100,
+        "record_index": 11,
+        "rescued": true,
+        "rewritten_decl_sha256": "7ed43a2e98e69cd7850664b07cfda6d3ec8332890182594f6471d8047625df06",
+        "rewritten_proof": "by\n    cases u with\n    | mk a b c d =>\n      simp [V4.had4, V4.scale4, V4.mk.injEq]\n      (repeat' first | constructor | omega)",
+        "source_cache": "wc_spec_stage4_corpus/_api_cache_C2_deepseek_bare.jsonl",
+        "statement_preserved": true,
+        "task_id": "s4_t3_had4_involution_scale_s250_06",
+        "teacher_model": "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast",
+        "theorem_name": "s4_had4_involution_scale_s250",
+        "winning_rule_id": "T1b_single_ctor_to_repeat_first",
+        "winning_stage": "T1"
+      },
+      {
+        "already_clean": false,
+        "candidates_tried": 2,
+        "input_axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "input_status": "LEAK_CLASSICAL_CHOICE",
+        "input_tau_rank": 3,
+        "leanchecker_rc": 0,
+        "original_proof": "by\n  cases u with\n  | mk x0 x1 x2 x3 =>\n    simp [V4.had4, V4.scale4]\n    constructor <;> omega",
+        "original_signature": "theorem s4_had4_involution_scale_s238 (u : V4) : V4.had4 (V4.had4 (V4.scale4 15 u)) = V4.scale4 60 u",
+        "output_axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "output_status": "CLEAN_PURE_INIT",
+        "output_tau_rank": 2,
+        "output_tau_score_x100": 100,
+        "record_index": 12,
+        "rescued": true,
+        "rewritten_decl_sha256": "2d0d47954ad02d12ee92efaeac89b386c7eae26a5031de254a806d0feb34b9fc",
+        "rewritten_proof": "by\n    cases u with\n    | mk x0 x1 x2 x3 =>\n      simp [V4.had4, V4.scale4]\n      (repeat' first | constructor | omega)",
+        "source_cache": "wc_spec_stage4_corpus/_api_cache_C2_deepseek_bare.jsonl",
+        "statement_preserved": true,
+        "task_id": "s4_t3_had4_involution_scale_s238_06",
+        "teacher_model": "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast",
+        "theorem_name": "s4_had4_involution_scale_s238",
+        "winning_rule_id": "T1b_single_ctor_to_repeat_first",
+        "winning_stage": "T1"
+      },
+      {
+        "already_clean": false,
+        "candidates_tried": 2,
+        "input_axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "input_status": "LEAK_CLASSICAL_CHOICE",
+        "input_tau_rank": 3,
+        "leanchecker_rc": 0,
+        "original_proof": "by\n  cases u with\n  | mk x0 x1 x2 x3 =>\n    simp [V4.had4, V4.scale4]\n    constructor <;> omega",
+        "original_signature": "theorem s4_had4_involution_scale_s244 (u : V4) : V4.had4 (V4.had4 (V4.scale4 39 u)) = V4.scale4 156 u",
+        "output_axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "output_status": "CLEAN_PURE_INIT",
+        "output_tau_rank": 2,
+        "output_tau_score_x100": 100,
+        "record_index": 13,
+        "rescued": true,
+        "rewritten_decl_sha256": "7d9b89ae9162ba473d56a36157357028f214e990f8c9aeaafcd7a7d7fa56ff51",
+        "rewritten_proof": "by\n    cases u with\n    | mk x0 x1 x2 x3 =>\n      simp [V4.had4, V4.scale4]\n      (repeat' first | constructor | omega)",
+        "source_cache": "wc_spec_stage4_corpus/_api_cache_C2_deepseek_bare.jsonl",
+        "statement_preserved": true,
+        "task_id": "s4_t3_had4_involution_scale_s244_06",
+        "teacher_model": "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast",
+        "theorem_name": "s4_had4_involution_scale_s244",
+        "winning_rule_id": "T1b_single_ctor_to_repeat_first",
+        "winning_stage": "T1"
+      },
+      {
+        "already_clean": false,
+        "candidates_tried": 2,
+        "input_axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "input_status": "LEAK_CLASSICAL_CHOICE",
+        "input_tau_rank": 3,
+        "leanchecker_rc": 0,
+        "original_proof": "by\n  simp only [V4.had4, V4.scale4, V4.mk.injEq]\n  constructor <;> omega",
+        "original_signature": "theorem s4_had4_involution_scale_s247 (u : V4) : V4.had4 (V4.had4 (V4.scale4 53 u)) = V4.scale4 212 u",
+        "output_axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "output_status": "CLEAN_PURE_INIT",
+        "output_tau_rank": 2,
+        "output_tau_score_x100": 100,
+        "record_index": 14,
+        "rescued": true,
+        "rewritten_decl_sha256": "0bc83363fad5ce98d39ba5f2ebe9698791e0dadc5bca6ac14bd39ed40ac16bcd",
+        "rewritten_proof": "by\n    simp only [V4.had4, V4.scale4, V4.mk.injEq]\n    (repeat' first | constructor | omega)",
+        "source_cache": "wc_spec_stage4_corpus/_api_cache_F_deepseek_precision_k2.jsonl",
+        "statement_preserved": true,
+        "task_id": "s4_t3_had4_involution_scale_s247_06",
+        "teacher_model": "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast",
+        "theorem_name": "s4_had4_involution_scale_s247",
+        "winning_rule_id": "T1b_single_ctor_to_repeat_first",
+        "winning_stage": "T1"
+      }
+    ],
+    "rescued_to_pure_init": 15,
+    "root_cause_discovery": "100% (15/15) of real wc-spec Stage-4 Classical.choice-only rollouts (13 unique V4.had4 tasks, 15 distinct compiling proofs) occur on 4-field V4.mk.injEq equalities where DeepSeek-V4.1-Flash wrote single `constructor <;> omega`, splitting only the outermost ∧ and leaving a 3-way conjunction for `omega`.",
+    "source_rel": "expedition/scratch/wc_spec_stage4_corpus/_lean_verdict_cache.jsonl",
+    "total_verdicts_scanned": 3788,
+    "unique_task_ids": 13,
+    "unique_task_proof_pairs": 15
+  }
+}

@@ -1,0 +1,8 @@
+name = "pure_init_tomo"
+defaultTargets = ["PureInitTomo", "VerifyAxioms"]
+
+[[lean_lib]]
+name = "PureInitTomo"
+
+[[lean_lib]]
+name = "VerifyAxioms"
