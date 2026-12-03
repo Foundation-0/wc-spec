@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Environment & secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Lean 4 build artifacts
+.lake/
+build/
+*.olean
+*.ilean
+*.trace
+
+# Weights, large datasets & agent logs (HALO forbids >10MB single files)
+*.safetensors
+*.pt
+*.pth
+*.bin
+*.gguf
+*.tar.gz
+trajectories/
+
+# OS / editors
+.DS_Store
+*.swp
+*.swo
