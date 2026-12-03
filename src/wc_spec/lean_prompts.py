@@ -24,6 +24,22 @@ PURE_INIT_TACTIC_CHEATSHEET = (
     "unfold local `Context` defs (`unfold ...; simp only [...]`) then close linear `Nat`/`Int` goals with `omega`.\n"
     "- Forbidden: `ring`, `linarith`, `nlinarith`, `norm_num`, `aesop`, `positivity`, `sorry`, `admit`, `native_decide`, `Classical.choice`, `Classical.em`."
 )
+PURE_INIT_TACTIC_CHEATSHEET_V2 = (
+    "Pure-Init Lean 4.36.0 Cheatsheet (NO Mathlib; verified `Init` lemmas only):\n"
+    "- Core tactics: `omega`, `decide`, `rfl`, `intro`, `cases`, `rcases`, `induction ... generalizing ... with`, `unfold`, "
+    "`simp only [...]`, `simp only [...] at h ⊢`, `dsimp only [...]`, `rw [...]`, `have`, `let`, `change`, `exact`, `refine`, `constructor`, `funext`, `congr`, `congrArg`, `calc`, `split`.\n"
+    "- Polynomial expansion (replaces Mathlib `ring`): "
+    "`Nat`: `simp only [Nat.add_mul, Nat.mul_add, Nat.mul_assoc, Nat.mul_left_comm, Nat.mul_comm]` + `omega`; "
+    "`Int`: `simp only [Int.add_mul, Int.mul_add, Int.sub_mul, Int.mul_sub, Int.mul_assoc, Int.mul_left_comm, Int.mul_comm]` + `omega`.\n"
+    "- Constructive `Int` square nonnegativity & sign-splits (NEVER write `Int.mul_nonneg (by omega) (by omega)` for an unsigned term): "
+    "`cases Int.le_total 0 e with | inl h => exact Int.mul_nonneg h h | inr h => exact Int.mul_nonneg_of_nonpos_of_nonpos h h` (or `Int.neg_mul_neg`).\n"
+    "- Monotonicity & `Nat`/`Int` casts (for rational/fraction structures): "
+    "`Int.mul_le_mul_of_nonneg_left`, `Int.mul_le_mul_of_nonneg_right`, `Int.add_le_add_left`, `Int.add_le_add_right`, "
+    "`Int.ofNat_eq_natCast`, `Int.natCast_nonneg`, `Int.natCast_add`, `Int.natCast_mul`, `Int.sub_eq_add_neg`, `Nat.add_comm`, `Nat.mul_comm`, `Nat.mod_add_mod`, `Nat.add_mod`, `Nat.mul_mod`.\n"
+    "- Lists/inductives: `List.map_append`, `List.length_append`, `List.foldl_append`; use `induction xs generalizing acc with` whenever an accumulator varies.\n"
+    "- Anti-loop rule: NEVER repeat `rw [Int.mul_assoc, ...]` or `have h1..h8 := by ...`; normalize products in ONE `simp only [...]` call, unfold local `Context` defs (`at h ⊢`), and close linear goals with `omega`.\n"
+    "- Forbidden: `ring`, `linarith`, `nlinarith`, `norm_num`, `aesop`, `positivity`, `field_simp`, `sorry`, `admit`, `native_decide`, `Classical.choice`, `Classical.em`."
+)
 RSTATION_P40_SYSTEM_PROMPT = (
     "You are a Pure-Init Lean 4.36.0 constructive theorem prover.\n"
     "Protocol:\n"
@@ -61,12 +77,16 @@ def build_rstation_lean_messages(
 ) -> list[dict[str, str]]:
     """Build Turn-1 or Turn-2 Lean 4.36.0 chat messages (`rstation_p40` or `bare` control)."""
     budget = resolve_generation_budget(tier)
-    if prompt_style not in ("rstation_p40", "bare"):
+    if prompt_style not in ("rstation_p40", "rstation_p40_v2", "bare"):
         raise ValueError(f"unsupported prompt_style: {prompt_style!r}")
-    sys_msg = RSTATION_P40_SYSTEM_PROMPT if prompt_style == "rstation_p40" else BARE_SYSTEM_PROMPT
+    sys_msg = BARE_SYSTEM_PROMPT if prompt_style == "bare" else RSTATION_P40_SYSTEM_PROMPT
     if prompt_style == "rstation_p40" and include_cheatsheet:
         sys_msg = f"{sys_msg}\n\n{PURE_INIT_TACTIC_CHEATSHEET}"
+    elif prompt_style == "rstation_p40_v2" and include_cheatsheet:
+        sys_msg = f"{sys_msg}\n\n{PURE_INIT_TACTIC_CHEATSHEET_V2}"
     parts = [f"Tier: {budget.tier} (budget <= {budget.max_new_tokens} tokens; stop once proof block closes)."]
+    if prompt_style == "rstation_p40_v2" and include_cheatsheet:
+        parts.append("Tier Pure-Init Strategy:\n- " + "\n- ".join(TIER_PURE_INIT_HINTS_V2[budget.tier]))
     if context.strip():
         parts.append(f"Context:\n```lean\n{context.strip()}\n```")
     parts.append(f"Target:\n```lean\n{theorem_signature.strip()} :=\n```")
@@ -161,6 +181,23 @@ TIER_PURE_INIT_HINTS: dict[str, tuple[str, ...]] = {
     ),
     "T4": (
         "For `Vec2` / `Mat2` / subspace / gauge-invariance proofs: `unfold` local `Mat2.*`/`Vec2.*` defs, destruct structs via `cases v`, simplify componentwise with `simp only [...]` + `congrArg`/`funext`, expand with `Int.mul_add`/`Int.add_mul`, and finish with `omega` or `rfl`.",
+    ),
+}
+
+TIER_PURE_INIT_HINTS_V2: dict[str, tuple[str, ...]] = {
+    "T1": (
+        "For linear `Nat`/mod/div goals use `omega`, `Nat.add_mod`, `Nat.mul_mod`, `Nat.mod_add_mod`, or `decide`; "
+        "for nonlinear `Nat` polynomial identities expand with `simp only [Nat.add_mul, Nat.mul_add, Nat.mul_assoc, Nat.mul_left_comm, Nat.mul_comm]` then `omega`.",
+    ),
+    "T2": (
+        "For constructive `Int` squares/quadratic bounds: split sign via `cases Int.le_total 0 e with | inl h => exact Int.mul_nonneg h h | inr h => exact Int.mul_nonneg_of_nonpos_of_nonpos h h` (NEVER `Int.mul_nonneg (by omega) (by omega)` on unsigned terms), expand products in one `simp only [Int.add_mul, Int.mul_add, Int.sub_mul, Int.mul_sub, Int.mul_assoc, Int.mul_left_comm, Int.mul_comm]`, then `omega`.",
+        "For fraction/rational struct equalities or inequalities: `simp only [LocalDefs...] at h ⊢`; cast `Nat` sums/products with `Int.ofNat_eq_natCast`, `Int.natCast_add`, `Int.natCast_mul`, `Int.natCast_nonneg`; multiply/add inequalities via `Int.mul_le_mul_of_nonneg_left` and `Int.add_le_add_left`; normalize products via `Int.add_mul`/`Int.mul_add`/`Int.mul_assoc`/`Int.mul_left_comm`/`Int.mul_comm`.",
+    ),
+    "T3": (
+        "For `List` / tree / finite-state recursion: ALWAYS check if an accumulator/state parameter varies across recursive calls and use `induction xs generalizing acc with` (not plain `induction xs with`); combine `simp only [...]` on local defs with `List.length_append`, `List.map_append`, `List.foldl_append`, `omega`, and `rfl`.",
+    ),
+    "T4": (
+        "For `Vec2`/`Mat2`/bilinear/determinant/conjugacy identities: `simp only [...]` local struct defs (plus `congr 1` / `cases v` if needed), normalize integer polynomials in ONE `simp only [Int.add_mul, Int.mul_add, Int.sub_mul, Int.mul_sub, Int.mul_assoc, Int.mul_left_comm, Int.mul_comm]` call, and close with `omega` or `rfl`.",
     ),
 }
 
@@ -351,8 +388,11 @@ def build_structured_k2_repair_plan(
     tier: str = "T2",
     include_cheatsheet: bool = True,
     subgoal_sketches: Sequence[str] = (),
+    prompt_style: str = "rstation_p40",
 ) -> StructuredRepairPlan:
     """Build `graph_init_guard`-checked, error-structured `K=2` repair prompt for `T1-T4` proofs."""
+    if prompt_style not in ("rstation_p40", "rstation_p40_v2"):
+        raise ValueError(f"unsupported repair prompt_style: {prompt_style!r}")
     guard = check_graph_init_guard(
         theorem_signature, context=context, tier=tier, subgoal_sketches=subgoal_sketches
     )
@@ -407,7 +447,7 @@ def build_structured_k2_repair_plan(
     if "timeout_or_recursion" in parsed.error_classes:
         hints.append("Avoid unconstrained `simp` recursion; split into explicit `have` steps with `simp only [...]` and `omega`.")
 
-    hints.extend(TIER_PURE_INIT_HINTS[guard.tier])
+    hints.extend(TIER_PURE_INIT_HINTS_V2[guard.tier] if prompt_style == "rstation_p40_v2" else TIER_PURE_INIT_HINTS[guard.tier])
     if guard.tier in ("T2", "T3", "T4"):
         subgoal_guidance = (
             "AND-OR Subgoal Strategy (T2-T4): decompose the failed step into 1-3 short verified `have h_step : <subgoal> := by ...` "
@@ -418,7 +458,7 @@ def build_structured_k2_repair_plan(
 
     sys_parts = [RSTATION_P40_SYSTEM_PROMPT]
     if include_cheatsheet:
-        sys_parts.append(PURE_INIT_TACTIC_CHEATSHEET)
+        sys_parts.append(PURE_INIT_TACTIC_CHEATSHEET_V2 if prompt_style == "rstation_p40_v2" else PURE_INIT_TACTIC_CHEATSHEET)
     sys_parts.append(ANTI_MATHLIB_HALLUCINATION_GUARD)
     sys_msg = "\n\n".join(sys_parts)
 
@@ -475,6 +515,7 @@ def build_structured_k2_repair_messages(
     tier: str = "T2",
     include_cheatsheet: bool = True,
     subgoal_sketches: Sequence[str] = (),
+    prompt_style: str = "rstation_p40",
 ) -> list[dict[str, str]]:
     """Convenience wrapper returning `graph_init_guard`-verified structured `K=2` chat messages."""
     return build_structured_k2_repair_plan(
@@ -485,4 +526,5 @@ def build_structured_k2_repair_messages(
         tier=tier,
         include_cheatsheet=include_cheatsheet,
         subgoal_sketches=subgoal_sketches,
+        prompt_style=prompt_style,
     ).messages
