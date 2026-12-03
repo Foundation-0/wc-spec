@@ -1,0 +1,39 @@
+# Server-free AWS-safe OfflineGRPO recipe for `ft-gemma` (Pure-Init Lean 4.36.0).
+# Zero live Lean/API servers required at retrain time; zero extra pip installs.
+model_id: "google/gemma-4-E4B-it"
+trainer: "grpo/offline"
+reference_mode: "ADAPTERS_OFF"
+report_to: "none"
+seed: 42
+max_seq_len: 1024
+group_size: 4
+drop_degenerate_groups: true
+bos_contract:
+  bos_token_id: 2
+  require_bos: true
+  forbid_double_bos: true
+prefix_hoist:
+  enabled: true
+  track_mode: "ft"
+  frozen_prefix_layers: 10
+lora:
+  rank: 16
+  alpha: 32
+  henrici_exclude_kv_from_layer: 15
+  post_ns_double_gs: true
+  weft_eta_max: 0.04
+protected_tokens:
+  - "by"
+  - ":="
+  - "have"
+  - "exact"
+  - "induction"
+  - "omega"
+  - "intro"
+  - "cases"
+  - "simp"
+  - "rfl"
+riccati_halting:
+  min_k: 2
+  max_k: 5
+  rho_limit: 0.618

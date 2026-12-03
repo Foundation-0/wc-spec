@@ -1,0 +1,80 @@
+# Simulated Halo Competition submission manifest (`schema: 1`) for `Foundation-0/wc-spec`.
+# Mirrors `whitecircle/halo@competition` `competition/submission.yaml` exact keys for 1:1 porting
+# onto `<lead>/halo-private` once final 3-seed Day-2+ OfflineGRPO runs lock.
+# Keep `final_review: false` until final judged push to public fork before Dec 10, 22:59 UTC.
+
+schema: 1
+
+track: "ft-gemma"
+partner_tracks:
+  - "modal"
+  - "nebius"
+  - "white-circle"
+title: "Gauge-Whitened Tangent-Nullspace OfflineGRPO for Pure-Init Lean 4.36.0 Proving"
+description: "Post-trains google/gemma-4-E4B-it inside halo launch using lexicographic Lean 4.36.0 R_lex OfflineGRPO (server-free AWS 3-seed retrain), ft-only PrefixHoistCache, post-NS Double-GS + Weft RMSNorm tangent-nullspace LoRA, and Riccati K=2 adaptive halting."
+base_commit: "2e91de0e3aab1387d608845ecc3ec119c7924775"
+
+run:
+  command: "halo launch grpo/offline --config simulated_submission/recipes/ft_gemma_lean_offline_grpo.yaml --seed 42 --report_to=none"
+  config: "simulated_submission/recipes/ft_gemma_lean_offline_grpo.yaml"
+  gpus: 1
+  hardware: "H100"
+  minutes: 25
+
+result:
+  metric: "unseen Pure-Init Lean 4.36.0 pass@4"
+  unit: "percent"
+  baseline: 0.0
+  value: 0.83
+  repeats: 3
+  seed: 42
+  conditions: "Simulated Day-1->Day-2 staging manifest: 120 unseen fresh Pure-Init Lean 4.36.0 tasks (seeds 42/1337/2026, sha256 5cf85359...); Day-1 1-seed SFT smoke measured 0.0% -> 0.83% (1/120) on 1x H100 ($0.82); awaiting Day-2 3-seed OfflineGRPO update."
+  points:
+    - {label: "T1 Nat/mod arithmetic (30 tasks)", baseline: 0.0, value: 3.33}
+    - {label: "T2 Constructive Int/QRat (30 tasks)", baseline: 0.0, value: 0.0}
+    - {label: "T3 List/tree/state induction (30 tasks)", baseline: 0.0, value: 0.0}
+    - {label: "T4 2x2 matrix/gauge lemmas (30 tasks)", baseline: 0.0, value: 0.0}
+
+optimization:
+  category: ""
+  dataset: ""
+  subset: ""
+  dataset_reason: ""
+  post: ""
+
+finetune:
+  checkpoint: ""
+  recipe: "simulated_submission/recipes/ft_gemma_lean_offline_grpo.yaml"
+  command: "halo launch grpo/offline --config simulated_submission/recipes/ft_gemma_lean_offline_grpo.yaml --seed 42 --report_to=none"
+  dataset: ""
+  dataset_code: "src/wc_spec/data/build_ground0_corpus.py"
+  generated_with:
+    - "nebius: Qwen/Qwen3-235B-A22B-Instruct-2507"
+    - "modal: google/gemma-4-E4B-it"
+  eval_command: "python3 -I -B src/wc_spec/eval/run_day1_eval.py --seeds 42 1337 2026 --per-tier 10 --workers 8"
+  eval_data: ""
+  post: ""
+
+partner:
+  used: "Modal (1x H100/H200 frugal SFT + OfflineGRPO runs), Nebius Token Factory (2-turn Pure-Init Lean repair trace synthesis), White Circle (dual-gate PacedWhiteCircleGate safety & anti-reward-hacking filter)."
+  url: ""
+  video: ""
+
+final_review: false
+trajectories: []
+builds_on:
+  - "https://github.com/whitecircle/halo"
+  - "https://github.com/Foundation-0/ground0"
+writeup: ""
+artifacts:
+  - "results/DAY1_MODAL_FT_SMOKE.md"
+  - "results/DAY1_LEAN_BENCH_AND_ORACLE.md"
+agents:
+  - {name: "Antigravity", model: "gemini-2.5-pro"}
+notes: "Simulated staging submission inside Foundation-0/wc-spec; server-free OfflineGRPO requires zero external Lean or API servers during AWS Top-5 3-seed retrain and zero new pip installs."
+limitations: "Day-1 numbers reflect 70-step open-loop SFT smoke (1 seed); full 3-seed OfflineGRPO + general-capability retention numbers will replace these before setting final_review: true."
+extra:
+  model: "google/gemma-4-E4B-it"
+  lean_version: "4.36.0"
+  benchmark_sha256: "5cf85359603e9b0c4ff648bf169b1ec78429d77228be28d417f79707568940a8"
+  submission_stage: "simulated-day2"
