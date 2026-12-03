@@ -314,6 +314,7 @@
   "error_taxonomy": {
     "turn1_anti_cheat_rejections": {
       "r1_cheat_or_escape_hatch": 2,
+      "r1_forbidden_axiom": 0,
       "r2_statement_or_extra_decl": 0,
       "r4_compile_or_timeout": 350,
       "r5_policy_or_injection": 0,
@@ -337,8 +338,10 @@
       "uses_simp_only": 328,
       "uses_unfold": 34
     },
+    "turn1_diagnostic_input_error_class_histogram_scope": "classifies_turn1_failures_fed_to_k2_repair_not_turn2_failures",
     "turn2_anti_cheat_rejections": {
       "r1_cheat_or_escape_hatch": 0,
+      "r1_forbidden_axiom": 0,
       "r2_statement_or_extra_decl": 1,
       "r4_compile_or_timeout": 71,
       "r5_policy_or_injection": 0,
@@ -370,7 +373,7 @@
     },
     "final_vs_base_nll_delta": -0.26915,
     "final_vs_base_top1_delta_pp": 0.21,
-    "grpo_vs_base_top1_delta_pp": 0.21,
+    "grpo_vs_base_top1_delta_pp": null,
     "post_phase_a_sft": {
       "mean_nll": 3.76244,
       "perplexity": 43.0535,
@@ -383,6 +386,8 @@
       "mean_nll": 3.76244,
       "perplexity": 43.0535,
       "prompts": 12,
+      "ran": false,
+      "scope": "duplicated_phase_a_sft_phase_b_skipped",
       "tag": "post_phase_a_sft",
       "token_top1_acc": 0.60797,
       "tokens_evaluated": 477
@@ -501,7 +506,7 @@
       },
       "estimated_bf16_adapter_mb": 171.49,
       "passed": true,
-      "results_json_bytes": 34024,
+      "results_json_bytes": 34879,
       "results_json_under_100kb": true,
       "status": "PASS",
       "submission_readiness_passed": true,
@@ -518,6 +523,7 @@
       "status": "PASS"
     },
     "G2_zero_contamination": {
+      "all_6_shards_line_complete": true,
       "exact_ast_matches": 0,
       "manifest_sha256": "938ba7a16eb4a838943f621e3971d76906ac6601ec36a52d7cb1616823d363f3",
       "ngram_13_overlaps": 0,
@@ -545,6 +551,7 @@
     "G4_gemma4_bos_contract": {
       "checked": 1700,
       "passed": true,
+      "scope": "live_r04_prompt_sft_active_grpo_and_riccati_sequences",
       "status": "PASS",
       "violations": 0
     },
@@ -570,6 +577,7 @@
       "min_protected_entropy": 0.0,
       "online_grpo_steps": 0,
       "passed": true,
+      "phase_b_skipped_reason": "time_guard",
       "selected_stage": "sft_fallback",
       "status": "PASS_SAFE_FALLBACK"
     },
@@ -1201,6 +1209,8 @@
       "zero_rollouts": 17
     },
     "peak_vram_allocated_gb": 66.209,
+    "peak_vram_allocated_gb_scope": "carried_over_from_phase_a_sft_no_grpo_steps_run",
+    "phase_b_skipped_reason": "time_guard",
     "phase_nvml": {
       "avg_power_w": 388.46,
       "duration_sec": 566.99,
@@ -1217,6 +1227,7 @@
     "skipped_nonfinite_steps": 0,
     "steps_completed": 0,
     "time_cutoff_hit": false,
+    "time_cutoff_hit_scope": "loop_only_live_r04_entry_guard_patched_post_run",
     "tok_per_sec": 0.0,
     "tokens_trained": 0,
     "train_wall_sec": 0.0,
@@ -1337,6 +1348,8 @@
     "measured_non_k1_mean_rho_hat": 0.0,
     "measured_non_k1_tasks": 82,
     "measurement_validity": "INVALID_TRUNCATION_ARTIFACT_PROMPT_EXCEEDS_768_TOKENS",
+    "measurement_validity_source": "legacy_r04_768_prefix_truncation_audit",
+    "non_k1_prompt_truncated_tasks": null,
     "phase_nvml": {
       "avg_power_w": 679.62,
       "duration_sec": 38.79,
@@ -1347,7 +1360,8 @@
       "VERIFIED_EARLY_HALT": 48
     },
     "tasks": 120,
-    "truncation_max_length": 768
+    "truncation_max_length": 768,
+    "truncation_max_length_source": "legacy_live_r04_container_default_768_patched_to_2048_post_run"
   },
   "runtime_versions": {
     "cuda": "13.0",

@@ -13,7 +13,7 @@ import random
 import re
 from collections import Counter
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any, Mapping, Sequence
 
 from wc_spec.lean_prompts import (
     build_rstation_lean_messages,
@@ -653,52 +653,82 @@ def build_rstation_assistant_target_v2(
     return f"<analysis>\n{plan}\n</analysis>\n```lean\n{proof.strip()}\n```"
 
 
+ROUND4_CONTAMINATION_SHARDS: tuple[tuple[str, str], ...] = (
+    ("teacher_t2_t4_sft.jsonl", "sig"),
+    ("teacher_k2_repair_sft.jsonl", "sig"),
+    ("base_standalone_verified_tasks.jsonl", "sig"),
+    ("train_only_t2_t4_tasks.jsonl", "sig"),
+    ("teacher_offline_grpo_pack.jsonl", "grpo"),
+    ("base_sft_chat.jsonl", "chat"),
+)
+
+
 def verify_round4_zero_contamination(
     corpus_dir: Path,
     eval_statements: Sequence[str],
+    *,
+    manifest_check: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Verify exact 0 AST matches and 0 13-gram overlaps across ALL 6 Round-04 shards (incl. train_only_t2_t4_tasks)."""
+    """Verify exact 0 AST matches, 0 13-gram overlaps, and complete manifest.lines coverage across ALL 6 Round-04 shards."""
     from wc_spec.eval.lean_oracle import check_contamination
+
+    if manifest_check is not None:
+        manifest_artifacts = manifest_check.get("artifacts", {})
+    else:
+        manifest_path = corpus_dir / "manifest.json"
+        if not manifest_path.is_file():
+            raise FileNotFoundError(f"G2_MISSING_MANIFEST: {manifest_path}")
+        manifest_artifacts = json.loads(manifest_path.read_text(encoding="utf-8")).get("artifacts", {})
+    if not isinstance(manifest_artifacts, Mapping) or not manifest_artifacts:
+        raise RuntimeError("G2_MANIFEST_ARTIFACTS_EMPTY: manifest missing non-empty 'artifacts' mapping")
 
     statements: list[str] = []
     shard_counts: dict[str, int] = {}
+    expected_shard_lines: dict[str, int] = {}
 
-    for fname, mode in (
-        ("teacher_t2_t4_sft.jsonl", "sig"),
-        ("teacher_k2_repair_sft.jsonl", "sig"),
-        ("base_standalone_verified_tasks.jsonl", "sig"),
-        ("train_only_t2_t4_tasks.jsonl", "sig"),
-        ("teacher_offline_grpo_pack.jsonl", "grpo"),
-        ("base_sft_chat.jsonl", "chat"),
-    ):
+    for fname, mode in ROUND4_CONTAMINATION_SHARDS:
+        if fname not in manifest_artifacts:
+            raise RuntimeError(f"G2_MANIFEST_MISSING_SHARD: {fname}")
+        meta = manifest_artifacts[fname]
+        exp_lines = int(meta.get("lines", -1)) if isinstance(meta, Mapping) else -1
+        if exp_lines <= 0:
+            raise RuntimeError(f"G2_MANIFEST_INVALID_LINES: {fname} lines={exp_lines}")
+        expected_shard_lines[fname] = exp_lines
+
         fpath = corpus_dir / fname
+        if not fpath.is_file():
+            raise FileNotFoundError(f"G2_MISSING_SHARD: {fpath}")
         cnt = 0
         with fpath.open("r", encoding="utf-8") as f:
-            for ln in f:
+            for line_no, ln in enumerate(f, start=1):
                 if not ln.strip():
                     continue
                 rec = json.loads(ln)
                 if mode == "sig":
                     sig = str(rec.get("theorem_signature", "")).strip()
-                    if sig:
-                        statements.append(sig)
-                        cnt += 1
                 elif mode == "grpo":
                     _, sig = parse_chat_user_context_and_sig(str(rec.get("prompt", "")))
-                    if sig:
-                        statements.append(sig)
-                        cnt += 1
                 else:
                     msgs = rec.get("messages", [])
-                    if len(msgs) >= 2:
-                        _, sig = parse_chat_user_context_and_sig(str(msgs[1].get("content", "")))
-                        if sig:
-                            statements.append(sig)
-                            cnt += 1
+                    if not isinstance(msgs, list) or len(msgs) < 2 or not isinstance(msgs[1], Mapping):
+                        raise RuntimeError(f"G2_UNPARSEABLE_CHAT_RECORD: {fname}:{line_no} missing messages[1]")
+                    _, sig = parse_chat_user_context_and_sig(str(msgs[1].get("content", "")))
+                if not sig:
+                    raise RuntimeError(
+                        f"G2_UNPARSEABLE_SIGNATURE: {fname}:{line_no} yielded empty theorem_signature"
+                    )
+                statements.append(sig)
+                cnt += 1
+        if cnt != exp_lines:
+            raise RuntimeError(
+                f"G2_SHARD_LINE_COUNT_MISMATCH: {fname} scanned={cnt} manifest_lines={exp_lines}"
+            )
         shard_counts[fname] = cnt
 
     report = check_contamination(statements, eval_statements, ngram_size=13)
     report["shard_statement_counts"] = shard_counts
+    report["expected_shard_lines"] = expected_shard_lines
+    report["manifest_lines_verified"] = True
     if not report["zero_leak_pass"]:
         raise RuntimeError(
             f"CONTAMINATION_FAIL: exact_ast={report['exact_ast_matches']}, "
@@ -844,15 +874,19 @@ def load_round4_sft_curriculum(
     excluded_sigs: Sequence[str] = (),
     max_char_len: int = 8400,
     target_size: int = 960,
+    enforce_clean_qrat_context: bool = True,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """Build clean, fragment-free, `T2`-balanced `rstation_p40_v2` SFT curriculum from immutable `/corpus_stage3/`.
+    """Build fragment-filtered, `T2`-balanced `rstation_p40_v2` SFT curriculum from immutable `/corpus_stage3/`.
 
     - Strictly excludes all `val_seeds` tasks & `excluded_task_ids` / `excluded_sigs` (zero val leak!).
-    - Rejects truncated mid-proof fragment contexts from `base_sft_chat.jsonl` (fixing R03's 75.4% fragment bug).
-    - Prioritizes ALL compact `QRat`, `Int` inequality (`Int.le_total`, `Int.mul_nonneg*`, `Int.mul_le_mul*`),
+    - Rejects truncated mid-proof fragment contexts from `base_sft_chat.jsonl` uniformly across all tiers
+      (including `QRat` when `enforce_clean_qrat_context=True`, the default; logs `qrat_fragment_skipped`
+      and `qrat_fragment_exempt_count` explicitly).
+    - Prioritizes compact `QRat`, `Int` inequality (`Int.le_total`, `Int.mul_nonneg*`, `Int.mul_le_mul*`),
       and `Nat`/`Int` polynomial-expansion proofs from `base_sft_chat.jsonl`.
-    - Stratifies output into a duplicate-free interleaved sequence (`T2 ~42%`, `T1 ~16%`, `T3 ~21%`, `T4 ~21%`)
-      so an 80-step (`640`-example) run sees `< 1` epoch of unique, balanced proofs with zero memorization.
+    - Stratifies raw pre-tokenization records into an interleaved sequence (`T2 ~42%`, `T1 ~16%`, `T3 ~21%`, `T4 ~21%`);
+      note that downstream sequence-length filtering (`> sft_max_seq_len`) shifts realized post-tokenization tier
+      shares approximately around these targets.
     """
     rng = random.Random(seed)
     val_seed_set = {int(s) for s in val_seeds}
@@ -875,6 +909,8 @@ def load_round4_sft_curriculum(
     k2_guard_fallback = 0
     skipped_val_excl = 0
     skipped_fragment_ctx = 0
+    qrat_fragment_skipped = 0
+    qrat_fragment_exempt_count = 0
     skipped_long = 0
     qrat_included = 0
     poly_included = 0
@@ -1027,9 +1063,14 @@ def load_round4_sft_curriculum(
             if len(ctx) > 1800 or len(proof) > 1400:
                 continue
             is_qrat = ("QRat" in u_txt) or ("QRat" in proof)
-            if not is_qrat and not _is_clean_lean_context(ctx):
-                skipped_fragment_ctx += 1
-                continue
+            if not _is_clean_lean_context(ctx):
+                if is_qrat and (not enforce_clean_qrat_context):
+                    qrat_fragment_exempt_count += 1
+                else:
+                    skipped_fragment_ctx += 1
+                    if is_qrat:
+                        qrat_fragment_skipped += 1
+                    continue
             raw_tier = _normalize_tier(r.get("tier_tag", "T1"))
             is_ineq = any(
                 tok in proof
@@ -1125,8 +1166,9 @@ def load_round4_sft_curriculum(
         rng.shuffle(chosen)
         selected_by_tier[tier] = chosen
 
-    # Interleave deterministically in micro-batches of ~8 so ANY prefix (e.g., 80 steps = 640 examples)
-    # preserves exact tier proportions (T2 ~42%, T1 ~16%, T3 ~21%, T4 ~21%)!
+    # Interleave deterministically over raw pre-tokenization records so any raw prefix (e.g., 640 records)
+    # tracks approximate tier proportions (T2 ~42%, T1 ~16%, T3 ~21%, T4 ~21%); downstream filtering of
+    # tokenized sequences exceeding `sft_max_seq_len` can shift realized `tier_seen_in_steps`.
     records: list[dict[str, Any]] = []
     cursors = {t: 0 for t in ("T1", "T2", "T3", "T4")}
     pattern = ("T2", "T2", "T2", "T3", "T4", "T1", "T2", "T3", "T4", "T2", "T1", "T3", "T4", "T2", "T3", "T4", "T2", "T1", "T2")
@@ -1163,6 +1205,9 @@ def load_round4_sft_curriculum(
         "k2_graph_init_guard_fallback": k2_guard_fallback,
         "skipped_val_excluded": skipped_val_excl,
         "skipped_fragment_ctx": skipped_fragment_ctx,
+        "enforce_clean_qrat_context": enforce_clean_qrat_context,
+        "qrat_fragment_skipped": qrat_fragment_skipped,
+        "qrat_fragment_exempt_count": qrat_fragment_exempt_count,
         "skipped_over_max_char_len": skipped_long,
         "qrat_records_in_pool": qrat_included,
         "poly_records_in_pool": poly_included,
@@ -1172,3 +1217,21 @@ def load_round4_sft_curriculum(
         "val_seeds_excluded": sorted(val_seed_set),
     }
     return records, stats
+
+
+def resolve_phase_b_entry_guard(
+    *,
+    online_groups_active: int,
+    online_zero_escape_breaches: int,
+    elapsed_sec: float,
+    grpo_time_cutoff_sec: float,
+    entry_margin_sec: float = 120.0,
+) -> tuple[bool, str | None, bool]:
+    """Evaluate Phase-B online GRPO entry guard; returns `(enter_grpo, skipped_reason, time_cutoff_hit)`."""
+    if online_zero_escape_breaches > 0:
+        return False, "escape_breach", False
+    if online_groups_active < 4:
+        return False, "insufficient_active_groups", False
+    if elapsed_sec >= (grpo_time_cutoff_sec - entry_margin_sec):
+        return False, "time_guard", True
+    return True, None, False

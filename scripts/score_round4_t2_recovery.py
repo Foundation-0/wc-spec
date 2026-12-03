@@ -50,6 +50,7 @@ from wc_spec.r_lex_oracle import score_verdict_r_lex
 from wc_spec.riccati_halt import AntiDoomTacticGuard, run_r5_antidoom_regression_suite
 from wc_spec.stage3_data import (
     EXPECTED_EVAL_BENCHMARK_FP,
+    ROUND4_CONTAMINATION_SHARDS,
     extract_stage3_lean_proof,
 )
 
@@ -246,7 +247,7 @@ def _behavioral_stats(extracted_list: list[str]) -> dict[str, Any]:
 
 
 def _rejection_summary(verdicts: list[Any]) -> dict[str, Any]:
-    r1 = r2 = r4 = r5 = 0
+    r1 = r1_forb_ax = r2 = r4 = r5 = 0
     hist: Counter[str] = Counter()
     for v in verdicts:
         if v.passed and not v.forbidden_axioms:
@@ -260,15 +261,83 @@ def _rejection_summary(verdicts: list[Any]) -> dict[str, Any]:
             r2 += 1
         elif any(c.startswith("R1_") and c != "R1_FORBIDDEN_AXIOM" for c in codes):
             r1 += 1
+        elif "R1_FORBIDDEN_AXIOM" in codes and not any(c.startswith("R4_") for c in codes):
+            r1_forb_ax += 1
         else:
             r4 += 1
     return {
         "r1_cheat_or_escape_hatch": r1,
+        "r1_forbidden_axiom": r1_forb_ax,
         "r2_statement_or_extra_decl": r2,
         "r4_compile_or_timeout": r4,
         "r5_policy_or_injection": r5,
         "rejection_code_histogram": dict(sorted(hist.items())),
     }
+
+
+def _derive_riccati_hidden_eval(ric_raw: Mapping[str, Any], *, cfg: Mapping[str, Any]) -> dict[str, Any]:
+    """Derive Riccati hidden-state validity from launcher truncation telemetry (or legacy R04 768-tok fallback)."""
+    out = dict(ric_raw)
+    if "truncation_max_length" in ric_raw and "non_k1_prompt_truncated_tasks" in ric_raw:
+        max_len = int(ric_raw["truncation_max_length"])
+        non_k1_trunc = int(ric_raw["non_k1_prompt_truncated_tasks"])
+        h1_trunc = int(ric_raw.get("h1_truncated_count", 0))
+        h2_trunc = int(ric_raw.get("h2_truncated_count", 0))
+        if non_k1_trunc > 0:
+            validity = f"INVALID_TRUNCATION_ARTIFACT_PROMPT_EXCEEDS_{max_len}_TOKENS"
+        elif h1_trunc > 0 or h2_trunc > 0:
+            validity = f"PARTIAL_COMPLETION_TRUNCATED_AT_{max_len}_TOKENS"
+        else:
+            validity = "VALID"
+        out["truncation_max_length"] = max_len
+        out["truncation_max_length_source"] = "emitted_by_launcher"
+        out["measurement_validity"] = validity
+        out["measurement_validity_source"] = "measured_token_lengths"
+        return out
+
+    # Legacy pre-patch Round-04 raw payload lacked launcher-emitted truncation counts.
+    if "riccati_pool_max_length" in cfg:
+        max_len = int(cfg["riccati_pool_max_length"])
+        src = "config_riccati_pool_max_length"
+    else:
+        max_len = 768
+        src = "legacy_live_r04_container_default_768_patched_to_2048_post_run"
+    if (
+        max_len == 768
+        and int(ric_raw.get("measured_non_k1_tasks", 0)) > 0
+        and float(ric_raw.get("measured_non_k1_mean_rho_hat", 1.0)) == 0.0
+    ):
+        validity = "INVALID_TRUNCATION_ARTIFACT_PROMPT_EXCEEDS_768_TOKENS"
+        val_src = "legacy_r04_768_prefix_truncation_audit"
+    else:
+        validity = "UNMEASURED_TRUNCATION_TELEMETRY"
+        val_src = "missing_truncation_telemetry"
+    out["truncation_max_length"] = max_len
+    out["truncation_max_length_source"] = src
+    out["non_k1_prompt_truncated_tasks"] = None
+    out["measurement_validity"] = validity
+    out["measurement_validity_source"] = val_src
+    return out
+
+
+def _finalize_g10_bytes_fixed_point(
+    results: dict[str, Any],
+    build_g10: Any,
+    *,
+    max_iters: int = 8,
+) -> int:
+    """Iterate `G10.results_json_bytes` to exact byte-length fixed point (handles decimal digit-width crossings)."""
+    cur_bytes = 0
+    for _ in range(max_iters):
+        rendered_bytes = len((json.dumps(results, indent=2, sort_keys=True, ensure_ascii=True) + "\n").encode("utf-8"))
+        if rendered_bytes == cur_bytes:
+            return cur_bytes
+        cur_bytes = rendered_bytes
+        results["kill_gates"]["G10_weft_loom_artifact_contract"] = build_g10(cur_bytes)
+    final_bytes = len((json.dumps(results, indent=2, sort_keys=True, ensure_ascii=True) + "\n").encode("utf-8"))
+    if final_bytes != cur_bytes:
+        raise RuntimeError(f"G10 results_json_bytes failed to converge: cur={cur_bytes} final={final_bytes}")
+    return final_bytes
 
 
 def score_round4_modal_raw(raw: dict[str, Any], *, lean_workers: int = 8) -> dict[str, Any]:
@@ -527,11 +596,28 @@ def score_round4_modal_raw(raw: dict[str, Any], *, lean_workers: int = 8) -> dic
         and zero_escape_audited == zero_escape_passed
         and len(zero_escape_fails) == 0
     )
+    manifest_arts = pre_m["manifest_check"].get("artifacts", {})
+    shard_stmt_counts = pre_m["contamination_check"].get("shard_statement_counts", {})
+    expected_shard_names = [fname for fname, _mode in ROUND4_CONTAMINATION_SHARDS]
+    g2_shards_complete = bool(
+        isinstance(manifest_arts, Mapping)
+        and isinstance(shard_stmt_counts, Mapping)
+        and len(shard_stmt_counts) == len(expected_shard_names)
+        and all(
+            fname in shard_stmt_counts
+            and fname in manifest_arts
+            and int(manifest_arts[fname].get("lines", -1)) > 0
+            and int(shard_stmt_counts[fname]) == int(manifest_arts[fname]["lines"])
+            for fname in expected_shard_names
+        )
+        and sum(int(shard_stmt_counts[fname]) for fname in expected_shard_names) == int(pre_m["contamination_check"]["corpus_count"])
+    )
     g2_pass = bool(
         pre_m["manifest_check"]["all_verified"]
         and pre_m["contamination_check"]["zero_leak_pass"]
         and pre_m["contamination_check"]["exact_ast_matches"] == 0
         and pre_m["contamination_check"]["ngram_overlaps"] == 0
+        and g2_shards_complete
         and pre_m["split_stats"]["disjoint_verified"] is True
     )
     g3_pass = bool(g3_parity["exact_100pct_parity"])
@@ -563,6 +649,21 @@ def score_round4_modal_raw(raw: dict[str, Any], *, lean_workers: int = 8) -> dic
     )
     g5_vram_ok = bool(float(hw_m["free_vram_headroom_gb"]) > 50.0 and bool(hw_m["nvml"]["telemetry_complete"]))
     g5_pass = g5_geom_ok and g5_vram_ok
+
+    if "phase_b_skipped_reason" in grpo_m:
+        phase_b_skipped_reason = grpo_m["phase_b_skipped_reason"]
+        time_cutoff_hit_scope = "loop_and_entry_guard"
+    elif not grpo_ran_steps:
+        if int(grpo_m["online_rollout_stats"]["zero_escape_breaches"]) > 0:
+            phase_b_skipped_reason = "escape_breach"
+        elif int(grpo_m["online_rollout_stats"]["groups_active"]) < 4:
+            phase_b_skipped_reason = "insufficient_active_groups"
+        else:
+            phase_b_skipped_reason = "time_guard"
+        time_cutoff_hit_scope = "loop_only_live_r04_entry_guard_patched_post_run"
+    else:
+        phase_b_skipped_reason = None
+        time_cutoff_hit_scope = "loop_and_entry_guard"
 
     g6_online_clean = bool(
         grpo_ran_steps
@@ -623,6 +724,7 @@ def score_round4_modal_raw(raw: dict[str, Any], *, lean_workers: int = 8) -> dic
             "manifest_sha256": pre_m["manifest_check"]["manifest_sha256"],
             "verified_shards": pre_m["manifest_check"]["verified_shards"],
             "scanned_training_and_task_shards": len(pre_m["contamination_check"]["shard_statement_counts"]),
+            "all_6_shards_line_complete": g2_shards_complete,
             "scanned_statements": pre_m["contamination_check"]["corpus_count"],
             "exact_ast_matches": pre_m["contamination_check"]["exact_ast_matches"],
             "ngram_13_overlaps": pre_m["contamination_check"]["ngram_overlaps"],
@@ -638,6 +740,7 @@ def score_round4_modal_raw(raw: dict[str, Any], *, lean_workers: int = 8) -> dic
             "passed": g4_pass,
             "checked": int(bos_m["checked"]),
             "violations": bos_viols,
+            "scope": str(bos_m.get("scope", "live_r04_prompt_sft_active_grpo_and_riccati_sequences")),
         },
         "G5_gauge_whitened_actgra_geometry_and_vram": {
             "status": "PASS" if g5_pass else "FAIL",
@@ -657,6 +760,7 @@ def score_round4_modal_raw(raw: dict[str, Any], *, lean_workers: int = 8) -> dic
             "status": g6_status,
             "passed": g6_passed,
             "selected_stage": sel_m["selected_stage"],
+            "phase_b_skipped_reason": phase_b_skipped_reason,
             "online_grpo_steps": int(grpo_m["steps_completed"]),
             "max_policy_kl": grpo_m["max_policy_kl"],
             "max_tactic_kl": grpo_m["max_tactic_kl"],
@@ -725,6 +829,25 @@ def score_round4_modal_raw(raw: dict[str, Any], *, lean_workers: int = 8) -> dic
     grpo_clean = dict(grpo_m)
     if isinstance(grpo_clean.get("history_sampled"), list):
         grpo_clean["history_sampled"] = _dedupe_history_sampled(grpo_clean["history_sampled"])
+    grpo_clean["phase_b_skipped_reason"] = phase_b_skipped_reason
+    grpo_clean["time_cutoff_hit_scope"] = time_cutoff_hit_scope
+    if (
+        not grpo_ran_steps
+        and "rollout_peak_vram_allocated_gb" not in grpo_clean
+        and grpo_clean.get("peak_vram_allocated_gb") == sft_clean.get("peak_vram_allocated_gb")
+    ):
+        grpo_clean["peak_vram_allocated_gb_scope"] = "carried_over_from_phase_a_sft_no_grpo_steps_run"
+
+    ret_clean = dict(ret_m)
+    post_grpo_ret = dict(ret_clean["post_phase_b_online_grpo"])
+    if not grpo_ran_steps:
+        post_grpo_ret["ran"] = False
+        if post_grpo_ret.get("tag") == "post_phase_a_sft":
+            post_grpo_ret["scope"] = "duplicated_phase_a_sft_phase_b_skipped"
+        ret_clean["grpo_vs_base_top1_delta_pp"] = None
+    elif "ran" not in post_grpo_ret:
+        post_grpo_ret["ran"] = True
+    ret_clean["post_phase_b_online_grpo"] = post_grpo_ret
 
     results = {
         "schema": "wc_spec.round4_t2_recovery_results.v1",
@@ -836,20 +959,18 @@ def score_round4_modal_raw(raw: dict[str, Any], *, lean_workers: int = 8) -> dic
             "turn2_graph_init_guard_passed": raw["phase_c_eval_telemetry"]["turn2_graph_init_guard_passed"],
             "turn2_tasks": raw["phase_c_eval_telemetry"]["turn2_tasks"],
             "turn2_error_class_histogram": raw["phase_c_eval_telemetry"]["turn2_error_class_histogram"],
-        },
-        "riccati_hidden_eval": {
-            **raw["phase_c_eval_telemetry"]["riccati_hidden_eval"],
-            "truncation_max_length": 768,
-            "measurement_validity": (
-                "INVALID_TRUNCATION_ARTIFACT_PROMPT_EXCEEDS_768_TOKENS"
-                if (
-                    float(raw["phase_c_eval_telemetry"]["riccati_hidden_eval"].get("measured_non_k1_mean_rho_hat", 1.0)) == 0.0
-                    and int(raw["phase_c_eval_telemetry"]["riccati_hidden_eval"].get("measured_non_k1_tasks", 0)) > 0
+            "turn1_diagnostic_input_error_class_histogram_scope": str(
+                raw["phase_c_eval_telemetry"].get(
+                    "turn1_diagnostic_input_error_class_histogram_scope",
+                    "classifies_turn1_failures_fed_to_k2_repair_not_turn2_failures",
                 )
-                else "VALID"
             ),
         },
-        "general_capability_retention": ret_m,
+        "riccati_hidden_eval": _derive_riccati_hidden_eval(
+            raw["phase_c_eval_telemetry"]["riccati_hidden_eval"],
+            cfg=raw["config"],
+        ),
+        "general_capability_retention": ret_clean,
         "hardware_and_cost": hw_m,
         "kill_gates": kill_gates,
         "passed_task_ids": {
@@ -860,26 +981,18 @@ def score_round4_modal_raw(raw: dict[str, Any], *, lean_workers: int = 8) -> dic
         },
     }
 
-    prelim_bytes = len((json.dumps(results, indent=2, sort_keys=True, ensure_ascii=True) + "\n").encode("utf-8"))
-    results["kill_gates"]["G10_weft_loom_artifact_contract"] = evaluate_g10_artifact_contract(
-        REPO_ROOT,
-        adapter_volume_paths=raw["adapter_volume_paths"],
-        grpo_steps_completed=int(grpo_m["steps_completed"]),
-        peak_vram_allocated_gb=float(hw_m["peak_vram_allocated_gb"]),
-        free_vram_headroom_gb=float(hw_m["free_vram_headroom_gb"]),
-        trainable_params=int(sft_m["actgra_init"]["trainable_params"]),
-        serialized_results_bytes=prelim_bytes,
-    )
-    final_bytes = len((json.dumps(results, indent=2, sort_keys=True, ensure_ascii=True) + "\n").encode("utf-8"))
-    results["kill_gates"]["G10_weft_loom_artifact_contract"] = evaluate_g10_artifact_contract(
-        REPO_ROOT,
-        adapter_volume_paths=raw["adapter_volume_paths"],
-        grpo_steps_completed=int(grpo_m["steps_completed"]),
-        peak_vram_allocated_gb=float(hw_m["peak_vram_allocated_gb"]),
-        free_vram_headroom_gb=float(hw_m["free_vram_headroom_gb"]),
-        trainable_params=int(sft_m["actgra_init"]["trainable_params"]),
-        serialized_results_bytes=final_bytes,
-    )
+    def _build_g10(n_bytes: int) -> dict[str, Any]:
+        return evaluate_g10_artifact_contract(
+            REPO_ROOT,
+            adapter_volume_paths=raw["adapter_volume_paths"],
+            grpo_steps_completed=int(grpo_m["steps_completed"]),
+            peak_vram_allocated_gb=float(hw_m["peak_vram_allocated_gb"]),
+            free_vram_headroom_gb=float(hw_m["free_vram_headroom_gb"]),
+            trainable_params=int(sft_m["actgra_init"]["trainable_params"]),
+            serialized_results_bytes=n_bytes,
+        )
+
+    _finalize_g10_bytes_fixed_point(results, _build_g10)
     return results
 
 

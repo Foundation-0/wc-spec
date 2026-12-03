@@ -197,7 +197,7 @@ TIER_PURE_INIT_HINTS_V2: dict[str, tuple[str, ...]] = {
         "For `List` / tree / finite-state recursion: ALWAYS check if an accumulator/state parameter varies across recursive calls and use `induction xs generalizing acc with` (not plain `induction xs with`); combine `simp only [...]` on local defs with `List.length_append`, `List.map_append`, `List.foldl_append`, `omega`, and `rfl`.",
     ),
     "T4": (
-        "For `Vec2`/`Mat2`/bilinear/determinant/conjugacy identities: `simp only [...]` local struct defs (plus `congr 1` / `cases v` if needed), normalize integer polynomials in ONE `simp only [Int.add_mul, Int.mul_add, Int.sub_mul, Int.mul_sub, Int.mul_assoc, Int.mul_left_comm, Int.mul_comm]` call, and close with `omega` or `rfl`.",
+        "For 2D vector / 2x2 matrix / bilinear / determinant / conjugacy struct identities: `simp only [...]` local struct defs (plus `congr 1` / `cases v` if needed), normalize integer polynomials in ONE `simp only [Int.add_mul, Int.mul_add, Int.sub_mul, Int.mul_sub, Int.mul_assoc, Int.mul_left_comm, Int.mul_comm]` call, and close with `omega` or `rfl`.",
     ),
 }
 

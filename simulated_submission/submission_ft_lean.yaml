@@ -73,10 +73,11 @@ artifacts:
   - "experiments/round_03_gemma31b_stage3/verify.py"
 agents:
   - {name: "Antigravity", model: "gemini-2.5-pro"}
-notes: "Simulated Round-03 staging manifest synchronized with experiments/round_03_gemma31b_stage3/results.json (WEIGHTS=0 in git; ~171.5 MB BF16 adapters stored exclusively on persistent volume wc-spec-scale-cache). Frontier DeepSeek-V4.1-Flash direct 1-turn pass@1 (50/120) vs Round-03 2-turn K=2 REPL (53/120) uses unmatched turn/feedback budgets; matched 1-turn pass@1 is 40/120 (SFT-only diag 42/120)."
-limitations: "Round-03 reflects 1 training run (seed=42) evaluated across 3 held-out benchmark-generation seeds [42, 1337, 2026]; G6 AntiGoodhartGate halted Stage-3B GRPO safely at Step 3 (entropy=0.0 on memorized teacher rollouts), T2 regressed (6->1 K=2, 5->0 p@4), Arm-2 Uniform LoRA control + G7 unguarded anti-doom control are deferred, and independent 3-seed AWS retrain + Round-04 on-policy GRPO must complete before setting final_review: true."
+notes: "Simulated Round-03 staging manifest synchronized with experiments/round_03_gemma31b_stage3/results.json (WEIGHTS=0 in git; ~171.5 MB BF16 adapters stored exclusively on persistent volume wc-spec-scale-cache). Frontier DeepSeek-V4.1-Flash direct 1-turn pass@1 (50/120) vs Round-03 2-turn K=2 REPL (53/120) uses unmatched turn/feedback budgets; matched 1-turn pass@1 is 40/120 (SFT-only diag 42/120). Follow-up Round-04 (experiments/round_04_t2_recovery) achieved new pass@4=51/120 and p@4|K=2=60/120 records with T2 p@4 0->8 recovery, but remains unpromoted here because Round-04 honestly failed G5 VRAM headroom (46.365 GB <= 50 GB) and G9 primary efficacy (K=2=48/120, pass@1=38/120, T2 K=2=4/30)."
+limitations: "Round-03 reflects 1 training run (seed=42) evaluated across 3 held-out benchmark-generation seeds [42, 1337, 2026]; G6 AntiGoodhartGate halted Stage-3B GRPO safely at Step 3 (entropy=0.0 on memorized teacher rollouts), T2 regressed (6->1 K=2, 5->0 p@4), and Round-04 (experiments/round_04_t2_recovery) partially recovered T2 (p@4 0->8, K=2 1->4) while undertraining T3 (24->12) and tripping G5 VRAM headroom; Arm-2 Uniform LoRA control + G7 unguarded anti-doom control remain deferred, and Round-05 + independent 3-seed AWS retrain must complete before setting final_review: true."
 extra:
   model: "google/gemma-4-31B-it"
   lean_version: "4.36.0"
   benchmark_sha256: "5cf85359603e9b0c4ff648bf169b1ec78429d77228be28d417f79707568940a8"
   submission_stage: "simulated-round03-stage3"
+  round04_status: "experiments/round_04_t2_recovery: G9 FAIL_PRIMARY_EFFICACY & G5 VRAM FAIL (46.365 GB); pass@4=51/120 & p@4|K=2=60/120; pinned to Round-03 until Round-05 clears G5+G9"

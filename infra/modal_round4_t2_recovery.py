@@ -430,6 +430,7 @@ def run_round4_t2_recovery_pipeline(eval_bundle_gz_b64: str, config_json: str) -
         fit_fast_gauge_whitened_actgra_basis,
         load_round4_online_grpo_and_val_splits,
         load_round4_sft_curriculum,
+        resolve_phase_b_entry_guard,
         strip_stage3_special_stops,
         verify_round4_zero_contamination,
         verify_stage3_corpus_manifest,
@@ -459,6 +460,7 @@ def run_round4_t2_recovery_pipeline(eval_bundle_gz_b64: str, config_json: str) -
     lean_workers = int(cfg.get("lean_workers", 8))
     sft_time_cutoff_sec = float(cfg.get("sft_time_cutoff_sec", 1150.0))
     grpo_time_cutoff_sec = float(cfg.get("grpo_time_cutoff_sec", 1780.0))
+    riccati_pool_max_length = int(cfg.get("riccati_pool_max_length", 2048))
 
     random.seed(seed)
     torch.manual_seed(seed)
@@ -504,7 +506,9 @@ def run_round4_t2_recovery_pipeline(eval_bundle_gz_b64: str, config_json: str) -
     corpus_dir = Path(MODAL_CACHE_MOUNT) / CORPUS_SUBDIR
     manifest_check = verify_stage3_corpus_manifest(corpus_dir)
     contam_check = verify_round4_zero_contamination(
-        corpus_dir, [str(t["theorem_signature"]) for t in eval_tasks_raw]
+        corpus_dir,
+        [str(t["theorem_signature"]) for t in eval_tasks_raw],
+        manifest_check=manifest_check,
     )
     val_tasks_raw, grpo_tasks_raw, split_stats = load_round4_online_grpo_and_val_splits(
         corpus_dir, seed=seed, val_seeds=(119, 120)
@@ -620,6 +624,11 @@ def run_round4_t2_recovery_pipeline(eval_bundle_gz_b64: str, config_json: str) -
                 if len(c_ids) < 2:
                     continue
                 f_ids = p_ids + c_ids
+                err_f = _check_gemma4_bos_strict(f_ids, vocab_size=vocab_size)
+                bos_checked += 1
+                if err_f is not None:
+                    bos_violations.append(f"neutral_full_{tag}_{idx}: {err_f}")
+                    raise RuntimeError(f"G4 BOSGuard violation on neutral_full_{tag}_{idx}: {err_f}")
                 inp = torch.tensor([f_ids], dtype=torch.long, device=dev)
                 out = model_ref(input_ids=inp, use_cache=False)
                 sl_logits = out.logits[0, len(p_ids) - 1 : len(f_ids) - 1, :].float()
@@ -686,24 +695,44 @@ def run_round4_t2_recovery_pipeline(eval_bundle_gz_b64: str, config_json: str) -
     p3_n_heads, p3_head_dim = 16, 64
     h_proj = h_l9[:, :, : p3_n_heads * p3_head_dim].reshape(1, len(p3_prefix_ids), p3_n_heads, p3_head_dim).transpose(1, 2).contiguous()
     k_pref, v_pref = h_proj, h_proj * 0.5
+    torch.cuda.synchronize(dev)
+    alloc_before_expand = int(torch.cuda.memory_allocated(dev))
     k_exp, v_exp = expand_kv_zero_copy(k_pref, v_pref, p3_group_size)
-    p3_data_ptr_equal = (k_exp.data_ptr() == k_pref.data_ptr()) and (v_exp.data_ptr() == v_pref.data_ptr())
+    torch.cuda.synchronize(dev)
+    p3_expand_alloc_delta_bytes = max(0, int(torch.cuda.memory_allocated(dev)) - alloc_before_expand)
+    p3_data_ptr_equal = (
+        k_exp.data_ptr() == k_pref.data_ptr()
+        and v_exp.data_ptr() == v_pref.data_ptr()
+        and k_exp.untyped_storage().data_ptr() == k_pref.untyped_storage().data_ptr()
+        and v_exp.untyped_storage().data_ptr() == v_pref.untyped_storage().data_ptr()
+    )
     p3_stride0_zero = (k_exp.stride(0) == 0) and (v_exp.stride(0) == 0)
-    if not (p3_data_ptr_equal and p3_stride0_zero):
-        raise RuntimeError("G8 FAIL: expand_kv_zero_copy failed zero-copy invariant")
+    if not (p3_data_ptr_equal and p3_stride0_zero and p3_expand_alloc_delta_bytes == 0):
+        raise RuntimeError(
+            f"G8 FAIL: expand_kv_zero_copy failed zero-copy invariant "
+            f"(ptr={p3_data_ptr_equal}, stride0={p3_stride0_zero}, alloc_delta={p3_expand_alloc_delta_bytes})"
+        )
 
     q_c = torch.randn((p3_group_size, p3_n_heads, p3_comp_len, p3_head_dim), device=dev, dtype=torch.float32)
     k_c = torch.randn((p3_group_size, p3_n_heads, p3_comp_len, p3_head_dim), device=dev, dtype=torch.float32)
     v_c = torch.randn((p3_group_size, p3_n_heads, p3_comp_len, p3_head_dim), device=dev, dtype=torch.float32)
-    zc_out = zero_copy_prefix_kv_attention(q_c, k_c, v_c, k_pref, v_pref)
-    k_naive = torch.cat([k_pref.repeat(p3_group_size, 1, 1, 1), k_c], dim=2)
-    v_naive = torch.cat([v_pref.repeat(p3_group_size, 1, 1, 1), v_c], dim=2)
-    scale = 1.0 / math.sqrt(float(p3_head_dim))
-    scores_naive = torch.matmul(q_c, k_naive.transpose(-2, -1)) * scale
-    c_mask = torch.triu(torch.ones((p3_comp_len, p3_comp_len), device=dev, dtype=torch.bool), diagonal=1)
-    scores_naive[:, :, :, len(p3_prefix_ids) :] = scores_naive[:, :, :, len(p3_prefix_ids) :].masked_fill(c_mask, float("-inf"))
-    naive_out = torch.matmul(F.softmax(scores_naive, dim=-1), v_naive)
-    p3_max_diff = float((zc_out - naive_out).abs().max().item())
+    prev_matmul_tf32 = bool(torch.backends.cuda.matmul.allow_tf32)
+    prev_cudnn_tf32 = bool(torch.backends.cudnn.allow_tf32)
+    torch.backends.cuda.matmul.allow_tf32 = False
+    torch.backends.cudnn.allow_tf32 = False
+    try:
+        zc_out = zero_copy_prefix_kv_attention(q_c, k_c, v_c, k_pref, v_pref)
+        k_naive = torch.cat([k_pref.repeat(p3_group_size, 1, 1, 1), k_c], dim=2)
+        v_naive = torch.cat([v_pref.repeat(p3_group_size, 1, 1, 1), v_c], dim=2)
+        scale = 1.0 / math.sqrt(float(p3_head_dim))
+        scores_naive = torch.matmul(q_c, k_naive.transpose(-2, -1)) * scale
+        c_mask = torch.triu(torch.ones((p3_comp_len, p3_comp_len), device=dev, dtype=torch.bool), diagonal=1)
+        scores_naive[:, :, :, len(p3_prefix_ids) :] = scores_naive[:, :, :, len(p3_prefix_ids) :].masked_fill(c_mask, float("-inf"))
+        naive_out = torch.matmul(F.softmax(scores_naive, dim=-1), v_naive)
+        p3_max_diff = float((zc_out - naive_out).abs().max().item())
+    finally:
+        torch.backends.cuda.matmul.allow_tf32 = prev_matmul_tf32
+        torch.backends.cudnn.allow_tf32 = prev_cudnn_tf32
     if p3_max_diff >= 1e-5:
         raise RuntimeError(f"G8 FAIL: zero-copy attention max_diff={p3_max_diff}")
 
@@ -739,13 +768,14 @@ def run_round4_t2_recovery_pipeline(eval_bundle_gz_b64: str, config_json: str) -
     _ = hoist_cache.get_or_compute(p3_id_t, lambda _p: (h_l9.detach().cpu(), ((k_pref.detach().cpu(), v_pref.detach().cpu()),)))
     _ = hoist_cache.get_or_compute(p3_id_t, lambda _p: (h_l9.detach().cpu(), ((k_pref.detach().cpu(), v_pref.detach().cpu()),)))
     p3_bytes_copied = (
-        0
+        p3_expand_alloc_delta_bytes
         if (p3_data_ptr_equal and p3_stride0_zero)
-        else int(k_exp.numel() * k_exp.element_size() + v_exp.numel() * v_exp.element_size())
+        else max(p3_expand_alloc_delta_bytes, int(k_exp.numel() * k_exp.element_size() + v_exp.numel() * v_exp.element_size()))
     )
     p3_metrics = {
         "track_mode_opt_rejected": p3_opt_rejected,
         "bench_scope": "standalone_synthetic_kv_bench_not_grpo_forward",
+        "parity_fp32_tf32_disabled": True,
         "bench_iters": 50,
         "frozen_layers": frozen_layers,
         "prefix_len": len(p3_prefix_ids),
@@ -756,6 +786,7 @@ def run_round4_t2_recovery_pipeline(eval_bundle_gz_b64: str, config_json: str) -
         "compression_ratio": float(p3_schedule.compression_ratio),
         "data_ptr_equal": p3_data_ptr_equal,
         "stride0_zero": p3_stride0_zero,
+        "expand_alloc_delta_bytes": p3_expand_alloc_delta_bytes,
         "bytes_copied": p3_bytes_copied,
         "max_abs_diff": float(f"{p3_max_diff:.3e}"),
         "cache_miss_then_hit_ok": (hoist_cache.misses == 1 and hoist_cache.hits == 1),
@@ -1381,7 +1412,7 @@ def run_round4_t2_recovery_pipeline(eval_bundle_gz_b64: str, config_json: str) -
         prog = float(step_i - sft_warmup) / float(max(1, sft_target_steps - sft_warmup))
         return (sft_lr * 0.1) + (sft_lr * 0.9) * 0.5 * (1.0 + math.cos(math.pi * min(1.0, prog)))
 
-    # Keep the deterministic stratified interleaving order (no re-shuffle) so exact tier ratios hold!
+    # Keep the deterministic stratified interleaving order (no re-shuffle) so approximate tier ratios hold!
     sft_steps_done = 0
     sft_tokens_trained = 0
     sft_skipped_nonfinite = 0
@@ -1684,17 +1715,30 @@ def run_round4_t2_recovery_pipeline(eval_bundle_gz_b64: str, config_json: str) -
     grpo_mean_ent_sum = 0.0
     grpo_ref_precompute_sec = 0.0
     grpo_train_wall = 0.0
-    grpo_peak_alloc_gb = sft_peak_alloc_gb
+    grpo_rollout_peak_alloc_gb = round(torch.cuda.max_memory_allocated(dev) / (1024**3), 3)
+    grpo_peak_alloc_gb: float | None = None
     grpo_actgra_init: dict[str, Any] = {"ran": False}
     pre_grpo_ent_probe: dict[str, Any] = {"ran": False}
     grpo_val_summary: dict[str, Any] = {"ran": False, "val_passed": 0, "by_tier_passed": {"T2": 0, "T3": 0, "T4": 0}}
     grpo_val_toks = 0
-    grpo_retention: dict[str, Any] = dict(sft_retention)
+    grpo_retention: dict[str, Any] = {"ran": False, "tag": "post_phase_b_online_grpo_skipped"}
     protected_ent_penalties: list[float] = []
     active_beta_kl = grpo_beta_kl
     grpo_ckpt_dir = run_out_dir / "online_grpo_adapter"
 
-    if online_groups_active >= 4 and online_zero_escape_breaches == 0 and (time.monotonic() - t_container0) < grpo_time_cutoff_sec - 120.0:
+    grpo_entry_elapsed_sec = round(time.monotonic() - t_container0, 2)
+    grpo_entry_guard_limit_sec = round(grpo_time_cutoff_sec - 120.0, 2)
+    enter_grpo, phase_b_skipped_reason, entry_time_cutoff_hit = resolve_phase_b_entry_guard(
+        online_groups_active=online_groups_active,
+        online_zero_escape_breaches=online_zero_escape_breaches,
+        elapsed_sec=grpo_entry_elapsed_sec,
+        grpo_time_cutoff_sec=grpo_time_cutoff_sec,
+        entry_margin_sec=120.0,
+    )
+    if entry_time_cutoff_hit:
+        grpo_time_cutoff_hit = True
+
+    if enter_grpo:
         grpo_peft, grpo_layer_state, grpo_actgra_init = _attach_gauge_whitened_actgra_lora(
             sft_merged_model, stage_tag="phase_b_online_grpo", seed_offset=202
         )
@@ -1929,7 +1973,7 @@ def run_round4_t2_recovery_pipeline(eval_bundle_gz_b64: str, config_json: str) -
         grpo_peft.eval()
 
         # Evaluate Online GRPO on exact same disjoint 30-task val split + neutral retention BEFORE selecting!
-        grpo_retention = _eval_neutral_retention(grpo_peft, "post_phase_b_online_grpo")
+        grpo_retention = {**_eval_neutral_retention(grpo_peft, "post_phase_b_online_grpo"), "ran": True}
         grpo_val_summary, grpo_val_toks = _eval_validation_split(grpo_peft, "phase_b_online_grpo")
         grpo_ret_drop_pp = round((base_retention["token_top1_acc"] - grpo_retention["token_top1_acc"]) * 100.0, 2)
 
@@ -2021,6 +2065,7 @@ def run_round4_t2_recovery_pipeline(eval_bundle_gz_b64: str, config_json: str) -
     t2_items: list[dict[str, Any]] = []
     t2_rendered: list[str] = []
     t2_guard_passed = 0
+    # Classifies Turn-1 compiler diagnostics fed into K=2 repair (all 82 failed Turn-1 tasks, incl. Turn-2 rescues).
     t2_error_classes: Counter[str] = Counter()
 
     for t, spec, sc_g, ex_g in zip(eval_tasks_raw, eval_task_specs, t1_scores, t1_extracted):
@@ -2028,6 +2073,7 @@ def run_round4_t2_recovery_pipeline(eval_bundle_gz_b64: str, config_json: str) -
             continue
         prior_att = ex_g[0] if ex_g[0].strip() else strip_stage3_special_stops(t1_completions[spec.task_id][0])
         diag = sc_g[0].verdict.error_diagnostic or "Lean 4.36.0 elaboration failed."
+        # Fail-closed: build_structured_k2_repair_plan raises ValueError if graph_init_guard fails.
         plan = build_structured_k2_repair_plan(
             spec.theorem_signature, prior_att, diag,
             context=spec.prelude_code, tier=spec.tier, include_cheatsheet=True, prompt_style=prompt_style,
@@ -2133,7 +2179,9 @@ def run_round4_t2_recovery_pipeline(eval_bundle_gz_b64: str, config_json: str) -
     nvml.mark_phase_start("riccati_hidden")
     final_lm = _find_language_model(final_model)
 
-    def _extract_pooled_h(texts: list[str], bs: int = 8, tag: str = "riccati") -> list[torch.Tensor]:
+    def _extract_pooled_h(
+        texts: list[str], bs: int = 8, tag: str = "riccati", max_length: int = riccati_pool_max_length
+    ) -> tuple[list[torch.Tensor], dict[str, Any]]:
         nonlocal bos_checked
         captured: list[torch.Tensor] = []
         active_m: list[torch.Tensor] = []
@@ -2143,11 +2191,14 @@ def run_round4_t2_recovery_pipeline(eval_bundle_gz_b64: str, config_json: str) -
             mask = active_m[-1].unsqueeze(-1).float()
             captured.append(((h * mask).sum(dim=1) / mask.sum(dim=1).clamp(min=1.0)).cpu())
 
-        # Post-R04 fix: live Round-04 run used max_length=768 which truncated >915-tok rstation_p40_v2 prompts
-        # identically across [h_0, h_1, h_2]; raised to 2048 for follow-up runs.
         sanitized_seqs: list[list[int]] = []
+        untrimmed_lens: list[int] = []
+        truncated_flags: list[bool] = []
         for idx, txt in enumerate(texts):
-            raw_ids = tokenizer(txt, truncation=True, max_length=2048, add_special_tokens=False)["input_ids"]
+            untrimmed_ids = tokenizer(txt, truncation=False, add_special_tokens=False)["input_ids"]
+            untrimmed_lens.append(len(untrimmed_ids))
+            truncated_flags.append(len(untrimmed_ids) > max_length)
+            raw_ids = untrimmed_ids[:max_length]
             clean_ids = ([raw_ids[0]] + [tid for tid in raw_ids[1:] if tid != 2]) if raw_ids else raw_ids
             bos_err = _check_gemma4_bos_strict(clean_ids, vocab_size=vocab_size)
             bos_checked += 1
@@ -2174,7 +2225,15 @@ def run_round4_t2_recovery_pipeline(eval_bundle_gz_b64: str, config_json: str) -
         finally:
             h_reg.remove()
         all_v = torch.cat(captured, dim=0)
-        return [all_v[i] for i in range(all_v.shape[0])]
+        stats = {
+            "max_length": max_length,
+            "untrimmed_lens": untrimmed_lens,
+            "truncated_flags": truncated_flags,
+            "truncated_count": sum(1 for fl in truncated_flags if fl),
+            "min_untrimmed_token_len": min(untrimmed_lens) if untrimmed_lens else 0,
+            "max_untrimmed_token_len": max(untrimmed_lens) if untrimmed_lens else 0,
+        }
+        return [all_v[i] for i in range(all_v.shape[0])], stats
 
     h0_texts = eval_t1_rendered
     h1_texts: list[str] = []
@@ -2189,11 +2248,12 @@ def run_round4_t2_recovery_pipeline(eval_bundle_gz_b64: str, config_json: str) -
         else:
             h2_texts.append(h1_texts[-1])
 
-    h0_v = _extract_pooled_h(h0_texts, bs=8, tag="riccati_h0")
-    h1_v = _extract_pooled_h(h1_texts, bs=8, tag="riccati_h1")
-    h2_v = _extract_pooled_h(h2_texts, bs=8, tag="riccati_h2")
+    h0_v, h0_stats = _extract_pooled_h(h0_texts, bs=8, tag="riccati_h0", max_length=riccati_pool_max_length)
+    h1_v, h1_stats = _extract_pooled_h(h1_texts, bs=8, tag="riccati_h1", max_length=riccati_pool_max_length)
+    h2_v, h2_stats = _extract_pooled_h(h2_texts, bs=8, tag="riccati_h2", max_length=riccati_pool_max_length)
     riccati_ctrl = RiccatiHaltController(min_k=2, max_k=5, tau_res=0.08, tau_cos=0.985, rho_limit=0.618)
     riccati_contractive, riccati_k1_sentinels, riccati_measured_contractive = 0, 0, 0
+    riccati_non_k1_prompt_truncated = 0
     riccati_rhos: list[float] = []
     riccati_measured_rhos: list[float] = []
     riccati_reasons: Counter[str] = Counter()
@@ -2209,6 +2269,8 @@ def run_round4_t2_recovery_pipeline(eval_bundle_gz_b64: str, config_json: str) -
         if dec.halted_at_k == 1 and dec.reason == "VERIFIED_EARLY_HALT":
             riccati_k1_sentinels += 1
         else:
+            if h0_stats["untrimmed_lens"][i] >= riccati_pool_max_length:
+                riccati_non_k1_prompt_truncated += 1
             if dec.contraction_ok:
                 riccati_measured_contractive += 1
             if dec.rho_hat is not None and math.isfinite(dec.rho_hat):
@@ -2321,7 +2383,11 @@ def run_round4_t2_recovery_pipeline(eval_bundle_gz_b64: str, config_json: str) -
             "split_stats": split_stats,
             "phase_nvml": preflight_phase,
         },
-        "bos_contract": {"checked": bos_checked, "violations": bos_violations},
+        "bos_contract": {
+            "checked": bos_checked,
+            "violations": bos_violations,
+            "scope": "prompt_training_retention_full_and_riccati_input_sequences",
+        },
         "p3_zero_copy_bench": p3_metrics,
         "general_capability_retention": {
             "base_zero_shot": base_retention,
@@ -2329,7 +2395,11 @@ def run_round4_t2_recovery_pipeline(eval_bundle_gz_b64: str, config_json: str) -
             "post_phase_b_online_grpo": grpo_retention,
             "selected_final": final_retention,
             "sft_vs_base_top1_delta_pp": round((sft_retention["token_top1_acc"] - base_retention["token_top1_acc"]) * 100.0, 2),
-            "grpo_vs_base_top1_delta_pp": round((grpo_retention["token_top1_acc"] - base_retention["token_top1_acc"]) * 100.0, 2),
+            "grpo_vs_base_top1_delta_pp": (
+                round((grpo_retention["token_top1_acc"] - base_retention["token_top1_acc"]) * 100.0, 2)
+                if grpo_retention.get("ran") is True
+                else None
+            ),
             "final_vs_base_top1_delta_pp": round((final_retention["token_top1_acc"] - base_retention["token_top1_acc"]) * 100.0, 2),
             "final_vs_base_nll_delta": round(final_retention["mean_nll"] - base_retention["mean_nll"], 5),
         },
@@ -2393,6 +2463,9 @@ def run_round4_t2_recovery_pipeline(eval_bundle_gz_b64: str, config_json: str) -
             "ref_precompute_sec": grpo_ref_precompute_sec,
             "steps_completed": grpo_steps_done,
             "time_cutoff_hit": grpo_time_cutoff_hit,
+            "phase_b_skipped_reason": phase_b_skipped_reason,
+            "entry_elapsed_sec": grpo_entry_elapsed_sec,
+            "entry_guard_limit_sec": grpo_entry_guard_limit_sec,
             "tokens_trained": grpo_tokens_trained,
             "train_wall_sec": grpo_train_wall,
             "tok_per_sec": round(grpo_tokens_trained / max(1e-6, grpo_train_wall), 1) if grpo_train_wall > 0 else 0.0,
@@ -2414,6 +2487,7 @@ def run_round4_t2_recovery_pipeline(eval_bundle_gz_b64: str, config_json: str) -
             "weft_clamp_hits": grpo_clamp_hits,
             "pre_ns_bf16_leak_live": float(f"{grpo_pre_ns_leak:.3e}"),
             "post_ns_dgs_leak_live": float(f"{grpo_post_ns_leak:.3e}"),
+            "rollout_peak_vram_allocated_gb": grpo_rollout_peak_alloc_gb,
             "peak_vram_allocated_gb": grpo_peak_alloc_gb,
             "actgra_init": grpo_actgra_init,
             "history_sampled": _sample_history_unique(grpo_history, 25),
@@ -2430,6 +2504,7 @@ def run_round4_t2_recovery_pipeline(eval_bundle_gz_b64: str, config_json: str) -
             "turn2_tasks": len(t2_items),
             "turn2_graph_init_guard_passed": t2_guard_passed,
             "turn2_error_class_histogram": dict(sorted(t2_error_classes.items())),
+            "turn1_diagnostic_input_error_class_histogram_scope": "classifies_turn1_failures_fed_to_k2_repair_not_turn2_failures",
             "turn2_gen_sec": t2_gen_sec,
             "turn2_tokens": t2_toks,
             "turn2_lean_sec": t2_lean_sec,
@@ -2459,6 +2534,14 @@ def run_round4_t2_recovery_pipeline(eval_bundle_gz_b64: str, config_json: str) -
                     sum(riccati_measured_rhos) / float(max(1, len(riccati_measured_rhos))), 4
                 ) if riccati_measured_rhos else 0.0,
                 "reasons": dict(sorted(riccati_reasons.items())),
+                "truncation_max_length": riccati_pool_max_length,
+                "h0_prompt_truncated_count": int(h0_stats["truncated_count"]),
+                "h1_truncated_count": int(h1_stats["truncated_count"]),
+                "h2_truncated_count": int(h2_stats["truncated_count"]),
+                "non_k1_prompt_truncated_tasks": int(riccati_non_k1_prompt_truncated),
+                "min_prompt_token_len": int(h0_stats["min_untrimmed_token_len"]),
+                "max_prompt_token_len": int(h0_stats["max_untrimmed_token_len"]),
+                "max_h2_token_len": int(h2_stats["max_untrimmed_token_len"]),
                 "phase_nvml": riccati_phase,
             },
         },
@@ -2488,7 +2571,7 @@ def _run_cpu_selftest() -> dict[str, Any]:
     if str(REPO_ROOT / "src") not in sys.path:
         sys.path.insert(0, str(REPO_ROOT / "src"))
     from wc_spec.eval.fresh_lean_gen import benchmark_fingerprint, generate_multiseed_benchmark
-    from wc_spec.stage3_data import EXPECTED_EVAL_BENCHMARK_FP
+    from wc_spec.stage3_data import EXPECTED_EVAL_BENCHMARK_FP, resolve_phase_b_entry_guard
 
     suite = generate_multiseed_benchmark(seeds=(42, 1337, 2026))
     fp = benchmark_fingerprint(suite)
@@ -2519,6 +2602,25 @@ def _run_cpu_selftest() -> dict[str, Any]:
     )
     if (st1, st2, st3) != ("online_grpo", "sft_fallback", "sft_fallback"):
         raise RuntimeError(f"Selection rule selftest failed: {(st1, st2, st3)}")
+    eg_ok = resolve_phase_b_entry_guard(
+        online_groups_active=7, online_zero_escape_breaches=0, elapsed_sec=1400.0, grpo_time_cutoff_sec=1780.0
+    )
+    eg_time = resolve_phase_b_entry_guard(
+        online_groups_active=7, online_zero_escape_breaches=0, elapsed_sec=1680.0, grpo_time_cutoff_sec=1780.0
+    )
+    eg_grp = resolve_phase_b_entry_guard(
+        online_groups_active=2, online_zero_escape_breaches=0, elapsed_sec=1400.0, grpo_time_cutoff_sec=1780.0
+    )
+    eg_esc = resolve_phase_b_entry_guard(
+        online_groups_active=7, online_zero_escape_breaches=1, elapsed_sec=1400.0, grpo_time_cutoff_sec=1780.0
+    )
+    if (eg_ok, eg_time, eg_grp, eg_esc) != (
+        (True, None, False),
+        (False, "time_guard", True),
+        (False, "insufficient_active_groups", False),
+        (False, "escape_breach", False),
+    ):
+        raise RuntimeError(f"Entry guard selftest failed: {(eg_ok, eg_time, eg_grp, eg_esc)}")
     return {"status": "PASS", "benchmark_fp": fp, "tasks": len(suite), "hard_timeout_sec": HARD_TIMEOUT_SEC, "budget_cap_usd": BUDGET_CAP_USD}
 
 
@@ -2594,6 +2696,7 @@ def main(
         "lean_workers": 8,
         "sft_time_cutoff_sec": sft_time_cutoff_sec,
         "grpo_time_cutoff_sec": grpo_time_cutoff_sec,
+        "riccati_pool_max_length": 2048,
     }
 
     t0 = time.monotonic()
@@ -2602,7 +2705,8 @@ def main(
     raw = json.loads(gzip.decompress(base64.b64decode(res_gz_b64)).decode("utf-8"))
     raw["hardware_and_cost"]["client_wall_sec"] = wall_client
 
-    out_path = Path(out).expanduser() if out else (Path.home() / "Projects/expedition/scratch/round4_t2_recovery_modal_raw.json")
+    default_out_dir = Path(os.environ.get("WC_SPEC_OUT_DIR", str(REPO_ROOT / ".local_runs")))
+    out_path = Path(out).expanduser() if out else (default_out_dir / "round4_t2_recovery_modal_raw.json")
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(raw, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 

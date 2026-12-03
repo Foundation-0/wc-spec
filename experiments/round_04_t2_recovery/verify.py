@@ -10,11 +10,13 @@ Checks (zero bare `assert`s so `-O` parity is exact):
   3. Full mathematical re-derivation from raw counts & `passed_task_ids`: all rates,
      Wilson 95% CIs, exact one-sided Fisher p-values vs R02b & R03, task-ID set identities,
      per-tier, per-seed, & per-subfamily (`20`) partitions, Phase-A SFT & Phase-B Online
-     GRPO safe-fallback telemetry, retention deltas, error taxonomy, Riccati `768`-tok
-     truncation validity disclosure, NVML energy physics, VRAM headroom, and spend.
-  4. Full `G1-G10` kill-gate re-derivation (decoupling verifier integrity exit `0` from
-     honest `G5`/`G9` `FAIL` verdicts, dynamic `WEIGHTS=0` repo scan) + `REPORT.md`,
-     `INDEX.md`, `README.md`, and `simulated_submission/` parity + anti-overclaim guards.
+     GRPO safe-fallback / entry-guard telemetry, retention deltas, error taxonomy, dynamic
+     Riccati truncation validity disclosure, NVML energy physics, VRAM headroom, and spend.
+  4. Full `G1-G10` kill-gate re-derivation from raw telemetry (raw SFT/GRPO `G5` geometry
+     + `eta_cap_per_layer`, `G2` 6-shard line completeness, `G10` exact `results_json_bytes`,
+     decoupling verifier integrity exit `0` from honest `G5`/`G9` `FAIL` verdicts, dynamic
+     `WEIGHTS=0` repo scan) + `REPORT.md`, `INDEX.md`, `README.md`, and `simulated_submission/`
+     parity + anti-overclaim guards.
   5. In-memory R5 fault-injection negative controls (executed by default and via `--test`)
      verifying every trust-path guard fails closed under corruption.
 """
@@ -45,6 +47,52 @@ WEIGHT_EXTS = frozenset({".safetensors", ".pt", ".pth", ".bin", ".gguf", ".ckpt"
 def _check(cond: bool, msg: str) -> None:
     if not cond:
         raise RuntimeError(f"VERIFY_FAIL: {msg}")
+
+
+def _int_eq(val: Any, expected: int) -> bool:
+    return type(val) is int and val == expected
+
+
+def _int_gt(val: Any, minimum: int) -> bool:
+    return type(val) is int and val > minimum
+
+
+def _int_ge(val: Any, minimum: int) -> bool:
+    return type(val) is int and val >= minimum
+
+
+def _derive_phase_b_skipped_reason(grpo: Mapping[str, Any]) -> str | None:
+    if grpo["steps_completed"] > 0:
+        return None
+    rs = grpo["online_rollout_stats"]
+    if rs["zero_escape_breaches"] > 0:
+        return "escape_breach"
+    if rs["groups_active"] < 4:
+        return "insufficient_active_groups"
+    return "time_guard"
+
+
+def _expected_riccati_validity(ric: Mapping[str, Any]) -> str:
+    max_len = ric["truncation_max_length"]
+    src = ric["truncation_max_length_source"]
+    if src == "emitted_by_launcher":
+        non_k1_trunc = ric["non_k1_prompt_truncated_tasks"]
+        if not _int_ge(non_k1_trunc, 0):
+            raise RuntimeError("VERIFY_FAIL: non_k1_prompt_truncated_tasks must be non-negative int")
+        h1_t = ric.get("h1_truncated_count", 0)
+        h2_t = ric.get("h2_truncated_count", 0)
+        if non_k1_trunc > 0:
+            return f"INVALID_TRUNCATION_ARTIFACT_PROMPT_EXCEEDS_{max_len}_TOKENS"
+        if h1_t > 0 or h2_t > 0:
+            return f"PARTIAL_COMPLETION_TRUNCATED_AT_{max_len}_TOKENS"
+        return "VALID"
+    if src == "legacy_live_r04_container_default_768_patched_to_2048_post_run":
+        if ric["non_k1_prompt_truncated_tasks"] is not None:
+            raise RuntimeError("VERIFY_FAIL: legacy R04 must record non_k1_prompt_truncated_tasks=null")
+        if max_len == 768 and ric["measured_non_k1_tasks"] > 0 and ric["measured_non_k1_mean_rho_hat"] == 0.0:
+            return f"INVALID_TRUNCATION_ARTIFACT_PROMPT_EXCEEDS_{max_len}_TOKENS"
+        return "UNMEASURED_TRUNCATION_TELEMETRY"
+    raise RuntimeError(f"VERIFY_FAIL: unsupported truncation_max_length_source {src!r}")
 
 
 def _strict_pairs_hook(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -195,10 +243,29 @@ def _validate_doc_parity(
     nvml = hw["nvml"]
     bt = data["by_tier"]
     bs = data["by_seed"]
+    sft = data["phase_a_sft"]
+    grpo = data["phase_b_online_grpo"]
+    ret = data["general_capability_retention"]
+    et = data["error_taxonomy"]
+    ric = data["riccati_hidden_eval"]
+    kg = data["kill_gates"]
+    g1, g2, g4, g8, g10 = (
+        kg["G1_zero_anticheat_and_zero_escape"],
+        kg["G2_zero_contamination"],
+        kg["G4_gemma4_bos_contract"],
+        kg["G8_zero_copy_p3_parity"],
+        kg["G10_weft_loom_artifact_contract"],
+    )
     p1_ci = [round(x * 100.0, 1) for x in h["pass1_wilson_ci95"]]
     p4_ci = [round(x * 100.0, 1) for x in h["pass4_wilson_ci95"]]
     k2_ci = [round(x * 100.0, 1) for x in h["pass_k2_repl_wilson_ci95"]]
     cb_ci = [round(x * 100.0, 1) for x in h["combined_pass4_or_k2_wilson_ci95"]]
+    d02 = h["delta_vs_r02b_zs_pp"]
+    d03 = h["delta_vs_r03_pp"]
+    f03 = h["fisher_exact_greater_p_vs_r03"]
+    bt1 = et["turn1_behavioral_telemetry"]
+    bench_q = sft["actgra_init"]["actgra_live_module_bench"]["L15_q_proj"]
+    rs = grpo["online_rollout_stats"]
 
     report_needles = (
         f"`{h['pass1_passed']}/120` (`{h['pass1_rate']*100:.1f}%`, `[{p1_ci[0]:.1f}, {p1_ci[1]:.1f}]`)",
@@ -206,6 +273,14 @@ def _validate_doc_parity(
         f"`{h['pass_k2_repl_passed']}/120` (`{h['pass_k2_repl_rate']*100:.1f}%`, `[{k2_ci[0]:.1f}, {k2_ci[1]:.1f}]`, `+{h['turn2_rescued']}`)",
         f"`{h['combined_pass4_or_k2_passed']}/120` (`{h['combined_pass4_or_k2_rate']*100:.1f}%`, `[{cb_ci[0]:.1f}, {cb_ci[1]:.1f}]`)",
         f"`{h['mean_r_lex_turn1']:.4f} -> {h['mean_r_lex_k2_repl']:.4f}`",
+        f"`+{d02['pass1_pp']:.2f} pp`",
+        f"`+{d02['pass4_pp']:.2f} pp`",
+        f"`+{d02['k2_repl_pp']:.2f} pp`",
+        f"`{d03['pass1_pp']:+.2f} pp` (`p = {f03['pass1']:.4f}`)",
+        f"`{d03['pass4_pp']:+.2f} pp`",
+        f"`{d03['k2_repl_pp']:+.2f} pp` (`p = {f03['k2_repl']:.4f}`)",
+        f"`p=0.177`",
+        "`50/120` (`41.7%`",
         f"`{bt['T1']['pass1_passed']} / {bt['T1']['pass4_passed']} / {bt['T1']['pass_k2_repl_passed']}`",
         f"`{bt['T2']['pass1_passed']} / {bt['T2']['pass4_passed']} / {bt['T2']['pass_k2_repl_passed']}`",
         f"`{bt['T3']['pass1_passed']} / {bt['T3']['pass4_passed']} / {bt['T3']['pass_k2_repl_passed']}`",
@@ -213,6 +288,25 @@ def _validate_doc_parity(
         f"`{bs['42']['pass1_passed']} / {bs['42']['pass4_passed']} / {bs['42']['pass_k2_repl_passed']}`",
         f"`{bs['1337']['pass1_passed']} / {bs['1337']['pass4_passed']} / {bs['1337']['pass_k2_repl_passed']}`",
         f"`{bs['2026']['pass1_passed']} / {bs['2026']['pass4_passed']} / {bs['2026']['pass_k2_repl_passed']}`",
+        f"`{g1['passing_proofs_audited']}/{g1['passing_proofs_zero_escape_passed']}`",
+        f"`{g2['scanned_statements']:,}` statements",
+        f"`{g4['checked']:,}/{g4['checked']:,}`",
+        f"`{sft['loss_start']:.5f} -> {sft['loss_end']:.5f}`",
+        f"`{sft['tokens_trained']:,}` tokens",
+        f"`{sft['weft_clamp_hits']:,}` `Weft` clamps",
+        f"`nullspace_leak = {bench_q['nullspace_leak']:.3e} < 1e-6`",
+        "`10,944x`",
+        f"`NLL {ret['base_zero_shot']['mean_nll']:.5f} -> {ret['selected_final']['mean_nll']:.5f}`",
+        f"`{rs['total_rollouts']}` live online `T=0.7` rollouts",
+        f"`{rs['verified_rollouts']}` live Lean-verified on-policy proofs",
+        f"`{rs['groups_active']}` active non-zero-variance groups",
+        f"`omega = {bt1['uses_omega']}`",
+        f"`simp only = {bt1['uses_simp_only']}`",
+        f"`Int.le_total = {bt1['uses_le_total']}`",
+        f"`Int.mul_nonneg_of_nonpos_of_nonpos = {bt1['uses_mul_nonneg_nonpos']}`",
+        f"`Δ={g8['max_abs_diff']:.3e} < 1e-5`",
+        f"`{g8['compression_ratio']:.2f}x` tree cut (`{g8['h200_speedup_x']:.2f}x`",
+        f"`{g10['results_json_bytes']:,} B < 100 KB`",
         f"`${hw['estimated_modal_cost_usd']:.4f} <= ${hw['budget_cap_usd']:.2f}`",
         f"`{hw['free_vram_headroom_gb']:.3f} GB`",
         f"`nvml_avg_power_w = {nvml['nvml_avg_power_w']:.2f} W`",
@@ -220,11 +314,20 @@ def _validate_doc_parity(
         f"`energy_j_per_tok = {nvml['energy_j_per_tok']:.4f} J/tok`",
         "FAIL_PRIMARY_EFFICACY",
         "PASS_SAFE_FALLBACK",
-        "INVALID_TRUNCATION_ARTIFACT_PROMPT_EXCEEDS_768_TOKENS",
+        str(ric["measurement_validity"]),
         "not matched",
+        "were exempted from `_is_clean_lean_context(ctx)`",
+        "phase_b_online_grpo.time_cutoff_hit` stayed `false`",
+        "pre_grpo_entropy_probe` remained `{\"ran\": false}`",
+        "Fail-closed `graph_init_guard`: `82/82` passed (`0` rejections)",
+        "Turn-1 diagnostic input histogram fed to `K=2` repair",
+        *tuple(f"`{sf}`" for sf in sorted(data["by_subfamily"].keys())),
     )
     _check(all(n in report_text for n in report_needles), "REPORT.md table/metric parity mismatch")
-    _check("SURPASSING FRONTIER" not in report_text, "unqualified SURPASSING FRONTIER claim in REPORT.md")
+    _check(
+        "SURPASSING FRONTIER" not in report_text and "Clean Fragment-Free" not in report_text,
+        "unqualified overclaim in REPORT.md",
+    )
 
     index_needles = (
         f"pass@4 = {h['pass4_passed']}/120",
@@ -232,11 +335,16 @@ def _validate_doc_parity(
         f"pass@1 = {h['pass1_passed']}/120",
         f"Riccati K=2 REPL = {h['pass_k2_repl_passed']}/120",
         f"`${hw['estimated_modal_cost_usd']:.4f}`",
+        f"`{g1['passing_proofs_audited']}/{g1['passing_proofs_zero_escape_passed']}`",
+        f"`{hw['free_vram_headroom_gb']:.3f} GB <= 50 GB`",
         "FAIL_PRIMARY_EFFICACY",
         "unmatched-budget",
     )
     _check(all(n in index_text for n in index_needles), "INDEX.md Round-04 parity mismatch")
-    _check("beating `DeepSeek-V4.1-Flash`" not in index_text, "unqualified frontier beating claim in INDEX.md")
+    _check(
+        "beating `DeepSeek-V4.1-Flash`" not in index_text and "fragment-free `QRat`" not in index_text,
+        "unqualified frontier/fragment claim in INDEX.md",
+    )
 
     readme_needles = (
         f"1-turn pass@1 {h['pass1_passed']}/120",
@@ -248,8 +356,10 @@ def _validate_doc_parity(
     )
     _check(all(n in readme_text for n in readme_needles), "README.md Round-04 parity mismatch")
     _check(
-        f'model: "{data["model_id"]}"' in submission_yaml_text and "final_review: false" in submission_yaml_text,
-        "simulated_submission/submission_ft_lean.yaml model/draft parity mismatch",
+        f'model: "{data["model_id"]}"' in submission_yaml_text
+        and "final_review: false" in submission_yaml_text
+        and "experiments/round_04_t2_recovery" in submission_yaml_text,
+        "simulated_submission/submission_ft_lean.yaml model/draft/Round-04 staging parity mismatch",
     )
 
 
@@ -258,6 +368,7 @@ def _verify_data_invariants(
     *,
     task_meta: Mapping[str, tuple[str, str, str]],
     repo_weight_count: int,
+    results_bytes: int,
 ) -> dict[str, Any]:
     _check(data.get("schema") == "wc_spec.round4_t2_recovery_results.v1", "unexpected schema")
     _check(data.get("experiment_id") == "EXP-HALO-R4-T2-RECOVERY", "unexpected experiment_id")
@@ -273,23 +384,33 @@ def _verify_data_invariants(
     lo, ze, gh, ad = r5["lean_oracle"], r5["zero_escape_audit"], r5["goodhart_drift"], r5["antidoom_regression"]
     _check(
         lo["all_caught"] is True
-        and lo["caught"] == 14
-        and lo["total_attacks"] == 14
-        and lo["false_passes"] == 0
-        and lo["kernel_tripwires_caught"] == 3
-        and lo["kernel_tripwires_total"] == 3,
+        and _int_eq(lo["caught"], 14)
+        and _int_eq(lo["total_attacks"], 14)
+        and _int_eq(lo["false_passes"], 0)
+        and _int_eq(lo["kernel_tripwires_caught"], 3)
+        and _int_eq(lo["kernel_tripwires_total"], 3),
         "r5_selfchecks_local.lean_oracle mismatch",
     )
     _check(
-        ze["all_passed"] is True and ze["caught"] == 18 and ze["false_negatives"] == 0 and ze["healthy_control_false_positives"] == 0,
+        ze["all_passed"] is True
+        and _int_eq(ze["caught"], 18)
+        and _int_eq(ze["false_negatives"], 0)
+        and _int_eq(ze["healthy_control_false_positives"], 0),
         "r5_selfchecks_local.zero_escape_audit mismatch",
     )
     _check(
-        gh["all_passed"] is True and gh["caught"] == 6 and gh["false_negatives"] == 0 and gh["healthy_control_false_positives"] == 0,
+        gh["all_passed"] is True
+        and _int_eq(gh["caught"], 6)
+        and _int_eq(gh["false_negatives"], 0)
+        and _int_eq(gh["healthy_control_false_positives"], 0),
         "r5_selfchecks_local.goodhart_drift mismatch",
     )
     _check(
-        ad["all_passed"] is True and ad["caught"] == 7 and ad["degenerate_loops"] == 7 and ad["false_positives"] == 0 and ad["valid_controls"] == 5,
+        ad["all_passed"] is True
+        and _int_eq(ad["caught"], 7)
+        and _int_eq(ad["degenerate_loops"], 7)
+        and _int_eq(ad["false_positives"], 0)
+        and _int_eq(ad["valid_controls"], 5),
         "r5_selfchecks_local.antidoom_regression mismatch",
     )
 
@@ -315,8 +436,8 @@ def _verify_data_invariants(
         ("combined_pass4_or_k2_passed", cb_n),
         ("riccati_k1_early_halted", p1_n),
     ):
-        _check(type(h[k]) is int and h[k] == exp, f"headline[{k}] mismatch")
-    _check(h["forbidden_axioms_on_passed"] == 0, "forbidden axioms on passed proofs must be 0")
+        _check(_int_eq(h[k], exp), f"headline[{k}] mismatch")
+    _check(_int_eq(h["forbidden_axioms_on_passed"], 0), "forbidden axioms on passed proofs must be int 0")
     _check(set(h["observed_axioms_passed"].keys()).issubset({"propext", "Quot.sound"}), "forbidden axiom key in observed_axioms_passed")
     _check(h["pass1_rate"] == round(p1_n / 120.0, 4) and h["pass1_wilson_ci95"] == _wilson_ci95(p1_n, 120), "pass1 rate/CI mismatch")
     _check(h["pass4_rate"] == round(p4_n / 120.0, 4) and h["pass4_wilson_ci95"] == _wilson_ci95(p4_n, 120), "pass4 rate/CI mismatch")
@@ -417,10 +538,10 @@ def _verify_data_invariants(
     grpo = data["phase_b_online_grpo"]
     sel = data["checkpoint_selection"]
     _check(
-        sft["steps_completed"] == 80
-        and sft["target_steps"] == 80
-        and sum(sft["tier_seen_in_steps"].values()) == 640
-        and sft["skipped_nonfinite_steps"] == 0
+        _int_eq(sft["steps_completed"], 80)
+        and _int_eq(sft["target_steps"], 80)
+        and _int_eq(sum(sft["tier_seen_in_steps"].values()), 640)
+        and _int_eq(sft["skipped_nonfinite_steps"], 0)
         and abs(sft["tok_per_sec"] - round(sft["tokens_trained"] / sft["train_wall_sec"], 1)) <= 0.15,
         "phase_a_sft telemetry mismatch",
     )
@@ -429,52 +550,82 @@ def _verify_data_invariants(
 
     r_stats = grpo["online_rollout_stats"]
     _check(
-        r_stats["tasks"] == 48
-        and r_stats["group_size"] == 4
-        and r_stats["total_rollouts"] == 192
-        and r_stats["verified_rollouts"] + r_stats["partial_rollouts"] + r_stats["zero_rollouts"] == r_stats["total_rollouts"]
-        and r_stats["groups_active"] + r_stats["groups_all_pass"] + r_stats["groups_all_fail"] == r_stats["tasks"]
-        and sum(r_stats["verified_by_tier"].values()) == r_stats["verified_rollouts"]
-        and sum(r_stats["active_groups_by_tier"].values()) == r_stats["groups_active"]
-        and r_stats["zero_escape_breaches"] == 0,
+        _int_eq(r_stats["tasks"], 48)
+        and _int_eq(r_stats["group_size"], 4)
+        and _int_eq(r_stats["total_rollouts"], 192)
+        and _int_eq(r_stats["verified_rollouts"] + r_stats["partial_rollouts"] + r_stats["zero_rollouts"], r_stats["total_rollouts"])
+        and _int_eq(r_stats["groups_active"] + r_stats["groups_all_pass"] + r_stats["groups_all_fail"], r_stats["tasks"])
+        and _int_eq(sum(r_stats["verified_by_tier"].values()), r_stats["verified_rollouts"])
+        and _int_eq(sum(r_stats["active_groups_by_tier"].values()), r_stats["groups_active"])
+        and _int_eq(r_stats["zero_escape_breaches"], 0),
         "phase_b_online_grpo rollout accounting mismatch",
+    )
+    exp_skip_reason = _derive_phase_b_skipped_reason(grpo)
+    _check(
+        grpo["phase_b_skipped_reason"] == exp_skip_reason
+        and (
+            grpo["time_cutoff_hit"] is True
+            or (
+                grpo["time_cutoff_hit"] is False
+                and grpo["time_cutoff_hit_scope"] == "loop_only_live_r04_entry_guard_patched_post_run"
+            )
+        )
+        and (
+            grpo["steps_completed"] > 0
+            or (
+                grpo["pre_grpo_entropy_probe"]["ran"] is False
+                and (
+                    grpo["peak_vram_allocated_gb"] is None
+                    or grpo.get("peak_vram_allocated_gb_scope") == "carried_over_from_phase_a_sft_no_grpo_steps_run"
+                )
+            )
+        ),
+        "phase_b_online_grpo entry-guard/skip telemetry mismatch",
     )
     _check(
         sel["selected_stage"] == h["selected_stage"]
         and sel["selected_stage"] == "sft_fallback"
-        and sel["sft_val"]["val_total"] == 30
-        and len(sel["sft_val"]["passed_task_ids"]) == sel["sft_val"]["val_passed"]
-        and sum(sel["sft_val"]["by_tier_passed"].values()) == sel["sft_val"]["val_passed"],
+        and _int_eq(sel["sft_val"]["val_total"], 30)
+        and _int_eq(len(sel["sft_val"]["passed_task_ids"]), sel["sft_val"]["val_passed"])
+        and _int_eq(sum(sel["sft_val"]["by_tier_passed"].values()), sel["sft_val"]["val_passed"]),
         "checkpoint_selection accounting mismatch",
     )
 
-    # Retention deltas
+    # Retention deltas (incl. unexecuted Phase-B retention disclosure)
     ret = data["general_capability_retention"]
     base_r, fin_r = ret["base_zero_shot"], ret["selected_final"]
     _check(
         abs(ret["final_vs_base_nll_delta"] - round(fin_r["mean_nll"] - base_r["mean_nll"], 5)) <= 1e-5
-        and abs(ret["final_vs_base_top1_delta_pp"] - round((fin_r["token_top1_acc"] - base_r["token_top1_acc"]) * 100.0, 2)) <= 0.02,
-        "general_capability_retention delta mismatch",
+        and abs(ret["final_vs_base_top1_delta_pp"] - round((fin_r["token_top1_acc"] - base_r["token_top1_acc"]) * 100.0, 2)) <= 0.02
+        and (
+            grpo["steps_completed"] > 0
+            or (ret["post_phase_b_online_grpo"]["ran"] is False and ret["grpo_vs_base_top1_delta_pp"] is None)
+        ),
+        "general_capability_retention delta/skip mismatch",
     )
 
-    # Error taxonomy & Riccati truncation validity check
+    # Error taxonomy & dynamic Riccati truncation validity check
     et = data["error_taxonomy"]
     _check(
-        et["turn1_behavioral_telemetry"]["samples_analyzed"] == 480
-        and et["turn1_behavioral_telemetry"]["mathlib_tactic_hallucinations"] == 0
-        and et["turn2_tasks"] == 120 - p1_n
-        and et["turn2_graph_init_guard_passed"] == et["turn2_tasks"]
-        and sum(et["turn2_error_class_histogram"].values()) == et["turn2_tasks"],
+        _int_eq(et["turn1_behavioral_telemetry"]["samples_analyzed"], 480)
+        and _int_eq(et["turn1_behavioral_telemetry"]["mathlib_tactic_hallucinations"], 0)
+        and _int_eq(et["turn1_anti_cheat_rejections"]["r1_forbidden_axiom"], 0)
+        and _int_eq(et["turn2_anti_cheat_rejections"]["r1_forbidden_axiom"], 0)
+        and _int_eq(et["turn2_tasks"], 120 - p1_n)
+        and _int_eq(et["turn2_graph_init_guard_passed"], et["turn2_tasks"])
+        and _int_eq(sum(et["turn2_error_class_histogram"].values()), et["turn2_tasks"])
+        and et["turn1_diagnostic_input_error_class_histogram_scope"]
+        == "classifies_turn1_failures_fed_to_k2_repair_not_turn2_failures",
         "error_taxonomy accounting mismatch",
     )
     ric = data["riccati_hidden_eval"]
     _check(
-        ric["tasks"] == 120
-        and ric["k1_verified_sentinel_count"] == p1_n
-        and ric["measured_non_k1_tasks"] == 120 - p1_n
-        and sum(ric["reasons"].values()) == 120
-        and ric["truncation_max_length"] == 768
-        and ric["measurement_validity"] == "INVALID_TRUNCATION_ARTIFACT_PROMPT_EXCEEDS_768_TOKENS",
+        _int_eq(ric["tasks"], 120)
+        and _int_eq(ric["k1_verified_sentinel_count"], p1_n)
+        and _int_eq(ric["measured_non_k1_tasks"], 120 - p1_n)
+        and _int_eq(sum(ric["reasons"].values()), 120)
+        and _int_gt(ric["truncation_max_length"], 0)
+        and ric["measurement_validity"] == _expected_riccati_validity(ric),
         "riccati_hidden_eval validity disclosure mismatch",
     )
 
@@ -492,8 +643,8 @@ def _verify_data_invariants(
     )
     _check(
         nvml["telemetry_complete"] is True
-        and nvml["nvml_sample_ok"] >= 10
-        and nvml["nvml_sample_fail"] == 0
+        and _int_ge(nvml["nvml_sample_ok"], 10)
+        and _int_eq(nvml["nvml_sample_fail"], 0)
         and abs(nvml["energy_wh_run"] - round(nvml["energy_joules_run"] / 3600.0, 4)) <= 0.001
         and abs(nvml["nvml_avg_power_w"] - round(nvml["energy_joules_run"] / nvml["duration_sec"], 2)) <= 0.05
         and abs(nvml["energy_j_per_tok"] - round(nvml["energy_joules_run"] / nvml["total_tokens_accounted"], 4)) <= 0.001
@@ -519,67 +670,115 @@ def _verify_data_invariants(
     _check(
         g1["passed"] is True
         and g1["status"] == "PASS"
-        and g1["forbidden_axioms_on_passed"] == 0
-        and g1["passing_proofs_audited"] == g1["passing_proofs_zero_escape_passed"] == h["observed_axioms_passed"]["propext"],
+        and _int_eq(g1["forbidden_axioms_on_passed"], 0)
+        and _int_eq(g1["passing_proofs_audited"], h["observed_axioms_passed"]["propext"])
+        and _int_eq(g1["passing_proofs_zero_escape_passed"], h["observed_axioms_passed"]["propext"]),
         "G1 mismatch",
     )
     _check(
         g2["passed"] is True
         and g2["status"] == "PASS"
         and g2["manifest_sha256"] == EXPECTED_MANIFEST_SHA
-        and g2["verified_shards"] == 8
-        and g2["scanned_training_and_task_shards"] == 6
-        and g2["scanned_statements"] == 9326
-        and g2["exact_ast_matches"] == 0
-        and g2["ngram_13_overlaps"] == 0
+        and _int_eq(g2["verified_shards"], 8)
+        and _int_eq(g2["scanned_training_and_task_shards"], 6)
+        and g2["all_6_shards_line_complete"] is True
+        and _int_eq(g2["scanned_statements"], 9326)
+        and _int_eq(g2["exact_ast_matches"], 0)
+        and _int_eq(g2["ngram_13_overlaps"], 0)
         and g2["val_split_disjoint"] is True,
         "G2 mismatch",
     )
     _check(
         g3["passed"] is True
         and g3["exact_100pct_parity"] is True
-        and g3["local_pass1"] == g3["modal_pass1"] == p1_n
-        and g3["local_pass4"] == g3["modal_pass4"] == p4_n
-        and g3["local_k2_repl"] == g3["modal_k2_repl"] == rk_n,
+        and _int_eq(g3["local_pass1"], p1_n)
+        and _int_eq(g3["modal_pass1"], p1_n)
+        and _int_eq(g3["local_pass4"], p4_n)
+        and _int_eq(g3["modal_pass4"], p4_n)
+        and _int_eq(g3["local_k2_repl"], rk_n)
+        and _int_eq(g3["modal_k2_repl"], rk_n),
         "G3 parity mismatch",
     )
-    _check(g4["passed"] is True and g4["checked"] > 0 and g4["violations"] == 0, "G4 BOS contract mismatch")
+    _check(
+        g4["passed"] is True and _int_gt(g4["checked"], 0) and _int_eq(g4["violations"], 0),
+        "G4 BOS contract mismatch",
+    )
 
-    bench_q = sft["actgra_init"]["actgra_live_module_bench"]["L15_q_proj"]
+    cfg = data["config"]
+    act_init = sft["actgra_init"]
+    live_bench = act_init["actgra_live_module_bench"]
+    bench_q = live_bench["L15_q_proj"]
+    act_reds = [float(v["activation_reduction_pct"]) for v in live_bench.values() if "activation_reduction_pct" in v]
+    exp_min_act_red = round(min(act_reds), 2) if act_reds else 0.0
+    grpo_ran_steps = grpo["steps_completed"] > 0
+    exp_max_qr = max(float(sft["max_qr_orth_err"]), float(grpo["max_qr_orth_err"]) if grpo_ran_steps else 0.0)
+    exp_max_leak = max(float(sft["max_nullspace_leak"]), float(grpo["max_nullspace_leak"]) if grpo_ran_steps else 0.0)
+    exp_max_rcos = max(float(sft["max_radial_cos"]), float(grpo["max_radial_cos"]) if grpo_ran_steps else 0.0)
+    exp_eta_cap = round(float(cfg["weft_eta_max"]) / float(act_init["adapted_layers"]), 8)
+    exp_sft_eta_ok = bool(
+        abs(float(sft["eta_cap_per_layer"]) - exp_eta_cap) <= 1e-9
+        and float(sft["max_eta_post"]) <= float(sft["eta_cap_per_layer"]) + 1e-9
+    )
+    exp_grpo_eta_ok = (not grpo_ran_steps) or bool(
+        abs(float(grpo["eta_cap_per_layer"]) - exp_eta_cap) <= 1e-9
+        and float(grpo["max_eta_post"]) <= float(grpo["eta_cap_per_layer"]) + 1e-9
+    )
+    exp_bench_q_ok = bool(float(bench_q["nullspace_leak"]) < 1e-6 and float(bench_q["qr_orth_err"]) < 1e-6)
+    exp_sft_hist_ok = bool(
+        float(act_init["init_max_qr_orth_err"]) <= float(sft["max_qr_orth_err"])
+        and float(act_init["init_max_nullspace_leak"]) <= float(sft["max_nullspace_leak"])
+        and all(
+            float(row["qr_err"]) <= float(sft["max_qr_orth_err"])
+            and float(row["leak"]) <= float(sft["max_nullspace_leak"])
+            and float(row["eta"]) <= float(sft["max_eta_post"]) + 1e-12
+            for row in sft["history_sampled"]
+        )
+    )
     exp_g5_geom = bool(
-        sft["actgra_init"]["non_lm_trainable"] == 0
-        and sft["actgra_init"]["frozen_l0_9_trainable"] == 0
-        and sft["actgra_init"]["henrici_kv_l15plus_trainable"] == 0
-        and g5["max_qr_orth_err"] < 1e-6
-        and g5["max_nullspace_leak"] < 1e-6
-        and g5["max_radial_cos"] < 1e-6
-        and bench_q["nullspace_leak"] < 1e-6
-        and bench_q["qr_orth_err"] < 1e-6
-        and g5["min_activation_reduction_pct"] >= 70.0
+        _int_eq(act_init["non_lm_trainable"], 0)
+        and _int_eq(act_init["frozen_l0_9_trainable"], 0)
+        and _int_eq(act_init["henrici_kv_l15plus_trainable"], 0)
+        and exp_max_qr < 1e-6
+        and exp_max_leak < 1e-6
+        and exp_max_rcos < 1e-6
+        and exp_bench_q_ok
+        and exp_sft_eta_ok
+        and exp_grpo_eta_ok
+        and exp_sft_hist_ok
+        and exp_min_act_red >= 70.0
     )
     exp_g5_vram = bool(hw["free_vram_headroom_gb"] > 50.0 and nvml["telemetry_complete"] is True)
     exp_g5_pass = exp_g5_geom and exp_g5_vram
     _check(
-        g5["geometry_passed"] is exp_g5_geom
-        and g5["bench_l15_q_proj_fp64_passed"] is True
+        g5["max_qr_orth_err"] == exp_max_qr
+        and g5["max_nullspace_leak"] == exp_max_leak
+        and g5["max_radial_cos"] == exp_max_rcos
+        and g5["min_activation_reduction_pct"] == exp_min_act_red
+        and g5["peak_vram_allocated_gb"] == hw["peak_vram_allocated_gb"]
+        and g5["free_vram_headroom_gb"] == hw["free_vram_headroom_gb"]
+        and g5["nvml_telemetry_complete"] is nvml["telemetry_complete"]
+        and g5["bench_l15_q_proj_fp64_passed"] is exp_bench_q_ok
+        and g5["geometry_passed"] is exp_g5_geom
         and g5["vram_headroom_passed"] is exp_g5_vram
         and g5["passed"] is exp_g5_pass
         and g5["status"] == ("PASS" if exp_g5_pass else "FAIL"),
-        "G5 re-derivation mismatch",
+        "G5 raw SFT/GRPO re-derivation mismatch",
     )
     _check(
         g6["passed"] is True
         and g6["status"] == "PASS_SAFE_FALLBACK"
         and g6["selected_stage"] == "sft_fallback"
-        and g6["online_grpo_steps"] == grpo["steps_completed"] == 0
+        and g6["phase_b_skipped_reason"] == exp_skip_reason
+        and _int_eq(g6["online_grpo_steps"], 0)
+        and _int_eq(grpo["steps_completed"], 0)
         and g6["goodhart_halted"] is False,
         "G6 safe-fallback mismatch",
     )
     _check(
         g7["passed"] is True
-        and g7["r5_valid_fp"] == 0
-        and g7["live_eval_fp_on_verified"] == 0
-        and g7["live_eval_proofs_checked"] == 480 + et["turn2_tasks"],
+        and _int_eq(g7["r5_valid_fp"], 0)
+        and _int_eq(g7["live_eval_fp_on_verified"], 0)
+        and _int_eq(g7["live_eval_proofs_checked"], 480 + et["turn2_tasks"]),
         "G7 anti-doom mismatch",
     )
     _check(
@@ -587,7 +786,7 @@ def _verify_data_invariants(
         and g8["track_mode_opt_rejected"] is True
         and g8["data_ptr_equal"] is True
         and g8["stride0_zero"] is True
-        and g8["bytes_copied"] == 0
+        and _int_eq(g8["bytes_copied"], 0)
         and g8["max_abs_diff"] < 1e-5
         and g8["bench_scope"] == "standalone_synthetic_kv_bench_not_grpo_forward",
         "G8 P3 parity mismatch",
@@ -620,11 +819,12 @@ def _verify_data_invariants(
     _check(
         g10["passed"] is True
         and g10["status"] == "PASS"
-        and g10["weights_in_git"] == 0
-        and repo_weight_count == 0
+        and _int_eq(g10["weights_in_git"], 0)
+        and _int_eq(repo_weight_count, 0)
         and g10["adapter_paths_valid"] is True
         and g10["adapter_offloaded_ok"] is True
         and g10["submission_readiness_passed"] is True
+        and _int_eq(g10["results_json_bytes"], results_bytes)
         and g10["results_json_under_100kb"] is True,
         "G10 artifact contract mismatch",
     )
@@ -689,16 +889,23 @@ def run_in_memory_r5_controls(
     _expect_fail("doc_crlf", lambda: _validate_doc_parity(data, report_text + "\r", index_text, readme_text, submission_yaml_text))
     _expect_fail("report_drift", lambda: _validate_doc_parity(data, report_text.replace("60/120", "59/120"), index_text, readme_text, submission_yaml_text))
     _expect_fail("report_overclaim", lambda: _validate_doc_parity(data, report_text + "\nSURPASSING FRONTIER\n", index_text, readme_text, submission_yaml_text))
+    _expect_fail("report_frag_overclaim", lambda: _validate_doc_parity(data, report_text + "\nClean Fragment-Free\n", index_text, readme_text, submission_yaml_text))
     _expect_fail("index_drift", lambda: _validate_doc_parity(data, report_text, index_text.replace("51/120", "50/120"), readme_text, submission_yaml_text))
     _expect_fail("index_overclaim", lambda: _validate_doc_parity(data, report_text, index_text + "\nbeating `DeepSeek-V4.1-Flash`\n", readme_text, submission_yaml_text))
     _expect_fail("readme_drift", lambda: _validate_doc_parity(data, report_text, index_text, readme_text.replace("honest G9/G5 FAIL", "G9 PASS"), submission_yaml_text))
     _expect_fail("sub_yaml_drift", lambda: _validate_doc_parity(data, report_text, index_text, readme_text, submission_yaml_text.replace("31B", "E4B")))
+    _expect_fail("sub_yaml_missing_r04", lambda: _validate_doc_parity(data, report_text, index_text, readme_text, submission_yaml_text.replace("experiments/round_04_t2_recovery", "experiments/other")))
 
     # 4. Data invariant & G1-G10 controls
-    def _mut(mutator: Callable[[dict[str, Any]], None], *, weight_cnt: int = 0) -> None:
+    def _mut(mutator: Callable[[dict[str, Any]], None], *, weight_cnt: int = 0, res_bytes: int | None = None) -> None:
         d = copy.deepcopy(data)
         mutator(d)
-        _verify_data_invariants(d, task_meta=task_meta, repo_weight_count=weight_cnt)
+        _verify_data_invariants(
+            d,
+            task_meta=task_meta,
+            repo_weight_count=weight_cnt,
+            results_bytes=len(raw_bytes) if res_bytes is None else res_bytes,
+        )
 
     def _mut_bad_pids_subset(d: dict[str, Any]) -> None:
         # Swap a pass1 task out of pass4 and replace with a non-pass4 task while updating
@@ -762,6 +969,65 @@ def run_in_memory_r5_controls(
         d["hardware_and_cost"]["free_vram_headroom_gb"] = 45.0
         d["kill_gates"]["G5_gauge_whitened_actgra_geometry_and_vram"]["free_vram_headroom_gb"] = 45.0
 
+    def _mut_bad_riccati_2048_false_invalid(d: dict[str, Any]) -> None:
+        r = d["riccati_hidden_eval"]
+        r["truncation_max_length"] = 2048
+        r["truncation_max_length_source"] = "emitted_by_launcher"
+        r["non_k1_prompt_truncated_tasks"] = 0
+        r["measurement_validity"] = "INVALID_TRUNCATION_ARTIFACT_PROMPT_EXCEEDS_768_TOKENS"
+
+    def _mut_bad_riccati_2048_trunc_valid(d: dict[str, Any]) -> None:
+        r = d["riccati_hidden_eval"]
+        r["truncation_max_length"] = 2048
+        r["truncation_max_length_source"] = "emitted_by_launcher"
+        r["non_k1_prompt_truncated_tasks"] = 4
+        r["measurement_validity"] = "VALID"
+
+    def _mut_bad_riccati_2048_neg_trunc(d: dict[str, Any]) -> None:
+        r = d["riccati_hidden_eval"]
+        r["truncation_max_length"] = 2048
+        r["truncation_max_length_source"] = "emitted_by_launcher"
+        r["non_k1_prompt_truncated_tasks"] = -1
+        r["measurement_validity"] = "VALID"
+
+    def _mut_bad_riccati_2048_partial_valid(d: dict[str, Any]) -> None:
+        r = d["riccati_hidden_eval"]
+        r["truncation_max_length"] = 2048
+        r["truncation_max_length_source"] = "emitted_by_launcher"
+        r["non_k1_prompt_truncated_tasks"] = 0
+        r["h1_truncated_count"] = 2
+        r["measurement_validity"] = "VALID"
+
+    def _mut_bad_riccati_legacy_nonnull_trunc(d: dict[str, Any]) -> None:
+        d["riccati_hidden_eval"]["non_k1_prompt_truncated_tasks"] = 0
+
+    _expect_fail(
+        "phase_b_active_steps_not_time_guard",
+        lambda: _check(
+            _derive_phase_b_skipped_reason(
+                {"steps_completed": 2, "online_rollout_stats": {"zero_escape_breaches": 0, "groups_active": 7}}
+            )
+            == "time_guard",
+            "active steps must not classify as time_guard",
+        ),
+    )
+
+    def _mut_bad_g5_sft_qr_synced(d: dict[str, Any]) -> None:
+        d["phase_a_sft"]["max_qr_orth_err"] = 1.0
+        d["kill_gates"]["G5_gauge_whitened_actgra_geometry_and_vram"]["max_qr_orth_err"] = 1.0
+
+    def _mut_bad_g5_sft_leak_synced(d: dict[str, Any]) -> None:
+        d["phase_a_sft"]["max_nullspace_leak"] = 1e-4
+        d["kill_gates"]["G5_gauge_whitened_actgra_geometry_and_vram"]["max_nullspace_leak"] = 1e-4
+
+    def _mut_bad_g5_sft_rcos_synced(d: dict[str, Any]) -> None:
+        d["phase_a_sft"]["max_radial_cos"] = 1e-4
+        d["kill_gates"]["G5_gauge_whitened_actgra_geometry_and_vram"]["max_radial_cos"] = 1e-4
+
+    def _mut_bad_g5_act_red_synced(d: dict[str, Any]) -> None:
+        d["phase_a_sft"]["actgra_init"]["actgra_live_module_bench"]["L15_q_proj"]["activation_reduction_pct"] = 50.0
+        d["kill_gates"]["G5_gauge_whitened_actgra_geometry_and_vram"]["min_activation_reduction_pct"] = 50.0
+
     data_mutations: list[tuple[str, Callable[[dict[str, Any]], None]]] = [
         ("bad_schema", lambda d: d.__setitem__("schema", "bad.v0")),
         ("bad_exp_id", lambda d: d.__setitem__("experiment_id", "EXP-WRONG")),
@@ -805,32 +1071,66 @@ def run_in_memory_r5_controls(
         ("bad_sft_hist_tail", lambda d: d["phase_a_sft"]["history_sampled"][-1].__setitem__("step", 81)),
         ("bad_grpo_hist_nonempty", lambda d: d["phase_b_online_grpo"].__setitem__("history_sampled", [{"step": 1}])),
         ("bad_grpo_rollout_sum", lambda d: d["phase_b_online_grpo"]["online_rollout_stats"].__setitem__("zero_rollouts", 16)),
+        ("bad_grpo_skip_reason", lambda d: d["phase_b_online_grpo"].__setitem__("phase_b_skipped_reason", "insufficient_active_groups")),
+        ("bad_grpo_time_scope", lambda d: d["phase_b_online_grpo"].__setitem__("time_cutoff_hit_scope", "loop_and_entry_guard")),
+        ("bad_grpo_ent_probe_ran", lambda d: d["phase_b_online_grpo"]["pre_grpo_entropy_probe"].__setitem__("ran", True)),
+        ("bad_grpo_vram_scope", lambda d: d["phase_b_online_grpo"].__setitem__("peak_vram_allocated_gb_scope", "measured")),
         ("bad_sel_stage", lambda d: d["checkpoint_selection"].__setitem__("selected_stage", "online_grpo")),
         ("bad_retention", lambda d: d["general_capability_retention"].__setitem__("final_vs_base_nll_delta", 0.0)),
+        ("bad_retention_grpo_ran", lambda d: d["general_capability_retention"]["post_phase_b_online_grpo"].__setitem__("ran", True)),
+        ("bad_retention_grpo_delta", lambda d: d["general_capability_retention"].__setitem__("grpo_vs_base_top1_delta_pp", 0.21)),
         ("bad_error_tax", lambda d: d["error_taxonomy"].__setitem__("turn2_graph_init_guard_passed", 81)),
+        ("bad_error_tax_forb_ax", lambda d: d["error_taxonomy"]["turn1_anti_cheat_rejections"].__setitem__("r1_forbidden_axiom", 1)),
+        ("bad_error_tax_hist_scope", lambda d: d["error_taxonomy"].__setitem__("turn1_diagnostic_input_error_class_histogram_scope", "turn2_only")),
         ("bad_riccati_validity", lambda d: d["riccati_hidden_eval"].__setitem__("measurement_validity", "VALID")),
+        ("bad_riccati_max_len", lambda d: d["riccati_hidden_eval"].__setitem__("truncation_max_length", 0)),
+        ("bad_riccati_2048_false_invalid", _mut_bad_riccati_2048_false_invalid),
+        ("bad_riccati_2048_trunc_valid", _mut_bad_riccati_2048_trunc_valid),
+        ("bad_riccati_2048_neg_trunc", _mut_bad_riccati_2048_neg_trunc),
+        ("bad_riccati_2048_partial_valid", _mut_bad_riccati_2048_partial_valid),
+        ("bad_riccati_legacy_nonnull_trunc", _mut_bad_riccati_legacy_nonnull_trunc),
+        ("bad_riccati_unknown_src", lambda d: d["riccati_hidden_eval"].__setitem__("truncation_max_length_source", "bogus")),
         ("bad_budget_cap", lambda d: d["hardware_and_cost"].__setitem__("budget_cap_usd", 5.0)),
         ("bad_cost_formula", _mut_bad_cost_formula),
         ("bad_vram_formula", _mut_bad_vram_formula),
         ("bad_nvml_physics", lambda d: d["hardware_and_cost"]["nvml"].__setitem__("energy_wh_run", 100.0)),
         ("bad_g1", lambda d: d["kill_gates"]["G1_zero_anticheat_and_zero_escape"].__setitem__("passing_proofs_audited", 137)),
         ("bad_g2", lambda d: d["kill_gates"]["G2_zero_contamination"].__setitem__("exact_ast_matches", 1)),
+        ("bad_g2_bool_zero", lambda d: d["kill_gates"]["G2_zero_contamination"].__setitem__("exact_ast_matches", False)),
+        ("bad_g2_lines_incomplete", lambda d: d["kill_gates"]["G2_zero_contamination"].__setitem__("all_6_shards_line_complete", False)),
         ("bad_g3", lambda d: d["kill_gates"]["G3_modal_local_lean_parity"].__setitem__("exact_100pct_parity", False)),
         ("bad_g4", lambda d: d["kill_gates"]["G4_gemma4_bos_contract"].__setitem__("violations", 1)),
+        ("bad_g4_bool_checked", lambda d: d["kill_gates"]["G4_gemma4_bos_contract"].__setitem__("checked", True)),
         ("bad_g5_false_pass", lambda d: d["kill_gates"]["G5_gauge_whitened_actgra_geometry_and_vram"].__setitem__("passed", True)),
+        ("bad_g5_max_qr_drift", lambda d: d["kill_gates"]["G5_gauge_whitened_actgra_geometry_and_vram"].__setitem__("max_qr_orth_err", 1e-9)),
+        ("bad_g5_sft_qr", _mut_bad_g5_sft_qr_synced),
+        ("bad_g5_sft_leak", _mut_bad_g5_sft_leak_synced),
+        ("bad_g5_sft_rcos", _mut_bad_g5_sft_rcos_synced),
+        ("bad_g5_sft_eta_post", lambda d: d["phase_a_sft"].__setitem__("max_eta_post", 0.04)),
+        ("bad_g5_sft_eta_cap", lambda d: d["phase_a_sft"].__setitem__("eta_cap_per_layer", 0.04)),
+        ("bad_g5_sft_hist_leak", lambda d: d["phase_a_sft"]["history_sampled"][-1].__setitem__("leak", 5e-8)),
         ("bad_g5_bench_leak", lambda d: d["phase_a_sft"]["actgra_init"]["actgra_live_module_bench"]["L15_q_proj"].__setitem__("nullspace_leak", 1e-4)),
+        ("bad_g5_bench_qr", lambda d: d["phase_a_sft"]["actgra_init"]["actgra_live_module_bench"]["L15_q_proj"].__setitem__("qr_orth_err", 1e-4)),
+        ("bad_g5_act_red", _mut_bad_g5_act_red_synced),
+        ("bad_g5_non_lm", lambda d: d["phase_a_sft"]["actgra_init"].__setitem__("non_lm_trainable", 1)),
+        ("bad_g5_non_lm_bool", lambda d: d["phase_a_sft"]["actgra_init"].__setitem__("non_lm_trainable", False)),
+        ("bad_g5_frozen_l0_9", lambda d: d["phase_a_sft"]["actgra_init"].__setitem__("frozen_l0_9_trainable", 1)),
+        ("bad_g5_henrici", lambda d: d["phase_a_sft"]["actgra_init"].__setitem__("henrici_kv_l15plus_trainable", 1)),
         ("bad_g6", lambda d: d["kill_gates"]["G6_hardened_anti_goodhart_gate"].__setitem__("status", "PASS")),
+        ("bad_g6_skip_reason", lambda d: d["kill_gates"]["G6_hardened_anti_goodhart_gate"].__setitem__("phase_b_skipped_reason", None)),
         ("bad_g7", lambda d: d["kill_gates"]["G7_nondestructive_antidoom_guard"].__setitem__("live_eval_fp_on_verified", 1)),
         ("bad_g8", lambda d: d["kill_gates"]["G8_zero_copy_p3_parity"].__setitem__("bytes_copied", 64)),
+        ("bad_g8_bool_zero", lambda d: d["kill_gates"]["G8_zero_copy_p3_parity"].__setitem__("bytes_copied", False)),
         ("bad_g9_false_pass", lambda d: d["kill_gates"]["G9_round4_t2_recovery_efficacy_and_spend"].__setitem__("primary_efficacy_passed", True)),
         ("bad_g9_actgra_claim", lambda d: d["kill_gates"]["G9_round4_t2_recovery_efficacy_and_spend"].__setitem__("actgra_superiority_claimed", True)),
         ("bad_g10_field", lambda d: d["kill_gates"]["G10_weft_loom_artifact_contract"].__setitem__("weights_in_git", 1)),
+        ("bad_g10_bytes", lambda d: d["kill_gates"]["G10_weft_loom_artifact_contract"].__setitem__("results_json_bytes", len(raw_bytes) + 1)),
     ]
     for label, mutator in data_mutations:
         _expect_fail(label, lambda m=mutator: _mut(m))
     _expect_fail("bad_g10_repo_weights", lambda: _mut(lambda _d: None, weight_cnt=1))
 
-    return 21 + len(data_mutations) + 1
+    return 24 + len(data_mutations) + 1
 
 
 def verify_results(results_path: Path, *, run_controls: bool = True) -> dict[str, Any]:
@@ -854,7 +1154,12 @@ def verify_results(results_path: Path, *, run_controls: bool = True) -> dict[str
     task_meta = {p.task.task_id: (p.tier, str(p.seed), p.subfamily) for p in problems}
 
     repo_weight_count = _count_repo_weight_files(repo_root)
-    metrics = _verify_data_invariants(data, task_meta=task_meta, repo_weight_count=repo_weight_count)
+    metrics = _verify_data_invariants(
+        data,
+        task_meta=task_meta,
+        repo_weight_count=repo_weight_count,
+        results_bytes=len(raw_bytes),
+    )
 
     bundle_dir = results_path.resolve().parent
     report_text = (bundle_dir / "REPORT.md").read_bytes().decode("utf-8", errors="strict")
