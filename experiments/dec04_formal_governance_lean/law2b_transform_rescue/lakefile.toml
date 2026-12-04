@@ -1,0 +1,5 @@
+name = "Law2bTransformRescue"
+defaultTargets = ["Law2bTransformRescue"]
+
+[[lean_lib]]
+name = "Law2bTransformRescue"

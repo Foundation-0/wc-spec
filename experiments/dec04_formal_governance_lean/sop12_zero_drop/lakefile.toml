@@ -1,0 +1,5 @@
+name = "Sop12ZeroDrop"
+defaultTargets = ["Sop12ZeroDrop"]
+
+[[lean_lib]]
+name = "Sop12ZeroDrop"

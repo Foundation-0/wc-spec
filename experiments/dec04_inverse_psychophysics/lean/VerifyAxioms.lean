@@ -1,0 +1,27 @@
+import QuasimetricHolonomy
+
+#print axioms InversePsychophysics.skewPart_antisym
+#print axioms InversePsychophysics.skewPart_diag
+#print axioms InversePsychophysics.symPart_comm
+#print axioms InversePsychophysics.decompose_twice
+#print axioms InversePsychophysics.holonomy3_eq_delta1_skew
+#print axioms InversePsychophysics.delta1_delta0_eq_zero
+#print axioms InversePsychophysics.tversky_holonomy_zero
+#print axioms InversePsychophysics.nonzero_holonomy_obstructs_tversky
+#print axioms InversePsychophysics.sympForm_holonomy_eq_twice_area
+#print axioms InversePsychophysics.sympForm_not_tversky
+#print axioms InversePsychophysics.listSum_add
+#print axioms InversePsychophysics.listSum_sub
+#print axioms InversePsychophysics.listSum_const
+#print axioms InversePsychophysics.listSum_mul_left
+#print axioms InversePsychophysics.listSum_zero
+#print axioms InversePsychophysics.listSum_swap
+#print axioms InversePsychophysics.listSum_neg
+#print axioms InversePsychophysics.skew_double_sum_zero
+#print axioms InversePsychophysics.scaledCurl_div_free
+#print axioms InversePsychophysics.scaledCurl_antisym
+#print axioms InversePsychophysics.scaledCurl_delta1
+#print axioms InversePsychophysics.hodge_grad_curl_orthogonal
+#print axioms InversePsychophysics.coopBilinear_mixed_diff
+#print axioms InversePsychophysics.coopBilinear_obstructs_additive
+#print axioms InversePsychophysics.strict_subadditive_obstructs_riemannian_1d

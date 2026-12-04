@@ -1,0 +1,9 @@
+name = "QuasimetricHolonomy"
+version = "0.1.0"
+defaultTargets = ["QuasimetricHolonomy", "VerifyAxioms"]
+
+[[lean_lib]]
+name = "QuasimetricHolonomy"
+
+[[lean_lib]]
+name = "VerifyAxioms"

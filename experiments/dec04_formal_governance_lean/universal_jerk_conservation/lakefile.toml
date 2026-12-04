@@ -1,0 +1,9 @@
+name = "UniversalJerkConservation"
+version = "0.1.0"
+defaultTargets = ["UniversalJerkConservation", "VerifyAxioms"]
+
+[[lean_lib]]
+name = "UniversalJerkConservation"
+
+[[lean_lib]]
+name = "VerifyAxioms"
