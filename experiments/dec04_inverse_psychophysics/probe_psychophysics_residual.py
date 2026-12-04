@@ -1271,11 +1271,12 @@ def run_module_3_nonadditive_synergy(data_dir: Path) -> dict[str, Any]:
 # =============================================================================
 def run_module_5_nn_transfer_pilot() -> dict[str, Any]:
     """5-seed parameter-matched CPU micro-pilot on two purely NON-BIOLOGICAL tasks:
-      Task A (Non-Biological Cyclic Phase-Transport / Non-Transitive Routing):
-        Pairwise score y_ij = -||x_i - x_j||^0.6 + (w_g . (x_j - x_i)) + x_i^T J* x_j
-        with random skew-symmetric J* != 0 (cyclic non-conservative field).
+      Task A (Non-Biological Cyclic Phase-Transport / Non-Transitive Routing, decoupled from Arm 4):
+        Pairwise score y_ij = -1.5 * log1p(||x_i - x_j||) + 1.5 * tanh(0.6 * w_g . (x_j - x_i))
+                              + (x_i^T J_4 x_j) / (1 + 0.15 * ||x_i - x_j||) + N(0, 0.05^2)
+        with random rank-4 skew-symmetric J_4 != 0 (cyclic non-conservative field).
       Task B (Symmetric Euclidean Control — verifies ZERO degradation when curl=0):
-        Pairwise score y_ij = -||x_i - x_j||_2.
+        Pairwise score y_ij = -||x_i - x_j||_2 + N(0, 0.05^2).
 
     All 4 bilinear/metric operator heads have EXACTLY 36 trainable parameters (d=6):
       Arm 1 (Symmetric Metric):     s(x,y) = -||W(x - y)||_2           (6x6 = 36 params)
@@ -1283,7 +1284,7 @@ def run_module_5_nn_transfer_pilot() -> dict[str, Any]:
       Arm 3 (Std Bilinear QK^T):    s(x,y) = (W_q x)^T (W_k y)         (3x6 + 3x6 = 36 params)
       Arm 4 (Hodge-Curl+Snowflake): s(x,y) = -||W_m(x-y)||_2^beta + g.(y-x) + (U x)^T J (U y)
                                     with W_m (3x6=18), g (6), U (2x6=12) -> 36 params!
-                                    (fixed canonical symplectic J = [[0,1],[-1,0]], beta=0.60 fixed from LANL!)
+                                    (fixed canonical symplectic J = [[0,1],[-1,0]], beta=0.55 fixed from LANL/Color Module 2b!)
     """
     d = 6
     n_train, n_test = 180, 120
