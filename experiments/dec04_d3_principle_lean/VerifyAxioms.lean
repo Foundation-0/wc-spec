@@ -1,0 +1,15 @@
+import ThirdOrderPrinciple
+
+#print axioms ThirdOrderPrinciple.discrete_diff_variance_table
+#print axioms ThirdOrderPrinciple.snap_vs_jerk_noise_wall
+#print axioms ThirdOrderPrinciple.nyquist_power_gain_table
+#print axioms ThirdOrderPrinciple.d3_annihilates_quadratic
+#print axioms ThirdOrderPrinciple.d3_recovers_cubic_leading
+#print axioms ThirdOrderPrinciple.d4_annihilates_cubic
+#print axioms ThirdOrderPrinciple.d3_stencil_exact
+#print axioms ThirdOrderPrinciple.antipodal_sum_cubic_zero
+#print axioms ThirdOrderPrinciple.asymmetric_int4_cubic_nonzero
+#print axioms ThirdOrderPrinciple.self_concordant_damping_bounds
+#print axioms ThirdOrderPrinciple.schwarzian_mobius_num_zero
+#print axioms ThirdOrderPrinciple.frenet_planar_zero_and_helix_nonzero
+#print axioms ThirdOrderPrinciple.holonomy3_gradient_zero

@@ -1,0 +1,9 @@
+name = "ThirdOrderPrinciple"
+version = "0.1.0"
+defaultTargets = ["ThirdOrderPrinciple", "VerifyAxioms"]
+
+[[lean_lib]]
+name = "ThirdOrderPrinciple"
+
+[[lean_lib]]
+name = "VerifyAxioms"
