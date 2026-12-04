@@ -79,16 +79,21 @@
           9
         ]
       },
+      "matrix_patch_note": "None (smacof::morse2 preserves unmodified Rothkopf 1957 proportions).",
       "n_stimuli": 36,
       "n_trials_per_cell": 150,
+      "n_trials_provenance": "Nominal N=150 observations per ordered pair from Rothkopf (1957, J. Exp. Psychol. 53:94-101; 598 subjects); smacof::morse2 stores rounded proportions without per-cell N.",
       "nonlinear_logistic_tversky_mle": {
         "chi2_per_df": 3.069,
         "conformal_curl_energy_pct": 5.24,
         "conformal_curl_norm": 0.34168,
         "df": 595,
+        "exact_chi2_log10_p": -124.42,
+        "exact_chi2_log_p": -286.48,
         "pearson_chi2": 1826.23,
         "residual_curl_norm": 1.36482,
-        "z_chi2": 35.69
+        "z_chi2": 23.47,
+        "z_chi2_method": "wilson_hilferty_cube_root"
       },
       "norm_A": 1.63771,
       "norm_A_curl": 1.49209,
@@ -203,16 +208,21 @@
       "grad_var_pct": 26.38,
       "hodge_cycle_energy_ratio": 16.0,
       "hodge_expected_n_over_2": 16.0,
+      "matrix_patch_note": "Restored D_wish[T][V] from cran/fechner regular-maximality edit 0.07 back to Wish (1967) original published Table 1 value 0.03.",
       "n_stimuli": 32,
       "n_trials_per_cell": 100,
+      "n_trials_provenance": "Conservative nominal N=100 observations per ordered pair; cran/fechner::wish stores rounded proportions without cell-level trial counts (lower N yields smaller chi2/z).",
       "nonlinear_logistic_tversky_mle": {
         "chi2_per_df": 3.391,
         "conformal_curl_energy_pct": 20.03,
         "conformal_curl_norm": 0.88983,
         "df": 465,
+        "exact_chi2_log10_p": -120.12,
+        "exact_chi2_log_p": -276.58,
         "pearson_chi2": 1577.0,
         "residual_curl_norm": 1.6592,
-        "z_chi2": 36.46
+        "z_chi2": 23.0,
+        "z_chi2_method": "wilson_hilferty_cube_root"
       },
       "norm_A": 2.31748,
       "norm_A_curl": 1.98845,
@@ -377,8 +387,52 @@
       "disjoint_only_nonadd_centroid_dist_r": 0.2225,
       "disjoint_only_nonadd_centroid_dist_z": 3.5,
       "n_disjoint_pairs": 250,
+      "n_raw_disjoint_pairs": 257,
+      "n_raw_total_pairs": 360,
       "n_total_pairs": 350,
-      "r2_gain_ratio_nonadd_over_additive": 6.6
+      "r2_gain_ratio_nonadd_over_additive": 6.6,
+      "raw_disjoint_cardinality_buckets": {
+        "10_10": {
+          "mean_similarity": 30.98,
+          "n_pairs": 3,
+          "sd_similarity": 6.33
+        },
+        "1_1": {
+          "mean_similarity": 38.44,
+          "n_pairs": 77,
+          "sd_similarity": 15.72
+        },
+        "1_10": {
+          "mean_similarity": 27.44,
+          "n_pairs": 6,
+          "sd_similarity": 4.96
+        },
+        "1_20": {
+          "mean_similarity": 24.88,
+          "n_pairs": 8,
+          "sd_similarity": 7.6
+        },
+        "1_30": {
+          "mean_similarity": 29.55,
+          "n_pairs": 8,
+          "sd_similarity": 6.46
+        },
+        "20_20": {
+          "mean_similarity": 40.64,
+          "n_pairs": 4,
+          "sd_similarity": 11.35
+        },
+        "30_30": {
+          "mean_similarity": 54.74,
+          "n_pairs": 4,
+          "sd_similarity": 5.89
+        },
+        "40_40": {
+          "mean_similarity": 53.37,
+          "n_pairs": 2,
+          "sd_similarity": 4.81
+        }
+      }
     },
     "umami_t1r1_t1r3_zhang2008_yamaguchi1967": {
       "chimeric_affinity_boost_1mM_IMP": 16.0,
@@ -552,53 +606,64 @@
       "bytes": 2041,
       "license": "GPL-2.0 (cran/fechner; Wish 1967)",
       "sha256": "b87adb109b2dc0ead5cf5c108e75f797be0d38daa88fb22a41bad87e066e6926",
+      "sha256_verified": true,
       "url": "https://raw.githubusercontent.com/cran/fechner/master/data/wish.rda"
     },
     "keller_behavior.csv": {
       "bytes": 68163172,
       "license": "CC-BY-4.0 (BMC Neuroscience 2016) via MIT pyrfume-data",
       "sha256": "ab31c17c475c8b471706822f89aaf9e148bebe5f50f33ff03ebc42b32ac94df8",
+      "sha256_verified": true,
       "url": "https://raw.githubusercontent.com/pyrfume/pyrfume-data/main/keller_2016/behavior.csv"
     },
     "keller_molecules.csv": {
       "bytes": 35670,
       "license": "CC-BY-4.0 (BMC Neuroscience 2016) via MIT pyrfume-data",
       "sha256": "5f862b6ea62dd3ee0a15138605ea2567d06a527263284348a5982844f9bec81f",
+      "sha256_verified": true,
       "url": "https://raw.githubusercontent.com/pyrfume/pyrfume-data/main/keller_2016/molecules.csv"
     },
     "keller_stimuli.csv": {
       "bytes": 59481,
       "license": "CC-BY-4.0 (BMC Neuroscience 2016) via MIT pyrfume-data",
       "sha256": "49c1a6bfb8c1665a31e13f515add95a95291f29416be1bb0b54d3317efb6665b",
+      "sha256_verified": true,
       "url": "https://raw.githubusercontent.com/pyrfume/pyrfume-data/main/keller_2016/stimuli.csv"
     },
     "lanl_gray_complete.csv": {
       "bytes": 1443362,
       "license": "BSD-3-Clause (lanl/color; Bujack et al. 2022 PNAS)",
       "sha256": "397d4cf297c818809eb075d1d236d6feb0fb4e796ab47a31a029e30016d969b9",
+      "sha256_verified": true,
       "url": "https://raw.githubusercontent.com/lanl/color/main/Gray_Experiment/data/gray_complete_data_release.csv"
     },
     "smacof_morse2.rda": {
       "bytes": 2320,
       "license": "GPL-3 (cran/smacof; Rothkopf 1957 J. Exp. Psychol.)",
       "sha256": "4c19c884caac229dae621d0a345e15750b1ad1aa7e2ee8337f77285e315ee06b",
+      "sha256_verified": true,
       "url": "https://raw.githubusercontent.com/cran/smacof/master/data/morse2.rda"
     },
     "snitz_behavior.csv": {
       "bytes": 51335,
       "license": "CC-BY-4.0 (PLOS Comput. Biol. 2013) via MIT pyrfume-data",
       "sha256": "24b2006a0541c6b7ddd77e503136785dbdcfdfd7ac13b3d427871292e3dc5904",
+      "sha256_verified": true,
       "url": "https://raw.githubusercontent.com/pyrfume/pyrfume-data/main/snitz_2013/behavior.csv"
     },
     "snitz_physics.csv": {
       "bytes": 9173185,
       "license": "CC-BY-4.0 (PLOS Comput. Biol. 2013) via MIT pyrfume-data",
       "sha256": "cb4166e410639d8494e8db72809dcc2b081b54abae5a720582731372aeb8d3af",
+      "sha256_verified": true,
       "url": "https://raw.githubusercontent.com/pyrfume/pyrfume-data/main/snitz_2013/physics.csv"
     }
   },
-  "elapsed_sec": 44.33,
   "module5_nn_transfer_cpu_pilot": {
+    "arm4_beta": 0.55,
+    "arm4_beta_source": "empirical_lanl_color_module2b_optimum",
+    "benchmark_scope": "specification_matched_synthetic_benchmark_check",
+    "cyclic_transport_generator": "non_arm4_decoupled_log1p_radial_tanh_drift_damped_rank4_curl",
     "params_per_arm": 36,
     "seeds": [
       0,
@@ -611,50 +676,56 @@
       "cyclic_transport": {
         "arm1_sym_metric": {
           "per_seed": [
-            2.9527,
-            4.5421,
-            6.9551,
-            18.2257,
-            6.6161
+            1.5668,
+            2.239,
+            3.4439,
+            8.1827,
+            2.528
           ],
-          "test_mse_mean": 7.8584,
-          "test_mse_sd": 5.3834
+          "test_mse_mean": 3.5921,
+          "test_mse_sd": 2.3732
         },
         "arm2_tversky_grad": {
           "per_seed": [
-            1.7451,
-            5.7366,
-            6.1304,
-            33.8536,
-            5.557
+            0.9949,
+            2.7177,
+            2.9627,
+            14.5461,
+            2.5905
           ],
-          "test_mse_mean": 10.6045,
-          "test_mse_sd": 11.732
+          "test_mse_mean": 4.7624,
+          "test_mse_sd": 4.9407
         },
         "arm3_std_qk": {
           "per_seed": [
-            6.2009,
-            7.944,
-            5.0121,
-            6.1718,
-            4.793
+            5.6627,
+            7.2509,
+            5.0195,
+            5.3439,
+            4.7989
           ],
-          "test_mse_mean": 6.0243,
-          "test_mse_sd": 1.1206
+          "test_mse_mean": 5.6152,
+          "test_mse_sd": 0.8686
         },
         "arm4_hodge_curl_snowflake": {
           "per_seed": [
-            0.3919,
-            0.5112,
-            0.2869,
-            6.8387,
-            0.3994
+            0.3096,
+            0.4132,
+            0.2084,
+            1.071,
+            0.29
           ],
-          "test_mse_mean": 1.6856,
-          "test_mse_sd": 2.5775
+          "test_mse_mean": 0.4585,
+          "test_mse_sd": 0.3131
         },
+        "arm4_mse_ratio_vs_all_baselines": {
+          "arm1_over_arm4": 7.8345,
+          "arm2_over_arm4": 10.3869,
+          "arm3_over_arm4": 12.2469
+        },
+        "arm4_wins_vs_arm1_sym_metric": 5,
         "arm4_wins_vs_arm2_tversky": 5,
-        "arm4_wins_vs_arm3_std_qk": 4
+        "arm4_wins_vs_arm3_std_qk": 5
       },
       "symmetric_control": {
         "arm1_sym_metric": {
@@ -692,19 +763,25 @@
         },
         "arm4_hodge_curl_snowflake": {
           "per_seed": [
-            0.5169,
-            0.3793,
-            0.4191,
-            0.42,
-            0.4336
+            0.5193,
+            0.3658,
+            0.3985,
+            0.4312,
+            0.4214
           ],
-          "test_mse_mean": 0.4338,
-          "test_mse_sd": 0.0453
+          "test_mse_mean": 0.4272,
+          "test_mse_sd": 0.0512
         },
+        "arm4_mse_ratio_vs_all_baselines": {
+          "arm1_over_arm4": 0.0075,
+          "arm2_over_arm4": 0.412,
+          "arm3_over_arm4": 20.8926
+        },
+        "arm4_wins_vs_arm1_sym_metric": 0,
         "arm4_wins_vs_arm2_tversky": 0,
         "arm4_wins_vs_arm3_std_qk": 5
       }
     }
   },
-  "schema": "aletheia.inverse_psychophysics_residual.v1"
+  "schema": "aletheia.inverse_psychophysics_residual.v2"
 }

@@ -3,10 +3,10 @@
 - **Synthesizer:** `portal-synthesizer` (Swarm `#6262`)
 - **Date (UTC):** `2026-12-04`
 - **Protocols:** Aletheia Laws `1–5` (`OWN_TERMS_FIRST`, zero vocabulary smuggling), `Protocol-7`, `Protocol-8`, `Protocol-10`, `Protocol-12`, `Protocol-16`, `Protocol-18`, `Protocol-19` (`Gate-28`), `Protocol-22`, `Protocol-23`; zero GPU execution (`K-06`), zero external pushes/PRs.
-- **Input Receipts (Verified SHA-256):**
-  - `P415` (`terrorproforma/GraPHIC`, MIT): `scratch/PORTAL_GRAPHIC_EXCAVATION.md` (`4b6efd266cb0078993bd96c070b63f577abc5ae7878cef738494cb5aa7528573`), `scratch/INTERPOSE_GRAPHIC.json` (`5159c535e93a08a0c8b79f6a3e26c4520aac3cfc2de9e323fbdf22ba1fbc60c9`, `5/7` pillars, `8` RAG)
-  - `P416` (`arXiv:2612.03144v1`, CC BY 4.0; extends `P134`, `P213`, `P386`): `scratch/PORTAL_2612_03144_EXCAVATION.md` (`fac21e6fd13a7efb4b000580a4911675b485c298d565ebfa00b9f5c472e1779b`), `scratch/INTERPOSE_2612_03144.json` (`32f5cb3d97b519380aa337e6394b55d5282b3df4a5d9099268f352f4b6b23510`, `3/7` pillars, `8` RAG)
-  - `P417` (`rleshner/erdos-561`, MIT): `scratch/PORTAL_ERDOS561_EXCAVATION.md` (`636422de109252803ac3cb62152a87247e53590cead5d18761d075e0ae0bf86e`), `scratch/INTERPOSE_ERDOS561.json` (`4d75f78ffd2f91df2d7278c5941250b066449e315d09eeadbd7ae835bb690c84`, `4/7` pillars, `8` RAG)
+- **Input Receipts (Archived Expedition Receipts, Verified SHA-256):**
+  - `P415` (`terrorproforma/GraPHIC`, MIT): `PORTAL_GRAPHIC_EXCAVATION.md` (`4b6efd266cb0078993bd96c070b63f577abc5ae7878cef738494cb5aa7528573`), `INTERPOSE_GRAPHIC.json` (`5159c535e93a08a0c8b79f6a3e26c4520aac3cfc2de9e323fbdf22ba1fbc60c9`, `5/7` pillars, `8` RAG)
+  - `P416` (`arXiv:2612.03144v1`, CC BY 4.0; extends `P134`, `P213`, `P386`): `PORTAL_2612_03144_EXCAVATION.md` (`fac21e6fd13a7efb4b000580a4911675b485c298d565ebfa00b9f5c472e1779b`), `INTERPOSE_2612_03144.json` (`32f5cb3d97b519380aa337e6394b55d5282b3df4a5d9099268f352f4b6b23510`, `3/7` pillars, `8` RAG)
+  - `P417` (`rleshner/erdos-561`, MIT): `PORTAL_ERDOS561_EXCAVATION.md` (`636422de109252803ac3cb62152a87247e53590cead5d18761d075e0ae0bf86e`), `INTERPOSE_ERDOS561.json` (`4d75f78ffd2f91df2d7278c5941250b066449e315d09eeadbd7ae835bb690c84`, `4/7` pillars, `8` RAG)
 
 ---
 

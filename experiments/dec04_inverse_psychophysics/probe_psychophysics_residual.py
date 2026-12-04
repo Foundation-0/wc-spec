@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Bottom-Up Inverse-Psychophysics Empirical Residual Probe (Delta_math).
 
-Strict CPU-only (CUDA_VISIBLE_DEVICES=""), stdlib-only, zero GPU touch (K-06),
-zero bare asserts, zero warnings under `python3 -W error -I -B`.
+Strict CPU-only (CUDA_VISIBLE_DEVICES=""), zero GPU touch (K-06),
+zero bare asserts, zero warnings under `python3 -W error -I -B`, using Python stdlib
+plus `scipy.stats.chi2.logsf` for exact chi-square tail log-p values.
 
 Empirically quantifies structured organism-response residuals
     Delta_math = R_organism - f_textbook
@@ -23,9 +24,10 @@ across four verified, open-licensed primary human/receptor psychophysics corpora
      + Zhang et al. (2008, PNAS, hT1R1/T1R3 EC50) & Yamaguchi (1967):
      -> Axiom 3 (Non-additive olfactory-white centroid collapse vs additive pairwise
         baseline; super-additive rank-1 bilinear umami allosteric clamp)
-  5. Parameter-matched 5-seed CPU micro-pilot of EXP-PSYCHOPHYSICS-NN-TRANSFER
-     testing the organism-discovered Quasimetric Hodge-Curl + Snowflake operator
-     on purely non-biological tasks (cyclic transport + symmetric control).
+  5. Parameter-matched 5-seed CPU synthetic benchmark check (`EXP-PSYCHOPHYSICS-NN-TRANSFER`)
+     comparing the organism-discovered Quasimetric Hodge-Curl + Snowflake (`beta = 0.55`
+     from LANL/Color Module 2b) operator against all 3 baselines on a decoupled
+     non-power-law cyclic transport benchmark + symmetric Euclidean control.
 
 Zero-copy quarantine compliance: strictly excludes CC-BY-NC / proprietary datasets
 (FlavorDB, BitterDB, Snitz 2019, GoodScents, Leffingwell, Sisson 2024).
@@ -33,6 +35,7 @@ Zero-copy quarantine compliance: strictly excludes CC-BY-NC / proprietary datase
 
 from __future__ import annotations
 
+import argparse
 import collections
 import csv
 import gzip
@@ -41,74 +44,152 @@ import json
 import math
 import os
 import random
+import stat
 import struct
 import time
 import urllib.request
 from pathlib import Path
-from typing import Any
+from typing import Any, Sequence
+
+from scipy.stats import chi2 as scipy_chi2
 
 os.environ["CUDA_VISIBLE_DEVICES"] = ""
 
-CACHE_DIR = Path("/tmp/psychophysics_data")
+DEFAULT_DATA_DIR = Path(__file__).resolve().parent / "data"
 OUT_JSON = Path(__file__).resolve().parent / "psychophysics_residual_results.json"
 
-SOURCES: dict[str, tuple[str, str]] = {
+SOURCES: dict[str, tuple[str, str, str]] = {
     "keller_molecules.csv": (
         "https://raw.githubusercontent.com/pyrfume/pyrfume-data/main/keller_2016/molecules.csv",
         "CC-BY-4.0 (BMC Neuroscience 2016) via MIT pyrfume-data",
+        "5f862b6ea62dd3ee0a15138605ea2567d06a527263284348a5982844f9bec81f",
     ),
     "keller_stimuli.csv": (
         "https://raw.githubusercontent.com/pyrfume/pyrfume-data/main/keller_2016/stimuli.csv",
         "CC-BY-4.0 (BMC Neuroscience 2016) via MIT pyrfume-data",
+        "49c1a6bfb8c1665a31e13f515add95a95291f29416be1bb0b54d3317efb6665b",
     ),
     "keller_behavior.csv": (
         "https://raw.githubusercontent.com/pyrfume/pyrfume-data/main/keller_2016/behavior.csv",
         "CC-BY-4.0 (BMC Neuroscience 2016) via MIT pyrfume-data",
+        "ab31c17c475c8b471706822f89aaf9e148bebe5f50f33ff03ebc42b32ac94df8",
     ),
     "snitz_behavior.csv": (
         "https://raw.githubusercontent.com/pyrfume/pyrfume-data/main/snitz_2013/behavior.csv",
         "CC-BY-4.0 (PLOS Comput. Biol. 2013) via MIT pyrfume-data",
+        "24b2006a0541c6b7ddd77e503136785dbdcfdfd7ac13b3d427871292e3dc5904",
     ),
     "snitz_physics.csv": (
         "https://raw.githubusercontent.com/pyrfume/pyrfume-data/main/snitz_2013/physics.csv",
         "CC-BY-4.0 (PLOS Comput. Biol. 2013) via MIT pyrfume-data",
+        "cb4166e410639d8494e8db72809dcc2b081b54abae5a720582731372aeb8d3af",
     ),
     "smacof_morse2.rda": (
         "https://raw.githubusercontent.com/cran/smacof/master/data/morse2.rda",
         "GPL-3 (cran/smacof; Rothkopf 1957 J. Exp. Psychol.)",
+        "4c19c884caac229dae621d0a345e15750b1ad1aa7e2ee8337f77285e315ee06b",
     ),
     "fechner_wish.rda": (
         "https://raw.githubusercontent.com/cran/fechner/master/data/wish.rda",
         "GPL-2.0 (cran/fechner; Wish 1967)",
+        "b87adb109b2dc0ead5cf5c108e75f797be0d38daa88fb22a41bad87e066e6926",
     ),
     "lanl_gray_complete.csv": (
         "https://raw.githubusercontent.com/lanl/color/main/Gray_Experiment/data/gray_complete_data_release.csv",
         "BSD-3-Clause (lanl/color; Bujack et al. 2022 PNAS)",
+        "397d4cf297c818809eb075d1d236d6feb0fb4e796ab47a31a029e30016d969b9",
     ),
 }
 
 
-def ensure_data() -> dict[str, dict[str, Any]]:
-    """Ensure all verified open-licensed datasets exist in /tmp cache and hash them."""
-    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+def resolve_data_dir(cli_data_dir: Path | None = None) -> Path:
+    """Resolve dataset directory from `--data-dir`, `PSYCHOPHYSICS_DATA_DIR`, or repo-relative `./data`."""
+    if cli_data_dir is not None:
+        return cli_data_dir.resolve()
+    env_dir = os.environ.get("PSYCHOPHYSICS_DATA_DIR", "").strip()
+    if env_dir:
+        return Path(env_dir).resolve()
+    return DEFAULT_DATA_DIR
+
+
+def _sha256_regular_file(path: Path) -> tuple[str, int]:
+    """Fail-closed SHA-256 and byte count of a regular non-symlink file via O_NOFOLLOW."""
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0)
+    fd = os.open(str(path), flags)
+    try:
+        st = os.fstat(fd)
+        if not stat.S_ISREG(st.st_mode):
+            raise RuntimeError(f"Non-regular dataset file rejected: {path.name}")
+        h = hashlib.sha256()
+        total = 0
+        while True:
+            chunk = os.read(fd, 1 << 16)
+            if not chunk:
+                break
+            total += len(chunk)
+            h.update(chunk)
+        return h.hexdigest(), total
+    finally:
+        os.close(fd)
+
+
+def ensure_data(data_dir: Path, *, allow_download: bool = False) -> dict[str, dict[str, Any]]:
+    """Verify (and optionally fetch) all pinned open-licensed datasets, failing closed on SHA-256 mismatch."""
+    if allow_download:
+        data_dir.mkdir(parents=True, exist_ok=True)
     receipts: dict[str, dict[str, Any]] = {}
-    for fname, (url, lic) in SOURCES.items():
-        path = CACHE_DIR / fname
+    for fname, (url, lic, expected_sha256) in SOURCES.items():
+        path = data_dir / fname
         if not path.is_file() or path.stat().st_size == 0:
+            if not allow_download:
+                raise FileNotFoundError(
+                    f"Missing dataset file {fname!r} in {data_dir}. "
+                    "Provide --data-dir / PSYCHOPHYSICS_DATA_DIR pointing to cached datasets "
+                    "or pass --allow-download explicitly."
+                )
             req = urllib.request.Request(url, headers={"User-Agent": "Aletheia-Psychophysics-Probe/1.0"})
             with urllib.request.urlopen(req, timeout=60) as resp:
                 path.write_bytes(resp.read())
-        h = hashlib.sha256()
-        with path.open("rb") as fh:
-            for chunk in iter(lambda: fh.read(1 << 16), b""):
-                h.update(chunk)
+        digest, nbytes = _sha256_regular_file(path)
+        if digest != expected_sha256:
+            raise RuntimeError(
+                f"SHA-256 mismatch for {fname}: expected {expected_sha256}, got {digest}"
+            )
         receipts[fname] = {
             "url": url,
             "license": lic,
-            "bytes": path.stat().st_size,
-            "sha256": h.hexdigest(),
+            "bytes": nbytes,
+            "sha256": digest,
+            "sha256_verified": True,
         }
     return receipts
+
+
+def wilson_hilferty_z(chi2_val: float, df: int) -> float:
+    """Wilson-Hilferty cube-root normal approximation for chi-square upper-tail z-score."""
+    if chi2_val <= 0.0 or df <= 0:
+        return 0.0
+    x = (chi2_val / float(df)) ** (1.0 / 3.0)
+    mu = 1.0 - 2.0 / (9.0 * float(df))
+    sd = math.sqrt(2.0 / (9.0 * float(df)))
+    return (x - mu) / sd
+
+
+def _sanitize_json_value(obj: Any) -> Any:
+    """Ensure finite floats and strip signed -0.0 recursively before canonical JSON serialization."""
+    if isinstance(obj, bool) or obj is None or isinstance(obj, (int, str)):
+        return obj
+    if isinstance(obj, float):
+        if not math.isfinite(obj):
+            raise ValueError(f"Non-finite float encountered in JSON payload: {obj!r}")
+        return 0.0 if obj == 0.0 else obj
+    if isinstance(obj, list):
+        return [_sanitize_json_value(v) for v in obj]
+    if isinstance(obj, tuple):
+        return [_sanitize_json_value(v) for v in obj]
+    if isinstance(obj, dict):
+        return {str(k): _sanitize_json_value(v) for k, v in obj.items()}
+    raise TypeError(f"Unsupported JSON type: {type(obj).__name__}")
 
 
 def parse_rda_xdr(path: Path) -> Any:
@@ -261,7 +342,14 @@ def sample_binomial_frac(rng: random.Random, n_trials: int, p: float) -> float:
 # MODULE 2A: QUASIMETRIC ASYMMETRY & DISCRETE HODGE CURL (ROTHKOPF + WISH)
 # =============================================================================
 def analyze_quasimetric_hodge(
-    D: list[list[float]], labels: list[str], name: str, n_trials: int, seed: int
+    D: list[list[float]],
+    labels: list[str],
+    name: str,
+    n_trials: int,
+    seed: int,
+    *,
+    n_trials_provenance: str,
+    matrix_patch_note: str | None = None,
 ) -> dict[str, Any]:
     n = len(D)
     norm_D_off = math.sqrt(sum(D[i][j] ** 2 for i in range(n) for j in range(n) if i != j))
@@ -372,7 +460,9 @@ def analyze_quasimetric_hodge(
             Z[j][i] = -zij
             chi2 += zij * zij
     df_res = n * (n - 1) // 2 - (n - 1)
-    z_chi2 = (chi2 - df_res) / math.sqrt(2.0 * df_res)
+    z_chi2 = wilson_hilferty_z(chi2, df_res)
+    exact_chi2_log_p = float(scipy_chi2.logsf(chi2, df_res))
+    exact_chi2_log10_p = exact_chi2_log_p / math.log(10.0)
 
     # Conformal 1-form curl induced by Logistic-Tversky vs irreducible residual curl
     A_logtv = [[0.5 * (Phat[i][j] - Phat[j][i]) for j in range(n)] for i in range(n)]
@@ -433,6 +523,8 @@ def analyze_quasimetric_hodge(
         "dataset": name,
         "n_stimuli": n,
         "n_trials_per_cell": n_trials,
+        "n_trials_provenance": n_trials_provenance,
+        "matrix_patch_note": matrix_patch_note,
         "asym_ratio_F": round(asym_ratio, 5),
         "asym_sym_null_mean": round(m_as, 5),
         "asym_sym_null_z": round((asym_ratio - m_as) / max(s_as, 1e-12), 2),
@@ -462,6 +554,9 @@ def analyze_quasimetric_hodge(
             "df": df_res,
             "chi2_per_df": round(chi2 / df_res, 3),
             "z_chi2": round(z_chi2, 2),
+            "z_chi2_method": "wilson_hilferty_cube_root",
+            "exact_chi2_log_p": round(exact_chi2_log_p, 2),
+            "exact_chi2_log10_p": round(exact_chi2_log10_p, 2),
         },
         "raw_curl_rank2_symplectic": r2_raw_curl,
         "post_logtv_Z_rank2_symplectic": r2_post_logtv_Z,
@@ -470,13 +565,24 @@ def analyze_quasimetric_hodge(
     }
 
 
-def run_module_2a_quasimetric() -> dict[str, Any]:
+def run_module_2a_quasimetric(data_dir: Path) -> dict[str, Any]:
     # 1. Rothkopf 1957 unmodified (smacof::morse2 = 1 - p_same)
-    r_m2 = parse_rda_xdr(CACHE_DIR / "smacof_morse2.rda")[2]
+    r_m2 = parse_rda_xdr(data_dir / "smacof_morse2.rda")[2]
     n_m = 36
     codes_m = rda_attrs(r_m2[2])["dimnames"][1][0][1]
     D_morse = [[float(r_m2[1][i + n_m * j]) for j in range(n_m)] for i in range(n_m)]
-    res_rothkopf = analyze_quasimetric_hodge(D_morse, codes_m, "Rothkopf_1957_Morse_Unmodified", 150, seed=42)
+    res_rothkopf = analyze_quasimetric_hodge(
+        D_morse,
+        codes_m,
+        "Rothkopf_1957_Morse_Unmodified",
+        150,
+        seed=42,
+        n_trials_provenance=(
+            "Nominal N=150 observations per ordered pair from Rothkopf (1957, J. Exp. Psychol. "
+            "53:94-101; 598 subjects); smacof::morse2 stores rounded proportions without per-cell N."
+        ),
+        matrix_patch_note="None (smacof::morse2 preserves unmodified Rothkopf 1957 proportions).",
+    )
 
     # Check duration correlation of Tversky potential phi
     dur = [sum(1 if ch == "." else 3 for ch in cd) + len(cd) - 1 for cd in codes_m]
@@ -498,12 +604,27 @@ def run_module_2a_quasimetric() -> dict[str, Any]:
     }
 
     # 2. Wish 1967 (fechner::wish with original unmodified p_TV = 0.03 restored; conservative N=100)
-    r_w = parse_rda_xdr(CACHE_DIR / "fechner_wish.rda")[2]
+    r_w = parse_rda_xdr(data_dir / "fechner_wish.rda")[2]
     names_w = rda_attrs(r_w[2])["names"][1]
     n_w = len(names_w)
     D_wish = [[float(r_w[1][j][1][i]) for j in range(n_w)] for i in range(n_w)]
+    raw_tv = D_wish[names_w.index("T")][names_w.index("V")]
     D_wish[names_w.index("T")][names_w.index("V")] = 0.03
-    res_wish = analyze_quasimetric_hodge(D_wish, names_w, "Wish_1967_Signals_Original", 100, seed=99)
+    res_wish = analyze_quasimetric_hodge(
+        D_wish,
+        names_w,
+        "Wish_1967_Signals_Original",
+        100,
+        seed=99,
+        n_trials_provenance=(
+            "Conservative nominal N=100 observations per ordered pair; cran/fechner::wish stores "
+            "rounded proportions without cell-level trial counts (lower N yields smaller chi2/z)."
+        ),
+        matrix_patch_note=(
+            f"Restored D_wish[T][V] from cran/fechner regular-maximality edit {raw_tv:.2f} "
+            "back to Wish (1967) original published Table 1 value 0.03."
+        ),
+    )
 
     return {"rothkopf_1957": res_rothkopf, "wish_1967": res_wish}
 
@@ -511,9 +632,9 @@ def run_module_2a_quasimetric() -> dict[str, Any]:
 # =============================================================================
 # MODULE 2B: NON-RIEMANNIAN METRIC SUB-ADDITIVITY (LANL/COLOR 91,896 TRIALS)
 # =============================================================================
-def run_module_2b_lanl_color() -> dict[str, Any]:
+def run_module_2b_lanl_color(data_dir: Path) -> dict[str, Any]:
     triads: dict[tuple[float, float, float], list[int]] = collections.defaultdict(lambda: [0, 0])
-    with (CACHE_DIR / "lanl_gray_complete.csv").open(newline="", encoding="utf-8") as fh:
+    with (data_dir / "lanl_gray_complete.csv").open(newline="", encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
             k = (float(r["Ls"]), float(r["Lt1"]), float(r["Lt2"]))
             triads[k][0] += int(float(r["R"]))
@@ -620,15 +741,15 @@ def run_module_2b_lanl_color() -> dict[str, Any]:
 # =============================================================================
 # MODULE 1 & 4: KELLER 2016 (HYPERBOLICITY + BI-LIPSCHITZ DISCONTINUITIES)
 # =============================================================================
-def run_modules_1_and_4_keller() -> dict[str, Any]:
+def run_modules_1_and_4_keller(data_dir: Path) -> dict[str, Any]:
     mols: dict[str, dict[str, str]] = {}
-    with (CACHE_DIR / "keller_molecules.csv").open(newline="", encoding="utf-8") as fh:
+    with (data_dir / "keller_molecules.csv").open(newline="", encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
             mols[r["CID"]] = r
 
     stim_to_cid: dict[str, str] = {}
     stim_to_conc: dict[str, float] = {}
-    with (CACHE_DIR / "keller_stimuli.csv").open(newline="", encoding="utf-8") as fh:
+    with (data_dir / "keller_stimuli.csv").open(newline="", encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
             stim_to_cid[r["Stimulus"]] = r["CIDs"]
             stim_to_conc[r["Stimulus"]] = float(r["Concentration"]) if r["Concentration"] != "NA" else 0.0
@@ -655,7 +776,7 @@ def run_modules_1_and_4_keller() -> dict[str, Any]:
     nA: collections.Counter[str] = collections.Counter()
     nB: collections.Counter[str] = collections.Counter()
 
-    with (CACHE_DIR / "keller_behavior.csv").open(newline="", encoding="utf-8") as fh:
+    with (data_dir / "keller_behavior.csv").open(newline="", encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
             st = r["Stimulus"]
             if st not in best_stims:
@@ -972,9 +1093,9 @@ def run_modules_1_and_4_keller() -> dict[str, Any]:
 # =============================================================================
 # MODULE 3: NON-ADDITIVE MIXTURE COLLAPSE (SNITZ 2013) + UMAMI SYNERGY
 # =============================================================================
-def run_module_3_nonadditive_synergy() -> dict[str, Any]:
+def run_module_3_nonadditive_synergy(data_dir: Path) -> dict[str, Any]:
     phys: dict[str, list[float]] = {}
-    with (CACHE_DIR / "snitz_physics.csv").open(newline="", encoding="utf-8") as fh:
+    with (data_dir / "snitz_physics.csv").open(newline="", encoding="utf-8") as fh:
         reader = csv.reader(fh)
         _hdr = next(reader)
         for row in reader:
@@ -1000,13 +1121,24 @@ def run_module_3_nonadditive_synergy() -> dict[str, Any]:
     s_ang: list[float] = []
     s_ov: list[float] = []
     s_nmin: list[float] = []
-    with (CACHE_DIR / "snitz_behavior.csv").open(newline="", encoding="utf-8") as fh:
+    raw_total_pairs = 0
+    raw_disjoint_pairs = 0
+    raw_disjoint_buckets: dict[tuple[int, int], list[float]] = collections.defaultdict(list)
+    with (data_dir / "snitz_behavior.csv").open(newline="", encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
-            A = [c.strip() for c in r["StimulusA"].split(",") if c.strip() in phys_z]
-            B = [c.strip() for c in r["StimulusB"].split(",") if c.strip() in phys_z]
+            raw_total_pairs += 1
+            A_raw = [c.strip() for c in r["StimulusA"].split(",") if c.strip()]
+            B_raw = [c.strip() for c in r["StimulusB"].split(",") if c.strip()]
+            y = float(r["Similarity"])
+            if A_raw and B_raw and len(set(A_raw) & set(B_raw)) == 0:
+                raw_disjoint_pairs += 1
+                pair_card = (min(len(A_raw), len(B_raw)), max(len(A_raw), len(B_raw)))
+                raw_disjoint_buckets[pair_card].append(y)
+
+            A = [c for c in A_raw if c in phys_z]
+            B = [c for c in B_raw if c in phys_z]
             if not A or not B:
                 continue
-            y = float(r["Similarity"])
             mpd = 0.0
             for a in A:
                 za = phys_z[a]
@@ -1077,16 +1209,31 @@ def run_module_3_nonadditive_synergy() -> dict[str, Any]:
     lam1 = 0.5 * (tr + disc)
     rank1_frac = lam1 / max(tr, 1e-15)
 
+    # Exact raw-stimulus zero-overlap cardinality buckets from snitz_behavior.csv
+    key_buckets = ((1, 1), (1, 10), (1, 20), (1, 30), (10, 10), (20, 20), (30, 30), (40, 40))
+    cardinality_bucket_stats: dict[str, dict[str, Any]] = {}
+    for k_pair in key_buckets:
+        vals_b = raw_disjoint_buckets.get(k_pair, [])
+        if vals_b:
+            mb, sb = mean_sd(vals_b)
+            cardinality_bucket_stats[f"{k_pair[0]}_{k_pair[1]}"] = {
+                "n_pairs": len(vals_b),
+                "mean_similarity": round(mb, 2),
+                "sd_similarity": round(sb, 2),
+            }
+
     # WT hT1R1/T1R3 (Zhang 2008 Fig 5E): EC50 drops 1.3 mM -> 0.02 mM (65x) at 1 mM IMP!
-    wt_max_syn = max((u / (0.02 + u)) - (u / (1.3 + u)) for u in (0.05, 0.1, 0.16, 0.2, 0.5))
     # Analytical peak super-additive residual at u* = sqrt(EC50_0 * EC50_1) = sqrt(1.3*0.02) = 0.1612 mM:
     u_star = math.sqrt(1.3 * 0.02)
     wt_peak_syn = (u_star / (0.02 + u_star)) - (u_star / (1.3 + u_star))
 
     return {
         "snitz_2013_olfactory_mixtures": {
+            "n_raw_total_pairs": raw_total_pairs,
+            "n_raw_disjoint_pairs": raw_disjoint_pairs,
             "n_total_pairs": len(y_all),
             "n_disjoint_pairs": len(idx_d),
+            "raw_disjoint_cardinality_buckets": cardinality_bucket_stats,
             "all_pairs_additive_pairwise_r": round(r_pair, 4),
             "all_pairs_additive_pairwise_r2": round(r_pair ** 2, 4),
             "all_pairs_additive_pairwise_z": round(z_pair, 2),
@@ -1158,9 +1305,14 @@ def run_module_5_nn_transfer_pilot() -> dict[str, Any]:
                 y = [rg.gauss(0.0, 0.8) for _ in range(d)]
                 dist = math.sqrt(sum((a - b) ** 2 for a, b in zip(x, y)) + 1e-6)
                 if task == "cyclic_transport":
-                    sym = -(dist ** 0.6)
-                    grad = sum(wg[k] * (y[k] - x[k]) for k in range(d))
-                    curl = sum(x[i] * J_true[i][j] * y[j] for i in range(d) for j in range(d))
+                    # Decoupled non-Arm-4 generative benchmark:
+                    #   - non-power-law concave logarithmic radial decay (-1.5 * log1p(dist)),
+                    #   - nonlinear saturating drift (1.5 * tanh(0.6 * w.(y-x))),
+                    #   - radially damped rank-4 rotational field (x^T J_4 y) / (1 + 0.15 * dist).
+                    # None of the three terms belongs to Arm 4's parametric family (-dist^0.55, linear grad, rank-2 curl).
+                    sym = -1.5 * math.log1p(dist)
+                    grad = 1.5 * math.tanh(0.6 * sum(wg[k] * (y[k] - x[k]) for k in range(d)))
+                    curl = sum(x[i] * J_true[i][j] * y[j] for i in range(d) for j in range(d)) / (1.0 + 0.15 * dist)
                     target = sym + grad + curl + rg.gauss(0.0, 0.05)
                 else:
                     target = -dist + rg.gauss(0.0, 0.05)
@@ -1251,7 +1403,7 @@ def run_module_5_nn_transfer_pilot() -> dict[str, Any]:
         Wm = [[rg.gauss(0.0, 0.3) for _ in range(d)] for _ in range(3)]
         g = [0.0] * d
         U = [[rg.gauss(0.0, 0.3) for _ in range(d)] for _ in range(2)]
-        beta = 0.60  # fixed from empirical LANL/Color diminishing-returns exponent!
+        beta = 0.55  # exact empirical LANL/Color optimum from Module 2b (not tuned on synthetic target)
         n_params = 36
         lr = 0.03
         for _ in range(65):
@@ -1294,7 +1446,15 @@ def run_module_5_nn_transfer_pilot() -> dict[str, Any]:
         return mse / len(test_data), n_params
 
     arms = ("arm1_sym_metric", "arm2_tversky_grad", "arm3_std_qk", "arm4_hodge_curl_snowflake")
-    summary: dict[str, Any] = {"params_per_arm": 36, "seeds": [0, 1, 2, 3, 4], "tasks": {}}
+    summary: dict[str, Any] = {
+        "benchmark_scope": "specification_matched_synthetic_benchmark_check",
+        "params_per_arm": 36,
+        "arm4_beta": 0.55,
+        "arm4_beta_source": "empirical_lanl_color_module2b_optimum",
+        "cyclic_transport_generator": "non_arm4_decoupled_log1p_radial_tanh_drift_damped_rank4_curl",
+        "seeds": [0, 1, 2, 3, 4],
+        "tasks": {},
+    }
     for task in ("cyclic_transport", "symmetric_control"):
         res_t: dict[str, Any] = {}
         for arm in arms:
@@ -1305,27 +1465,48 @@ def run_module_5_nn_transfer_pilot() -> dict[str, Any]:
                 mses.append(mse)
             m, s = mean_sd(mses)
             res_t[arm] = {"test_mse_mean": round(m, 4), "test_mse_sd": round(s, 4), "per_seed": [round(x, 4) for x in mses]}
-        # Paired win rate of Arm 4 vs each baseline
+        # Paired win rate & honest MSE ratios of Arm 4 vs ALL baselines (Arm 1, Arm 2, Arm 3)
         a4 = res_t["arm4_hodge_curl_snowflake"]["per_seed"]
-        res_t["arm4_wins_vs_arm3_std_qk"] = sum(1 for x, y in zip(a4, res_t["arm3_std_qk"]["per_seed"]) if x < y)
+        a4_mean = res_t["arm4_hodge_curl_snowflake"]["test_mse_mean"]
+        res_t["arm4_wins_vs_arm1_sym_metric"] = sum(1 for x, y in zip(a4, res_t["arm1_sym_metric"]["per_seed"]) if x < y)
         res_t["arm4_wins_vs_arm2_tversky"] = sum(1 for x, y in zip(a4, res_t["arm2_tversky_grad"]["per_seed"]) if x < y)
+        res_t["arm4_wins_vs_arm3_std_qk"] = sum(1 for x, y in zip(a4, res_t["arm3_std_qk"]["per_seed"]) if x < y)
+        res_t["arm4_mse_ratio_vs_all_baselines"] = {
+            "arm1_over_arm4": round(res_t["arm1_sym_metric"]["test_mse_mean"] / max(a4_mean, 1e-12), 4),
+            "arm2_over_arm4": round(res_t["arm2_tversky_grad"]["test_mse_mean"] / max(a4_mean, 1e-12), 4),
+            "arm3_over_arm4": round(res_t["arm3_std_qk"]["test_mse_mean"] / max(a4_mean, 1e-12), 4),
+        }
         summary["tasks"][task] = res_t
     return summary
 
 
-def main() -> int:
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Inverse-Psychophysics Empirical Residual Probe (CPU-only).")
+    parser.add_argument(
+        "--data-dir",
+        type=Path,
+        default=None,
+        help="Directory containing pinned psychophysics datasets (default: $PSYCHOPHYSICS_DATA_DIR or ./data)",
+    )
+    parser.add_argument(
+        "--allow-download",
+        action="store_true",
+        help="Allow downloading missing open-licensed datasets before fail-closed SHA-256 verification",
+    )
+    args = parser.parse_args(argv)
+
     t0 = time.monotonic()
-    receipts = ensure_data()
-    m2a = run_module_2a_quasimetric()
-    m2b = run_module_2b_lanl_color()
-    m14 = run_modules_1_and_4_keller()
-    m3 = run_module_3_nonadditive_synergy()
+    data_dir = resolve_data_dir(args.data_dir)
+    receipts = ensure_data(data_dir, allow_download=bool(args.allow_download))
+    m2a = run_module_2a_quasimetric(data_dir)
+    m2b = run_module_2b_lanl_color(data_dir)
+    m14 = run_modules_1_and_4_keller(data_dir)
+    m3 = run_module_3_nonadditive_synergy(data_dir)
     m5 = run_module_5_nn_transfer_pilot()
     elapsed = round(time.monotonic() - t0, 2)
 
-    payload = {
-        "schema": "aletheia.inverse_psychophysics_residual.v1",
-        "elapsed_sec": elapsed,
+    payload = _sanitize_json_value({
+        "schema": "aletheia.inverse_psychophysics_residual.v2",
         "dataset_receipts": receipts,
         "axiom1_hyperbolic": m14["axiom1_hyperbolic_keller2016"],
         "axiom2a_quasimetric_hodge_curl": m2a,
@@ -1333,8 +1514,8 @@ def main() -> int:
         "axiom3_nonadditive_synergy": m3,
         "axiom4_structural_discontinuities": m14["axiom4_bilipschitz_keller2016"],
         "module5_nn_transfer_cpu_pilot": m5,
-    }
-    OUT_JSON.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    })
+    OUT_JSON.write_text(json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
 
     # Concise stdout summary
     r57 = m2a["rothkopf_1957"]
@@ -1349,13 +1530,15 @@ def main() -> int:
     print(
         f"[Ax2a Hodge Curl Rothkopf57] asym={r57['asym_ratio_F']} | grad={r57['grad_var_pct']}% curl={r57['curl_var_pct']}% | "
         f"vs Tversky+Bin z={r57['curl_vs_tversky_bin_null']['z']} | post-LogTversky chi2/df={r57['nonlinear_logistic_tversky_mle']['chi2_per_df']} "
-        f"(z={r57['nonlinear_logistic_tversky_mle']['z_chi2']}) | Z rank-2 symplectic z={r57['post_logtv_Z_rank2_symplectic']['z_score']} | "
+        f"(WH z={r57['nonlinear_logistic_tversky_mle']['z_chi2']}, log10p={r57['nonlinear_logistic_tversky_mle']['exact_chi2_log10_p']}) | "
+        f"Z rank-2 symplectic z={r57['post_logtv_Z_rank2_symplectic']['z_score']} | "
         f"iso-dur H(B,L,V)={r57['iso_duration_witness_BLV']['H_signed_3cycle']:+.3f}"
     )
     print(
         f"[Ax2a Hodge Curl Wish67]     asym={w67['asym_ratio_F']} | grad={w67['grad_var_pct']}% curl={w67['curl_var_pct']}% | "
         f"vs Tversky+Bin z={w67['curl_vs_tversky_bin_null']['z']} | post-LogTversky chi2/df={w67['nonlinear_logistic_tversky_mle']['chi2_per_df']} "
-        f"(z={w67['nonlinear_logistic_tversky_mle']['z_chi2']}) | raw rank-2 z={w67['raw_curl_rank2_symplectic']['z_score']}"
+        f"(WH z={w67['nonlinear_logistic_tversky_mle']['z_chi2']}, log10p={w67['nonlinear_logistic_tversky_mle']['exact_chi2_log10_p']}) | "
+        f"raw rank-2 z={w67['raw_curl_rank2_symplectic']['z_score']}"
     )
     print(
         f"[Ax2b Non-Riem LANL Color]  n={m2b['total_human_trials']} trials | beta=1 NLL={m2b['riemannian_beta1_nll']} vs "
@@ -1364,9 +1547,11 @@ def main() -> int:
     )
     sn = m3["snitz_2013_olfactory_mixtures"]
     um = m3["umami_t1r1_t1r3_zhang2008_yamaguchi1967"]
+    bk = sn["raw_disjoint_cardinality_buckets"]
     print(
         f"[Ax3 Non-Add Snitz2013]     additive R^2={sn['all_pairs_additive_pairwise_r2']} vs non-add angle R^2={sn['all_pairs_nonadd_centroid_angle_r2']} "
-        f"({sn['r2_gain_ratio_nonadd_over_additive']}x); disjoint min-size r={sn['disjoint_only_min_size_convergence_r']} (z={sn['disjoint_only_min_size_convergence_z']})"
+        f"({sn['r2_gain_ratio_nonadd_over_additive']}x); disjoint min-size r={sn['disjoint_only_min_size_convergence_r']} (z={sn['disjoint_only_min_size_convergence_z']}); "
+        f"raw disjoint buckets (1,1)={bk['1_1']['mean_similarity']} (1,20)={bk['1_20']['mean_similarity']} (30,30)={bk['30_30']['mean_similarity']}"
     )
     print(
         f"[Ax3 Umami T1R1/T1R3]       WT EC50 1.3->0.02 mM (65x), peak super-add={um['wt_peak_superadditive_residual_at_u_star']} "
@@ -1381,13 +1566,16 @@ def main() -> int:
     ct = m5["tasks"]["cyclic_transport"]
     sc = m5["tasks"]["symmetric_control"]
     print(
-        f"[Mod5 NN Transfer 36p 5sd]  Cyclic MSE: Arm1(Sym)={ct['arm1_sym_metric']['test_mse_mean']}, "
+        f"[Mod5 SynthCheck 36p 5sd]   Cyclic MSE (decoupled, beta=0.55): Arm1(Sym)={ct['arm1_sym_metric']['test_mse_mean']}, "
         f"Arm2(Tversky)={ct['arm2_tversky_grad']['test_mse_mean']}, Arm3(StdQK)={ct['arm3_std_qk']['test_mse_mean']}, "
-        f"Arm4(HodgeCurl+Snow)={ct['arm4_hodge_curl_snowflake']['test_mse_mean']} (wins={ct['arm4_wins_vs_arm3_std_qk']}/5 vs QK, {ct['arm4_wins_vs_arm2_tversky']}/5 vs Tversky)"
+        f"Arm4(HodgeCurl+Snow)={ct['arm4_hodge_curl_snowflake']['test_mse_mean']} "
+        f"(wins={ct['arm4_wins_vs_arm1_sym_metric']}/5 vs Sym, {ct['arm4_wins_vs_arm2_tversky']}/5 vs Tversky, {ct['arm4_wins_vs_arm3_std_qk']}/5 vs QK)"
     )
     print(
         f"[Mod5 Sym Control 36p 5sd]  SymMSE: Arm1={sc['arm1_sym_metric']['test_mse_mean']}, "
-        f"Arm3(StdQK)={sc['arm3_std_qk']['test_mse_mean']}, Arm4(HodgeCurl+Snow)={sc['arm4_hodge_curl_snowflake']['test_mse_mean']}"
+        f"Arm2={sc['arm2_tversky_grad']['test_mse_mean']}, Arm3(StdQK)={sc['arm3_std_qk']['test_mse_mean']}, "
+        f"Arm4(HodgeCurl+Snow)={sc['arm4_hodge_curl_snowflake']['test_mse_mean']} "
+        f"(wins={sc['arm4_wins_vs_arm1_sym_metric']}/5 vs Sym, {sc['arm4_wins_vs_arm2_tversky']}/5 vs Tversky, {sc['arm4_wins_vs_arm3_std_qk']}/5 vs QK)"
     )
     print(f"Results written to {OUT_JSON}")
     return 0

@@ -1,6 +1,6 @@
 # Dec-04 Pure-`Init` Lean `4.36.0` Formal Governance & Minimum-Jerk Packages
 
-> **Status:** `[PRE-AUDIT / TEAM-OPEN]` — Three standalone Pure-`Init` Lean `4.36.0` formal proof packages (`30` theorems here + `25` in `dec04_inverse_psychophysics` = `55` total public theorems [`49` domain theorems + `6` `listSum` lemmas], `0` external Lake packages, `0` `Classical.choice`, `0` `sorry`/`axiom`/`native_decide`, `leanchecker --fresh RC=0`).
+> **Status:** `[PRE-AUDIT / TEAM-OPEN]` — Three standalone Pure-`Init` Lean `4.36.0` formal proof packages (`30` theorems here + `25` in `dec04_inverse_psychophysics` = `55` total public theorems [`48` domain theorems + `7` `listSum_*` lemmas], `0` external Lake packages, `0` `Classical.choice`, `0` `sorry`/`axiom`/`native_decide`, `leanchecker --fresh RC=0`).
 
 ## Packages Included
 

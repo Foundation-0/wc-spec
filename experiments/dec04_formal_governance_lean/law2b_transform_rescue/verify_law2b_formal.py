@@ -4,14 +4,17 @@
 Pure-Init Lean 4.36.0 Formal Proof (`Law2bTransformRescue.lean`).
 
 Independently verifies:
-  1. Nested-comment, string-literal, and char-literal aware Lean 4 static audit of
+  1. Nested-comment, string-literal, interpolated-string (`s!"{...}"` / `ident!"{...}"`),
+     raw-string (`r"..."` / `r#"..."#`), and char-literal aware Lean 4 static audit of
      `Law2bTransformRescue.lean`:
        - Zero `import` statements (pure `Init` only; zero Mathlib/Lean meta imports),
-       - Zero forbidden tokens (`sorry`, `admit`, `axiom`, `unsafe`, `native_decide`,
-         `grind`, `Grind.BVDecide`, `set_option`, `opaque`, `elab`, `syntax`, `run_cmd`,
-         `addDecl`, `attribute`, `instance`, `export`, `simp`, `dsimp`, `decide`,
-         `protected`, `variable`, `include`),
-       - Exact theorem set equality against `EXPECTED_THEOREMS` (11 public theorems,
+       - Zero forbidden tokens (`sorry`, `admit`, `axiom`, `unsafe`, `partial`,
+         `native_decide`, `funext`, `grind`, `Grind.BVDecide`, `Classical.choice`,
+         `set_option`, `opaque`, `elab`, `syntax`, `macro`, `run_cmd`, `addDecl`,
+         `attribute`, `instance`, `export`, `simp`, `dsimp`, `decide`, `protected`,
+         `variable`, `include`, `open`),
+       - Exact theorem set AND statement-signature pinning against
+         `EXPECTED_THEOREM_SIGNATURES` (11 public theorems, non-trivial signatures,
          unique definitions, zero semicolon-chained declarations).
   2. Strict declarative `lakefile.toml`, `lean-toolchain` (`leanprover/lean4:v4.36.0`),
      and `lake-manifest.json` (`packages == []`, zero external deps, zero `moreLeanArgs`
@@ -30,14 +33,18 @@ Independently verifies:
        - Coupled multi-part probe (`testedDof >= 2`) lifts scope restriction cleanly,
        - All 5 `TransformKind` families (`CoordinateOrGaugeSplit`, `HigherOrderDerivative`,
          `ScaleOrKrylovThreshold`, `MultiPartCoupling`, `DualOrPreconditioner`) rescue cleanly.
-  4. Live Lean 4.36.0 native kernel replay (`--live-lean`):
+  4. Live Lean 4.36.0 native kernel replay (`--live-lean`) in an isolated temporary
+     build directory (leaving zero `.lake/` artifacts in the repository):
        - Verifies `lean --version` matches `version 4.36.0,`,
        - Runs `lake build` cleanly,
        - Runs `leanchecker --fresh Law2bTransformRescue` (`RC=0`),
        - Runs live `#print axioms` on EVERY theorem in `EXPECTED_THEOREMS` and asserts
          literally `[]` (zero axioms — zero `Classical.choice`, zero `propext`,
          zero `Quot.sound`).
-  5. Built-in R5 adversarial self-test (`--self-test`) verifying must-fail controls.
+  5. Built-in R5 adversarial self-test (`--self-test`, additive with `verify_study` /
+     `--live-lean`; use `--self-test-only` for fast standalone self-test) verifying
+     must-fail controls including trivial `: True` signature substitution and
+     interpolated-string `{sorry}` / `{axiom}` smuggling.
 
 Stdlib-only, zero bare asserts, LF-only, R4-parity safe across `-I -B`, `-I -O -B`,
 and `-I -B -W error`.
@@ -79,17 +86,115 @@ EXPECTED_THEOREMS: tuple[str, ...] = (
     "Law2bTransformRescue.law2b_non_vacuity_witness",
 )
 
+EXPECTED_THEOREM_SIGNATURES: dict[str, str] = {
+    "Law2bTransformRescue.no_direct_premature_close": (
+        "(fm : FailureMode) (act : PursuitAction) (scope : ClosureScope) "
+        "(hstep : Step (.InitialMiss .PromisingOrPartial fm) act (.ClosedFalsifiedHonest scope)) "
+        "(hpol : Law2bCompliant act) : False"
+    ),
+    "Law2bTransformRescue.no_premature_close": (
+        "(fm : FailureMode) (acts : List PursuitAction) (scope : ClosureScope) "
+        "(htr : Law2bTrace (.InitialMiss .PromisingOrPartial fm) acts (.ClosedFalsifiedHonest scope)) : "
+        "PassedThroughRescueOrObstruction acts ∧ ∃ pre post sMid, acts = pre ++ post ∧ "
+        "Law2bTrace (.InitialMiss .PromisingOrPartial fm) pre sMid ∧ "
+        "Law2bTrace sMid post (.ClosedFalsifiedHonest scope) ∧ "
+        "((∃ k, sMid = .TransformRescueAttempted k) ∨ (∃ c, sMid = .ObstructionProved c ∧ c.isValid))"
+    ),
+    "Law2bTransformRescue.no_premature_close_from_active": (
+        "(fm : FailureMode) (rest : List PursuitAction) (scope : ClosureScope) "
+        "(htr : Law2bTrace .ActivePursuit (.ObserveInitialMiss .PromisingOrPartial fm :: rest) "
+        "(.ClosedFalsifiedHonest scope)) : "
+        "PassedThroughRescueOrObstruction (.ObserveInitialMiss .PromisingOrPartial fm :: rest)"
+    ),
+    "Law2bTransformRescue.unconstrained_permits_premature_close": (
+        "(fm : FailureMode) (scope : ClosureScope) : "
+        "UnconstrainedTrace (.InitialMiss .PromisingOrPartial fm) [.PrematureDismissal scope] "
+        "(.ClosedFalsifiedHonest scope) ∧ ¬ PassedThroughRescueOrObstruction [.PrematureDismissal scope]"
+    ),
+    "Law2bTransformRescue.transform_unlock_preserves_honesty": (
+        "(fm : FailureMode) (kind : TransformKind) (sys : SystemComplexity) (scope : ClosureScope) "
+        "(hscope : scopeAllowedWithoutObstruction sys scope) : "
+        "Law2bTrace (.TransformRescueAttempted kind) [.CloseAfterFailedRescue sys scope] "
+        "(.ClosedFalsifiedHonest scope) ∧ "
+        "Law2bTrace (.InitialMiss .PromisingOrPartial fm) "
+        "[.AttemptTransformRescue kind, .CloseAfterFailedRescue sys scope] "
+        "(.ClosedFalsifiedHonest scope) ∧ "
+        "Law2bTrace (.TransformRescueAttempted kind) [.CloseAfterFailedRescue sys .SimplifiedModelScope] "
+        "(.ClosedFalsifiedHonest .SimplifiedModelScope)"
+    ),
+    "Law2bTransformRescue.obstruction_enables_full_honest_close": (
+        "(sig : SignalStrength) (fm : FailureMode) (cert : ObstructionCert) (hval : cert.isValid) : "
+        "Law2bTrace (.ObstructionProved cert) [.CloseAfterObstruction cert .FullSystemImpossibility] "
+        "(.ClosedFalsifiedHonest .FullSystemImpossibility) ∧ "
+        "Law2bTrace (.InitialMiss sig fm) "
+        "[.ProveObstruction cert, .CloseAfterObstruction cert .FullSystemImpossibility] "
+        "(.ClosedFalsifiedHonest .FullSystemImpossibility)"
+    ),
+    "Law2bTransformRescue.oversimplification_action_requires_simplified_scope": (
+        "(sys : SystemComplexity) (scope : ClosureScope) "
+        "(hmulti : isMultiPartSystem sys = true) (hdof : isOneDofAblation sys = true) "
+        "(hscope : scopeAllowedWithoutObstruction sys scope) : "
+        "scope = .SimplifiedModelScope ∧ scope ≠ .FullSystemImpossibility"
+    ),
+    "Law2bTransformRescue.oversimplification_guard": (
+        "(s : PursuitState) (acts : List PursuitAction) (sys : SystemComplexity) "
+        "(hnot : NotClosedOrObstructed s) (hmulti : isMultiPartSystem sys = true) "
+        "(hdof : isOneDofAblation sys = true) (honly : OnlyTestedSystem sys acts) "
+        "(hnoObs : ¬ HasValidObstructionProof acts) : "
+        "¬ Law2bTrace s acts (.ClosedFalsifiedHonest .FullSystemImpossibility)"
+    ),
+    "Law2bTransformRescue.multipart_coupling_lifts_scope_restriction": (
+        "(sys : SystemComplexity) (hnotOne : isOneDofAblation sys = false) : "
+        "isOversimplifiedSlice sys = false ∧ "
+        "Law2bTrace (.TransformRescueAttempted .MultiPartCoupling) "
+        "[.CloseAfterFailedRescue sys .FullSystemImpossibility] "
+        "(.ClosedFalsifiedHonest .FullSystemImpossibility)"
+    ),
+    "Law2bTransformRescue.all_five_transform_kinds_enable_rescue": (
+        "(fm : FailureMode) (kind : TransformKind) : "
+        "Law2bTrace (.InitialMiss .PromisingOrPartial fm) "
+        "[.AttemptTransformRescue kind, .ConfirmRescuePass kind] (.RescuedPass kind)"
+    ),
+    "Law2bTransformRescue.law2b_non_vacuity_witness": (
+        ": Law2bTrace .ActivePursuit [.ObserveInitialMiss .PromisingOrPartial .OrderLag, "
+        ".AttemptTransformRescue .HigherOrderDerivative, .ConfirmRescuePass .HigherOrderDerivative] "
+        "(.RescuedPass .HigherOrderDerivative) ∧ "
+        "Law2bTrace (.InitialMiss .PromisingOrPartial .IsolatedAblationOversimplification) "
+        "[.AttemptTransformRescue .MultiPartCoupling, .ConfirmRescuePass .MultiPartCoupling] "
+        "(.RescuedPass .MultiPartCoupling) ∧ "
+        "Law2bTrace (.InitialMiss .PromisingOrPartial .HardStructuralWall) "
+        "[.ProveObstruction witnessHardObstruction, "
+        ".CloseAfterObstruction witnessHardObstruction .FullSystemImpossibility] "
+        "(.ClosedFalsifiedHonest .FullSystemImpossibility) ∧ "
+        "Law2bTrace (.InitialMiss .PromisingOrPartial .IsolatedAblationOversimplification) "
+        "[.AttemptTransformRescue .CoordinateOrGaugeSplit, "
+        ".CloseAfterFailedRescue witnessBioOversimplified .SimplifiedModelScope] "
+        "(.ClosedFalsifiedHonest .SimplifiedModelScope) ∧ "
+        "isOversimplifiedSlice witnessBioOversimplified = true ∧ "
+        "isOversimplifiedSlice witnessBioCoupled = false ∧ "
+        "UnconstrainedTrace (.InitialMiss .PromisingOrPartial .CoordinateMismatch) "
+        "[.PrematureDismissal .FullSystemImpossibility] "
+        "(.ClosedFalsifiedHonest .FullSystemImpossibility) ∧ "
+        "Law2bTrace (.InitialMiss .NoSignal .HardStructuralWall) "
+        "[.CloseNoSignal witnessBioOversimplified .SimplifiedModelScope] "
+        "(.ClosedFalsifiedHonest .SimplifiedModelScope)"
+    ),
+}
+
 FORBIDDEN_LEAN_KEYWORDS: frozenset[str] = frozenset({
     "sorry",
     "admit",
     "axiom",
     "unsafe",
+    "partial",
     "native_decide",
+    "funext",
     "grind",
     "set_option",
     "opaque",
     "elab",
     "syntax",
+    "macro",
     "run_cmd",
     "addDecl",
     "attribute",
@@ -102,6 +207,7 @@ FORBIDDEN_LEAN_KEYWORDS: frozenset[str] = frozenset({
     "protected",
     "variable",
     "include",
+    "open",
 })
 
 ALLOWED_LAKEFILE_KEYS: frozenset[str] = frozenset({"name", "defaultTargets", "lean_lib"})
@@ -149,14 +255,41 @@ def read_regular_bytes(path: Path, max_bytes: int = MAX_FILE_BYTES) -> bytes:
 
 
 def strip_lean_comments_and_literals(src: str) -> str:
-    """Nested-comment, string-literal, raw-string, and char-literal aware Lean 4 stripper."""
+    """Nested-comment, raw-string, char-literal, and `s!"{...}"`/`ident!"{...}"`
+    interpolation-aware Lean 4 lexer/stripper."""
     out: list[str] = []
     n = len(src)
     i = 0
     block_depth = 0
+    stack: list[tuple[str, int | None]] = [("code", None)]
+
     while i < n:
         ch = src[i]
         nxt = src[i + 1] if i + 1 < n else ""
+        mode, bdepth = stack[-1]
+
+        if mode == "interp_str":
+            if ch == "\\":
+                out.append(" ")
+                i += 1
+                if i < n:
+                    out.append("\n" if src[i] == "\n" else " ")
+                    i += 1
+                continue
+            if ch == "{":
+                out.append("{")
+                stack.append(("code", 1))
+                i += 1
+                continue
+            if ch == '"':
+                out.append(" ")
+                stack.pop()
+                i += 1
+                continue
+            out.append("\n" if ch == "\n" else " ")
+            i += 1
+            continue
+
         if block_depth > 0:
             if ch == "/" and nxt == "-":
                 block_depth += 1
@@ -186,7 +319,22 @@ def strip_lean_comments_and_literals(src: str) -> str:
                 i += 1
             continue
 
-        if ch == "r" and (i == 0 or not (src[i - 1].isalnum() or src[i - 1] == "_")):
+        if bdepth is not None:
+            if ch == "{":
+                stack[-1] = ("code", bdepth + 1)
+                out.append("{")
+                i += 1
+                continue
+            if ch == "}":
+                if bdepth == 1:
+                    stack.pop()
+                else:
+                    stack[-1] = ("code", bdepth - 1)
+                out.append("}")
+                i += 1
+                continue
+
+        if ch == "r" and (i == 0 or not (src[i - 1].isalnum() or src[i - 1] in "_'")):
             j = i + 1
             hashes = 0
             while j < n and src[j] == "#":
@@ -207,6 +355,20 @@ def strip_lean_comments_and_literals(src: str) -> str:
                     i += 1
                 need(found, "UNTERMINATED_RAW_STRING", "unterminated Lean raw string literal")
                 continue
+
+        if (ch.isalpha() or ch == "_") and (i == 0 or not (src[i - 1].isalnum() or src[i - 1] in "_'")):
+            j = i + 1
+            while j < n and (src[j].isalnum() or src[j] in "_'"):
+                j += 1
+            if j < n and src[j] == "!":
+                k = j + 1
+                while k < n and src[k] in " \t":
+                    k += 1
+                if k < n and src[k] == '"':
+                    out.extend(" " for _ in range(k - i + 1))
+                    stack.append(("interp_str", None))
+                    i = k + 1
+                    continue
 
         if ch == '"':
             out.append(" ")
@@ -232,8 +394,8 @@ def strip_lean_comments_and_literals(src: str) -> str:
             continue
 
         if ch == "'" and (i == 0 or not (src[i - 1].isalnum() or src[i - 1] in "_'")):
-            if i + 2 < n and src[i + 1] == "\\":
-                j = i + 2
+            if i + 3 < n and src[i + 1] == "\\":
+                j = i + 3
                 while j < n and src[j] != "'" and src[j] != "\n":
                     j += 1
                 if j < n and src[j] == "'":
@@ -249,7 +411,53 @@ def strip_lean_comments_and_literals(src: str) -> str:
         i += 1
 
     need(block_depth == 0, "UNCLOSED_BLOCK_COMMENT", "unclosed /- ... -/ block comment in Lean source")
+    need(len(stack) == 1, "UNTERMINATED_INTERP_STRING", "unterminated Lean interpolated string literal")
     return "".join(out)
+
+
+def _extract_public_theorem_signatures(cleaned: str) -> dict[str, str]:
+    """Extract whitespace-normalized signatures (between theorem name and top-level `:=`)."""
+    sigs: dict[str, str] = {}
+    n = len(cleaned)
+    for m in _PUBLIC_THM_RE.finditer(cleaned):
+        name = m.group(1)
+        need(name not in sigs, "DUPLICATE_THEOREM", f"duplicate public theorem name: {name}")
+        pos = m.end()
+        depth = 0
+        end_pos: int | None = None
+        while pos < n:
+            c = cleaned[pos]
+            if c in "({[⟨":
+                depth += 1
+            elif c in ")}]⟩":
+                depth = max(0, depth - 1)
+            elif depth == 0 and cleaned.startswith(":=", pos):
+                end_pos = pos
+                break
+            pos += 1
+        need(end_pos is not None, "THEOREM_MISSING_ASSIGN", f"theorem {name} missing top-level ':='")
+        norm_sig = " ".join(cleaned[m.end():end_pos].split())
+        sigs[name] = norm_sig
+    return sigs
+
+
+def _is_trivial_true_return(norm_sig: str) -> bool:
+    """Return True if the top-level return type after the final depth-0 `:` is trivially `True`."""
+    depth = 0
+    last_colon = -1
+    for idx, ch in enumerate(norm_sig):
+        if ch in "({[⟨":
+            depth += 1
+        elif ch in ")}]⟩":
+            depth = max(0, depth - 1)
+        elif depth == 0 and ch == ":":
+            last_colon = idx
+    if last_colon < 0:
+        return False
+    ret = norm_sig[last_colon + 1:].strip()
+    while ret.startswith("(") and ret.endswith(")"):
+        ret = ret[1:-1].strip()
+    return ret in ("True", "_root_.True")
 
 
 _IDENT_RE = re.compile(r"\b[A-Za-z_][A-Za-z0-9_']*\b")
@@ -295,11 +503,28 @@ def audit_lean_source(src: str, *, expected_namespace: str = "Law2bTransformResc
         f"theorem set mismatch: missing={sorted(set(EXPECTED_THEOREMS) - set(qualified))}, extra={sorted(set(qualified) - set(EXPECTED_THEOREMS))}",
     )
 
+    extracted_sigs = _extract_public_theorem_signatures(cleaned)
+    for full_name in EXPECTED_THEOREMS:
+        short_name = full_name.split(".", 1)[1]
+        got_sig = extracted_sigs.get(short_name, "")
+        need(
+            not _is_trivial_true_return(got_sig),
+            "TRIVIAL_THEOREM_SIGNATURE",
+            f"theorem {full_name} has trivial ': True' return signature",
+        )
+        expected_sig = EXPECTED_THEOREM_SIGNATURES[full_name]
+        need(
+            got_sig == expected_sig,
+            "THEOREM_SIGNATURE_MISMATCH",
+            f"signature mismatch for {full_name}: got={got_sig!r}",
+        )
+
     return {
         "namespace": expected_namespace,
         "public_theorem_count": len(qualified),
         "private_lemma_count": len(private_names),
         "public_theorems": qualified,
+        "signatures_pinned": len(EXPECTED_THEOREM_SIGNATURES),
         "forbidden_keyword_count": 0,
     }
 
@@ -480,7 +705,9 @@ def _find_lean_bin_dir() -> Path:
 
 
 def run_live_lean_replay(study_dir: Path) -> dict[str, Any]:
-    """Execute live Lean 4.36.0 build, `leanchecker --fresh`, and `#print axioms` check."""
+    """Execute live Lean 4.36.0 build, `leanchecker --fresh`, and `#print axioms` in an
+    isolated temporary directory so zero `.lake/` build artifacts are left in `study_dir`.
+    """
     lean_bin = _find_lean_bin_dir()
     env = dict(os.environ)
     env["PATH"] = f"{lean_bin}:{env.get('PATH', '')}"
@@ -490,36 +717,47 @@ def run_live_lean_replay(study_dir: Path) -> dict[str, Any]:
     ver_line = ver_cp.stdout.strip().splitlines()[0] if ver_cp.stdout.strip() else ""
     need(EXPECTED_LEAN_VERSION_TOKEN in ver_line, "LEAN_VERSION_MISMATCH", f"expected {EXPECTED_LEAN_VERSION_TOKEN!r}, got {ver_line!r}")
 
-    build_cp = subprocess.run([str(lean_bin / "lake"), "build"], cwd=str(study_dir), capture_output=True, text=True, env=env, timeout=120)
-    need(build_cp.returncode == 0, "LAKE_BUILD_FAIL", f"lake build failed: {build_cp.stdout}\n{build_cp.stderr}")
+    lean_files = sorted(p.name for p in study_dir.glob("*.lean"))
+    need(lean_files == ["Law2bTransformRescue.lean"], "UNEXPECTED_LEAN_FILES", f"unexpected Lean files in study_dir: {lean_files!r}")
 
-    libdir_cp = subprocess.run([str(lean_bin / "lean"), "--print-libdir"], capture_output=True, text=True, env=env, timeout=30)
-    need(libdir_cp.returncode == 0, "LEAN_LIBDIR_FAIL", "lean --print-libdir failed")
-    lean_path = f"{study_dir / '.lake' / 'build' / 'lib' / 'lean'}:{libdir_cp.stdout.strip()}"
-    check_env = dict(env)
-    check_env["LEAN_PATH"] = lean_path
+    with tempfile.TemporaryDirectory(prefix="law2b_live_") as tmp_dir:
+        work_dir = Path(tmp_dir)
+        for fname in ("Law2bTransformRescue.lean", "lakefile.toml", "lean-toolchain", "lake-manifest.json"):
+            src_path = study_dir / fname
+            if fname == "lake-manifest.json" and not src_path.exists():
+                continue
+            (work_dir / fname).write_bytes(read_regular_bytes(src_path))
 
-    lc_cp = subprocess.run(
-        [str(lean_bin / "leanchecker"), "--fresh", "Law2bTransformRescue"],
-        cwd=str(study_dir),
-        capture_output=True,
-        text=True,
-        env=check_env,
-        timeout=120,
-    )
-    need(lc_cp.returncode == 0, "LEANCHECKER_FAIL", f"leanchecker --fresh failed (rc={lc_cp.returncode}): {lc_cp.stdout}\n{lc_cp.stderr}")
+        build_cp = subprocess.run([str(lean_bin / "lake"), "build"], cwd=str(work_dir), capture_output=True, text=True, env=env, timeout=120)
+        need(build_cp.returncode == 0, "LAKE_BUILD_FAIL", f"lake build failed: {build_cp.stdout}\n{build_cp.stderr}")
 
-    axiom_script = "import Law2bTransformRescue\n" + "".join(f"#print axioms {t}\n" for t in EXPECTED_THEOREMS)
-    ax_cp = subprocess.run(
-        [str(lean_bin / "lean"), "--stdin"],
-        input=axiom_script,
-        cwd=str(study_dir),
-        capture_output=True,
-        text=True,
-        env=check_env,
-        timeout=60,
-    )
-    need(ax_cp.returncode == 0, "AXIOM_CHECK_RC", f"lean #print axioms failed: {ax_cp.stderr}")
+        libdir_cp = subprocess.run([str(lean_bin / "lean"), "--print-libdir"], capture_output=True, text=True, env=env, timeout=30)
+        need(libdir_cp.returncode == 0, "LEAN_LIBDIR_FAIL", "lean --print-libdir failed")
+        lean_path = f"{work_dir / '.lake' / 'build' / 'lib' / 'lean'}:{libdir_cp.stdout.strip()}"
+        check_env = dict(env)
+        check_env["LEAN_PATH"] = lean_path
+
+        lc_cp = subprocess.run(
+            [str(lean_bin / "leanchecker"), "--fresh", "Law2bTransformRescue"],
+            cwd=str(work_dir),
+            capture_output=True,
+            text=True,
+            env=check_env,
+            timeout=120,
+        )
+        need(lc_cp.returncode == 0, "LEANCHECKER_FAIL", f"leanchecker --fresh failed (rc={lc_cp.returncode}): {lc_cp.stdout}\n{lc_cp.stderr}")
+
+        axiom_script = "import Law2bTransformRescue\n" + "".join(f"#print axioms {t}\n" for t in EXPECTED_THEOREMS)
+        ax_cp = subprocess.run(
+            [str(lean_bin / "lean"), "--stdin"],
+            input=axiom_script,
+            cwd=str(work_dir),
+            capture_output=True,
+            text=True,
+            env=check_env,
+            timeout=60,
+        )
+        need(ax_cp.returncode == 0, "AXIOM_CHECK_RC", f"lean #print axioms failed: {ax_cp.stderr}")
 
     axiom_map: dict[str, list[str]] = {}
     for line in ax_cp.stdout.splitlines():
@@ -545,6 +783,7 @@ def run_live_lean_replay(study_dir: Path) -> dict[str, Any]:
 
     return {
         "lean_version": ver_line,
+        "isolated_temp_build": True,
         "lake_build_rc": build_cp.returncode,
         "leanchecker_fresh_rc": lc_cp.returncode,
         "theorems_verified": len(EXPECTED_THEOREMS),
@@ -558,21 +797,46 @@ def run_self_test() -> dict[str, Any]:
     clean_dummy = (
         "/- outer /- nested sorry axiom decide -/ comment -/\n"
         "namespace Law2bTransformRescue\n"
-        + "\n".join(f"theorem {t.split('.', 1)[1]} : True := True.intro" for t in EXPECTED_THEOREMS)
+        'def _benignRaw : String := r#"sorry axiom import"#\n'
+        "def _benignChar : Char := '\\''\n"
+        'def _benignInterp (n : Nat) : String := s!"sorry_in_text {n}"\n'
+        + "\n".join(
+            f"theorem {t.split('.', 1)[1]} {EXPECTED_THEOREM_SIGNATURES[t]} := by rfl"
+            for t in EXPECTED_THEOREMS
+        )
         + "\nend Law2bTransformRescue\n"
     )
     ok_res = audit_lean_source(clean_dummy)
     need(ok_res["public_theorem_count"] == len(EXPECTED_THEOREMS), "ST_POS_FAIL", "positive control failed")
+    need(ok_res["signatures_pinned"] == len(EXPECTED_THEOREMS), "ST_POS_SIG_FAIL", "signature count mismatch")
+
+    trivial_true_src = (
+        "namespace Law2bTransformRescue\n"
+        + "\n".join(f"theorem {t.split('.', 1)[1]} : True := True.intro" for t in EXPECTED_THEOREMS)
+        + "\nend Law2bTransformRescue\n"
+    )
+    weakened_sig_src = clean_dummy.replace(
+        "theorem no_direct_premature_close (fm : FailureMode)",
+        "theorem no_direct_premature_close (fm : FailureMode) (hFalse : False)",
+        1,
+    )
 
     neg_cases: list[tuple[str, str, str]] = [
-        ("sorry_leak", clean_dummy.replace("True.intro", "sorry", 1), "FORBIDDEN_LEAN_KEYWORDS"),
+        ("trivial_true_sig", trivial_true_src, "TRIVIAL_THEOREM_SIGNATURE"),
+        ("weakened_sig", weakened_sig_src, "THEOREM_SIGNATURE_MISMATCH"),
+        ("sorry_leak", clean_dummy.replace(":= by rfl", ":= sorry", 1), "FORBIDDEN_LEAN_KEYWORDS"),
         ("axiom_leak", "axiom fake : False\n" + clean_dummy, "FORBIDDEN_LEAN_KEYWORDS"),
         ("import_leak", "import Mathlib\n" + clean_dummy, "FORBIDDEN_LEAN_KEYWORDS"),
-        ("decide_leak", clean_dummy.replace("True.intro", "by decide", 1), "FORBIDDEN_LEAN_KEYWORDS"),
+        ("decide_leak", clean_dummy.replace(":= by rfl", ":= by decide", 1), "FORBIDDEN_LEAN_KEYWORDS"),
+        ("interp_sorry_leak", clean_dummy + '\ndef _s := s!"ok {sorry}"\n', "FORBIDDEN_LEAN_KEYWORDS"),
+        ("interp_axiom_leak", clean_dummy + '\ndef _m := m!"ok {axiom}"\n', "FORBIDDEN_LEAN_KEYWORDS"),
+        ("nested_interp_sorry", clean_dummy + '\ndef _n := s!"a { s!"b {sorry}" }"\n', "FORBIDDEN_LEAN_KEYWORDS"),
+        ("escaped_char_smuggle", clean_dummy + "\ndef _q := '\\''\ndef _bad := sorry\n", "FORBIDDEN_LEAN_KEYWORDS"),
         ("attr_leak", "@[simp]\n" + clean_dummy, "FORBIDDEN_ATTRIBUTE"),
         ("semicolon_thm", clean_dummy + "\n; theorem sneak : True := True.intro\n", "SEMICOLON_DECL"),
         ("missing_thm", clean_dummy.replace("no_premature_close", "other_thm", 1), "THEOREM_SET_MISMATCH"),
         ("unclosed_comment", "/- /- unclosed -/\n" + clean_dummy, "UNCLOSED_BLOCK_COMMENT"),
+        ("unterminated_interp", clean_dummy + '\ndef _u := s!"unclosed {0\n', "UNTERMINATED_INTERP_STRING"),
         ("crlf_leak", clean_dummy.replace("\n", "\r\n", 1), "CRLF_DETECTED"),
     ]
     caught: list[str] = []
@@ -634,26 +898,31 @@ def verify_study(study_dir: Path, *, live_lean: bool = False) -> dict[str, Any]:
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Independent verifier for Aletheia Law 2b Pure-Init Lean 4.36.0 proofs.")
-    parser.add_argument("--study-dir", type=Path, default=Path(__file__).resolve().parent, help="Path to aletheia_law2b_formal study directory")
-    parser.add_argument("--live-lean", action="store_true", help="Run live Lean 4.36.0 build, leanchecker --fresh, and #print axioms")
-    parser.add_argument("--self-test", action="store_true", help="Run built-in R5 adversarial self-tests")
-    parser.add_argument("--json", action="store_true", help="Emit canonical JSON output")
+    parser.add_argument("--study-dir", type=Path, default=Path(__file__).resolve().parent, help="Path to law2b_transform_rescue study directory")
+    parser.add_argument("--live-lean", action="store_true", help="Run live Lean 4.36.0 build, leanchecker --fresh, and #print axioms in isolated temp dir")
+    parser.add_argument("--self-test", action="store_true", help="Run built-in R5 adversarial self-tests in addition to verify_study (never skips --live-lean)")
+    parser.add_argument("--self-test-only", action="store_true", help="Run only built-in R5 adversarial self-tests (incompatible with --live-lean)")
+    parser.add_argument("--json", action="store_true", help="Emit canonical indented JSON output")
     args = parser.parse_args(argv)
 
     try:
-        if args.self_test:
+        if args.self_test_only:
+            need(not args.live_lean, "CONFLICTING_FLAGS", "--self-test-only cannot be combined with --live-lean")
             out: dict[str, Any] = run_self_test()
         else:
+            st_res = run_self_test() if args.self_test else None
             out = verify_study(args.study_dir.resolve(), live_lean=bool(args.live_lean))
+            if st_res is not None:
+                out["self_test"] = st_res
     except VerificationError as exc:
         err = {"schema": SCHEMA_VERSION, "passed": False, "error_code": exc.code, "error": exc.message}
-        sys.stdout.write(json.dumps(err, indent=2, sort_keys=True) + "\n")
+        sys.stdout.write(json.dumps(err, indent=2, sort_keys=True, allow_nan=False) + "\n")
         return 1
 
     if args.json:
-        sys.stdout.write(json.dumps(out, indent=2, sort_keys=True) + "\n")
+        sys.stdout.write(json.dumps(out, indent=2, sort_keys=True, allow_nan=False) + "\n")
     else:
-        sys.stdout.write(json.dumps(out, sort_keys=True) + "\n")
+        sys.stdout.write(json.dumps(out, sort_keys=True, allow_nan=False) + "\n")
     return 0
 
 
