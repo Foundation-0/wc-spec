@@ -1,0 +1,113 @@
+{
+  "records": [
+    {
+      "original_signature": "theorem s4_had4_involution_scale_s205 (u : V4) : V4.had4 (V4.had4 (V4.scale4 51 u)) = V4.scale4 204 u",
+      "rewritten_decl_sha256": "434db2155c6a4bfaaf2c38ab16fb9cc004b6f31f0c237b32e4515074c16c1dca",
+      "task_id": "s4_t3_had4_involution_scale_s205_06",
+      "theorem_name": "s4_had4_involution_scale_s205",
+      "winning_rule_id": "T1b_single_ctor_to_repeat_first"
+    },
+    {
+      "original_signature": "theorem s4_had4_involution_scale_s208 (u : V4) : V4.had4 (V4.had4 (V4.scale4 49 u)) = V4.scale4 196 u",
+      "rewritten_decl_sha256": "60aa035bbd03403d6c331a75f0ed8d427330aa11b98278e1cd7866a3b59d8163",
+      "task_id": "s4_t3_had4_involution_scale_s208_06",
+      "theorem_name": "s4_had4_involution_scale_s208",
+      "winning_rule_id": "T1b_single_ctor_to_repeat_first"
+    },
+    {
+      "original_signature": "theorem s4_had4_involution_scale_s214 (u : V4) : V4.had4 (V4.had4 (V4.scale4 21 u)) = V4.scale4 84 u",
+      "rewritten_decl_sha256": "598a3d2a61dcbda65cf0fc190349f00a59a64fef41a9f53c8b2c9e55440659b0",
+      "task_id": "s4_t3_had4_involution_scale_s214_06",
+      "theorem_name": "s4_had4_involution_scale_s214",
+      "winning_rule_id": "T1b_single_ctor_to_repeat_first"
+    },
+    {
+      "original_signature": "theorem s4_had4_involution_scale_s241 (u : V4) : V4.had4 (V4.had4 (V4.scale4 6 u)) = V4.scale4 24 u",
+      "rewritten_decl_sha256": "1fe270a3d40271f28f813d5cf3f6fb95f983da632ddf8474ea8b319a25c3c441",
+      "task_id": "s4_t3_had4_involution_scale_s241_06",
+      "theorem_name": "s4_had4_involution_scale_s241",
+      "winning_rule_id": "T1b_single_ctor_to_repeat_first"
+    },
+    {
+      "original_signature": "theorem s4_had4_involution_scale_s202 (u : V4) : V4.had4 (V4.had4 (V4.scale4 16 u)) = V4.scale4 64 u",
+      "rewritten_decl_sha256": "df8dad6f8e989201b116fc70584c463c69bef10748080d679ddd01f3c7a78184",
+      "task_id": "s4_t3_had4_involution_scale_s202_06",
+      "theorem_name": "s4_had4_involution_scale_s202",
+      "winning_rule_id": "T1b_single_ctor_to_repeat_first"
+    },
+    {
+      "original_signature": "theorem s4_had4_involution_scale_s214 (u : V4) : V4.had4 (V4.had4 (V4.scale4 21 u)) = V4.scale4 84 u",
+      "rewritten_decl_sha256": "ffe3650a43aeab3798bcefd493ba203944645cd8c18f5e1ce1d69e3c595c6a69",
+      "task_id": "s4_t3_had4_involution_scale_s214_06",
+      "theorem_name": "s4_had4_involution_scale_s214",
+      "winning_rule_id": "T1b_single_ctor_to_repeat_first"
+    },
+    {
+      "original_signature": "theorem s4_had4_involution_scale_s217 (u : V4) : V4.had4 (V4.had4 (V4.scale4 34 u)) = V4.scale4 136 u",
+      "rewritten_decl_sha256": "fa9137892a8b1f8fe905b44d4a9de4250442cef2f44d62cb5b05f22d9242eff2",
+      "task_id": "s4_t3_had4_involution_scale_s217_06",
+      "theorem_name": "s4_had4_involution_scale_s217",
+      "winning_rule_id": "T1b_single_ctor_to_repeat_first"
+    },
+    {
+      "original_signature": "theorem s4_had4_involution_scale_s211 (u : V4) : V4.had4 (V4.had4 (V4.scale4 45 u)) = V4.scale4 180 u",
+      "rewritten_decl_sha256": "f7a4ca5cd49e308f67bdab46ce446f5ddc0dce653c086c3efe189129a5acd832",
+      "task_id": "s4_t3_had4_involution_scale_s211_06",
+      "theorem_name": "s4_had4_involution_scale_s211",
+      "winning_rule_id": "T1b_single_ctor_to_repeat_first"
+    },
+    {
+      "original_signature": "theorem s4_had4_involution_scale_s226 (u : V4) : V4.had4 (V4.had4 (V4.scale4 10 u)) = V4.scale4 40 u",
+      "rewritten_decl_sha256": "5a10e3693c98a7649922f3d92cbe9896df7f9bccfd1184ce76fc7366ba33ae40",
+      "task_id": "s4_t3_had4_involution_scale_s226_06",
+      "theorem_name": "s4_had4_involution_scale_s226",
+      "winning_rule_id": "T1b_single_ctor_to_repeat_first"
+    },
+    {
+      "original_signature": "theorem s4_had4_involution_scale_s235 (u : V4) : V4.had4 (V4.had4 (V4.scale4 3 u)) = V4.scale4 12 u",
+      "rewritten_decl_sha256": "884a793aa3c37920188a0c23aa3c4c3ae06f6957352b27393cb97a907be931bf",
+      "task_id": "s4_t3_had4_involution_scale_s235_06",
+      "theorem_name": "s4_had4_involution_scale_s235",
+      "winning_rule_id": "T1b_single_ctor_to_repeat_first"
+    },
+    {
+      "original_signature": "theorem s4_had4_involution_scale_s247 (u : V4) : V4.had4 (V4.had4 (V4.scale4 53 u)) = V4.scale4 212 u",
+      "rewritten_decl_sha256": "8e1638b5a5e1430186473a8b939b7c1014f09e3e18b614bd285bfc2c022ba55e",
+      "task_id": "s4_t3_had4_involution_scale_s247_06",
+      "theorem_name": "s4_had4_involution_scale_s247",
+      "winning_rule_id": "T1b_single_ctor_to_repeat_first"
+    },
+    {
+      "original_signature": "theorem s4_had4_involution_scale_s250 (u : V4) : V4.had4 (V4.had4 (V4.scale4 25 u)) = V4.scale4 100 u",
+      "rewritten_decl_sha256": "7ed43a2e98e69cd7850664b07cfda6d3ec8332890182594f6471d8047625df06",
+      "task_id": "s4_t3_had4_involution_scale_s250_06",
+      "theorem_name": "s4_had4_involution_scale_s250",
+      "winning_rule_id": "T1b_single_ctor_to_repeat_first"
+    },
+    {
+      "original_signature": "theorem s4_had4_involution_scale_s238 (u : V4) : V4.had4 (V4.had4 (V4.scale4 15 u)) = V4.scale4 60 u",
+      "rewritten_decl_sha256": "2d0d47954ad02d12ee92efaeac89b386c7eae26a5031de254a806d0feb34b9fc",
+      "task_id": "s4_t3_had4_involution_scale_s238_06",
+      "theorem_name": "s4_had4_involution_scale_s238",
+      "winning_rule_id": "T1b_single_ctor_to_repeat_first"
+    },
+    {
+      "original_signature": "theorem s4_had4_involution_scale_s244 (u : V4) : V4.had4 (V4.had4 (V4.scale4 39 u)) = V4.scale4 156 u",
+      "rewritten_decl_sha256": "7d9b89ae9162ba473d56a36157357028f214e990f8c9aeaafcd7a7d7fa56ff51",
+      "task_id": "s4_t3_had4_involution_scale_s244_06",
+      "theorem_name": "s4_had4_involution_scale_s244",
+      "winning_rule_id": "T1b_single_ctor_to_repeat_first"
+    },
+    {
+      "original_signature": "theorem s4_had4_involution_scale_s247 (u : V4) : V4.had4 (V4.had4 (V4.scale4 53 u)) = V4.scale4 212 u",
+      "rewritten_decl_sha256": "0bc83363fad5ce98d39ba5f2ebe9698791e0dadc5bca6ac14bd39ed40ac16bcd",
+      "task_id": "s4_t3_had4_involution_scale_s247_06",
+      "theorem_name": "s4_had4_involution_scale_s247",
+      "winning_rule_id": "T1b_single_ctor_to_repeat_first"
+    }
+  ],
+  "rescued_count": 15,
+  "schema": "wcspec_r05_seed_records.v1",
+  "source_file_sha256": "58c3af5a9f4555200b2753610111bd760e28d69b304d2fdd4c42af5c769fe362",
+  "source_rel": "../pure_init_axiom_tomography/data/wcspec_live_rescue.json"
+}

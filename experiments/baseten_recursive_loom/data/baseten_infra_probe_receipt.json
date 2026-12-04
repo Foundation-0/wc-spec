@@ -1,0 +1,220 @@
+{
+  "schema": "baseten_infra_probe_receipt.v1",
+  "probe_spend_usd": 0.0,
+  "commodity_llm_spend_usd": 0.0,
+  "surfaces": {
+    "v1_sandboxes_instances": {
+      "http_200": true,
+      "live_microvm_execution_verified": true,
+      "active_instances": 0
+    },
+    "v1_models_custom_truss": {
+      "http_200": true,
+      "truss_scaffold_validated": true,
+      "active_models": 0,
+      "push_gate_status": "BLOCKED_ACCOUNT_GATE: You must add a payment method to deploy models.",
+      "catalog_sku_count": 22,
+      "unrestricted_gpu_skus": [
+        "T4x4x16",
+        "T4x8x32",
+        "T4x16x64",
+        "L4:4x16",
+        "L4:2x24x96",
+        "L4:4x48x192",
+        "T4:2x24x96",
+        "T4:4x48x192",
+        "RTX-PRO-6000",
+        "RTX-PRO-6000:2",
+        "RTX-PRO-6000:4",
+        "RTX-PRO-6000:8"
+      ],
+      "gpu_catalog": [
+        {
+          "name": "1x2",
+          "gpu_type": null,
+          "gpu_count": 0,
+          "gpu_memory_mib": 0,
+          "price_usd_per_min": 0.00058,
+          "limited_capacity": false
+        },
+        {
+          "name": "1x4",
+          "gpu_type": null,
+          "gpu_count": 0,
+          "gpu_memory_mib": 0,
+          "price_usd_per_min": 0.00086,
+          "limited_capacity": false
+        },
+        {
+          "name": "2x8",
+          "gpu_type": null,
+          "gpu_count": 0,
+          "gpu_memory_mib": 0,
+          "price_usd_per_min": 0.00173,
+          "limited_capacity": false
+        },
+        {
+          "name": "4x16",
+          "gpu_type": null,
+          "gpu_count": 0,
+          "gpu_memory_mib": 0,
+          "price_usd_per_min": 0.00346,
+          "limited_capacity": false
+        },
+        {
+          "name": "8x32",
+          "gpu_type": null,
+          "gpu_count": 0,
+          "gpu_memory_mib": 0,
+          "price_usd_per_min": 0.00691,
+          "limited_capacity": false
+        },
+        {
+          "name": "16x64",
+          "gpu_type": null,
+          "gpu_count": 0,
+          "gpu_memory_mib": 0,
+          "price_usd_per_min": 0.01382,
+          "limited_capacity": false
+        },
+        {
+          "name": "T4x4x16",
+          "gpu_type": "T4",
+          "gpu_count": 1,
+          "gpu_memory_mib": 16384,
+          "price_usd_per_min": 0.01052,
+          "limited_capacity": false
+        },
+        {
+          "name": "T4x8x32",
+          "gpu_type": "T4",
+          "gpu_count": 1,
+          "gpu_memory_mib": 16384,
+          "price_usd_per_min": 0.01504,
+          "limited_capacity": false
+        },
+        {
+          "name": "T4x16x64",
+          "gpu_type": "T4",
+          "gpu_count": 1,
+          "gpu_memory_mib": 16384,
+          "price_usd_per_min": 0.02408,
+          "limited_capacity": false
+        },
+        {
+          "name": "L4:4x16",
+          "gpu_type": "L4",
+          "gpu_count": 1,
+          "gpu_memory_mib": 24576,
+          "price_usd_per_min": 0.01414,
+          "limited_capacity": false
+        },
+        {
+          "name": "L4:2x24x96",
+          "gpu_type": "L4",
+          "gpu_count": 2,
+          "gpu_memory_mib": 49152,
+          "price_usd_per_min": 0.04002,
+          "limited_capacity": false
+        },
+        {
+          "name": "L4:4x48x192",
+          "gpu_type": "L4",
+          "gpu_count": 4,
+          "gpu_memory_mib": 98304,
+          "price_usd_per_min": 0.08003,
+          "limited_capacity": false
+        },
+        {
+          "name": "T4:2x24x96",
+          "gpu_type": "T4",
+          "gpu_count": 2,
+          "gpu_memory_mib": 32768,
+          "price_usd_per_min": 0.03912,
+          "limited_capacity": false
+        },
+        {
+          "name": "T4:4x48x192",
+          "gpu_type": "T4",
+          "gpu_count": 4,
+          "gpu_memory_mib": 65536,
+          "price_usd_per_min": 0.07824,
+          "limited_capacity": false
+        },
+        {
+          "name": "H100",
+          "gpu_type": "H100",
+          "gpu_count": 1,
+          "gpu_memory_mib": 81920,
+          "price_usd_per_min": 0.10833,
+          "limited_capacity": true
+        },
+        {
+          "name": "H100:2",
+          "gpu_type": "H100",
+          "gpu_count": 2,
+          "gpu_memory_mib": 163840,
+          "price_usd_per_min": 0.21666,
+          "limited_capacity": true
+        },
+        {
+          "name": "H100:4",
+          "gpu_type": "H100",
+          "gpu_count": 4,
+          "gpu_memory_mib": 327680,
+          "price_usd_per_min": 0.43332,
+          "limited_capacity": true
+        },
+        {
+          "name": "H100MIG",
+          "gpu_type": "H100_40GB",
+          "gpu_count": 1,
+          "gpu_memory_mib": 40960,
+          "price_usd_per_min": 0.0625,
+          "limited_capacity": true
+        },
+        {
+          "name": "RTX-PRO-6000",
+          "gpu_type": "RTX_PRO_6000",
+          "gpu_count": 1,
+          "gpu_memory_mib": 98304,
+          "price_usd_per_min": 0.06667,
+          "limited_capacity": false
+        },
+        {
+          "name": "RTX-PRO-6000:2",
+          "gpu_type": "RTX_PRO_6000",
+          "gpu_count": 2,
+          "gpu_memory_mib": 196608,
+          "price_usd_per_min": 0.13334,
+          "limited_capacity": false
+        },
+        {
+          "name": "RTX-PRO-6000:4",
+          "gpu_type": "RTX_PRO_6000",
+          "gpu_count": 4,
+          "gpu_memory_mib": 393216,
+          "price_usd_per_min": 0.26668,
+          "limited_capacity": false
+        },
+        {
+          "name": "RTX-PRO-6000:8",
+          "gpu_type": "RTX_PRO_6000",
+          "gpu_count": 8,
+          "gpu_memory_mib": 786432,
+          "price_usd_per_min": 0.53336,
+          "limited_capacity": false
+        }
+      ]
+    },
+    "v1_training_projects": {
+      "http_200": true,
+      "existing_projects": 0,
+      "training_capacity": {
+        "gpu_capacities": [],
+        "team_gpu_capacities": [],
+        "spot_enabled": false
+      }
+    }
+  }
+}

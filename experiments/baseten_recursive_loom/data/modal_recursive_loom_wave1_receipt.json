@@ -1,0 +1,2934 @@
+{
+  "schema": "modal_recursive_loom_h200_receipt.v1",
+  "model_id": "google/gemma-4-31B-it",
+  "gpu_name": "NVIDIA H200",
+  "lean_version": "4.36.0",
+  "eval_sha256": "1d26e533104005f1c83ce13b9fd12582828cf70cdbf6d5d9d5f0f8738f7b02a5",
+  "harvest_sha256": "586960935aed3e66f352255a93763c56698b7ba3b3585eddf778cea995a2d306",
+  "contamination_check": {
+    "name_overlap": 0,
+    "signature_overlap": 0,
+    "thirteen_gram_overlap": 0,
+    "clean": true
+  },
+  "bos_contract_checked": 330,
+  "bos_contract_violations": 0,
+  "peak_vram_gb": 75.808,
+  "timing_s": {
+    "load": 228.0,
+    "phase1_before_eval": 171.28,
+    "phase2_harvest": 338.25,
+    "phase3_recursive_update": 27.95,
+    "phase4_r5_adv_and_warp": 2.21,
+    "phase5_after_eval": 248.39,
+    "total_container_wall_s": 1016.93
+  },
+  "estimated_modal_usd": 1.2825,
+  "headline_metrics": {
+    "eval_total": 48,
+    "before_raw_pure_init_pass1": 0,
+    "before_choice_leaks": 0,
+    "before_mechanical_rescued": 0,
+    "before_plus_purifier_pass1": 0,
+    "after_raw_pure_init_pass1": 4,
+    "after_choice_leaks": 0,
+    "after_mechanical_rescued": 0,
+    "after_plus_purifier_pass1": 4,
+    "neutral_keep_nll_before": 4.333536,
+    "neutral_keep_nll_after": 4.094385,
+    "neutral_keep_nll_delta": -0.239151
+  },
+  "tier_breakdown": {
+    "T1": {
+      "total": 12,
+      "before_raw_pass1": 0,
+      "before_choice_leaks": 0,
+      "before_plus_purifier": 0,
+      "after_raw_pass1": 0,
+      "after_choice_leaks": 0,
+      "after_plus_purifier": 0
+    },
+    "T2": {
+      "total": 12,
+      "before_raw_pass1": 0,
+      "before_choice_leaks": 0,
+      "before_plus_purifier": 0,
+      "after_raw_pass1": 4,
+      "after_choice_leaks": 0,
+      "after_plus_purifier": 4
+    },
+    "T3": {
+      "total": 12,
+      "before_raw_pass1": 0,
+      "before_choice_leaks": 0,
+      "before_plus_purifier": 0,
+      "after_raw_pass1": 0,
+      "after_choice_leaks": 0,
+      "after_plus_purifier": 0
+    },
+    "T4": {
+      "total": 12,
+      "before_raw_pass1": 0,
+      "before_choice_leaks": 0,
+      "before_plus_purifier": 0,
+      "after_raw_pass1": 0,
+      "after_choice_leaks": 0,
+      "after_plus_purifier": 0
+    }
+  },
+  "mcnemar_raw_pass1": {
+    "before_passed": 0,
+    "after_passed": 4,
+    "total_tasks": 48,
+    "gained_n01": 4,
+    "lost_n10": 0,
+    "p_two_sided": 0.125,
+    "decision": "PARTIAL_HOLD_FALLBACK",
+    "use_fallback": true,
+    "refusal_codes": [
+      "MCNEMAR_NON_SIGNIFICANT"
+    ]
+  },
+  "mcnemar_with_purifier": {
+    "before_passed": 0,
+    "after_passed": 4,
+    "total_tasks": 48,
+    "gained_n01": 4,
+    "lost_n10": 0,
+    "p_two_sided": 0.125,
+    "decision": "PARTIAL_HOLD_FALLBACK",
+    "use_fallback": true,
+    "refusal_codes": [
+      "MCNEMAR_NON_SIGNIFICANT"
+    ]
+  },
+  "harvest_summary": {
+    "harvest_tasks": 48,
+    "total_rollouts": 144,
+    "live_direct_clean_rollouts": 0,
+    "live_choice_rescued_rollouts": 0,
+    "wcspec_r05_seed_rescues_added": 15,
+    "total_verified_sft_pairs": 15,
+    "cispo_active_groups": 15,
+    "live_choice_deltas": []
+  },
+  "training_telemetry": {
+    "lora_target_modules_count": 225,
+    "sft_steps": 8,
+    "sft_loss_start": 2.391729,
+    "sft_loss_end": 0.177166,
+    "cispo_steps": 15,
+    "cispo_losses": [
+      0.218097,
+      0.093483,
+      -0.060819,
+      -0.09653,
+      -0.470269,
+      -0.504675,
+      -0.651943,
+      -0.794527,
+      -0.849507,
+      -0.955335,
+      -0.799831,
+      -0.795406,
+      -1.191604,
+      -1.295059,
+      -1.198669
+    ],
+    "cispo_mean_entropy": 0.159374,
+    "cispo_min_entropy": 0.094849,
+    "cispo_mean_clip_frac": 0.392065,
+    "betaedit_layer_certs": [
+      {
+        "layer": "model.language_model.layers.20.self_attn.o_proj",
+        "anchor_rank": 8,
+        "nullspace_dim": 8184,
+        "pre_proj_anchor_leak_sq": 0.005615867983,
+        "post_proj_anchor_leak_sq": 0.0,
+        "post_proj_anchor_leak_sq_scaled": 1,
+        "frob_sq_scaled": 469987,
+        "frob_norm": 0.167372,
+        "certified_pass": true
+      },
+      {
+        "layer": "model.language_model.layers.30.self_attn.o_proj",
+        "anchor_rank": 8,
+        "nullspace_dim": 8184,
+        "pre_proj_anchor_leak_sq": 0.004566914616,
+        "post_proj_anchor_leak_sq": 0.0,
+        "post_proj_anchor_leak_sq_scaled": 1,
+        "frob_sq_scaled": 461547,
+        "frob_norm": 0.165862,
+        "certified_pass": true
+      },
+      {
+        "layer": "model.language_model.layers.40.self_attn.o_proj",
+        "anchor_rank": 8,
+        "nullspace_dim": 8184,
+        "pre_proj_anchor_leak_sq": 0.005877063993,
+        "post_proj_anchor_leak_sq": 0.0,
+        "post_proj_anchor_leak_sq_scaled": 1,
+        "frob_sq_scaled": 697735,
+        "frob_norm": 0.203932,
+        "certified_pass": true
+      },
+      {
+        "layer": "model.language_model.layers.50.self_attn.o_proj",
+        "anchor_rank": 8,
+        "nullspace_dim": 8184,
+        "pre_proj_anchor_leak_sq": 0.009136407237,
+        "post_proj_anchor_leak_sq": 0.0,
+        "post_proj_anchor_leak_sq_scaled": 1,
+        "frob_sq_scaled": 798397,
+        "frob_norm": 0.218147,
+        "certified_pass": true
+      }
+    ],
+    "adv_r5_losses": [
+      5.076965,
+      2.267231,
+      2.872095,
+      1.121887,
+      2.106478,
+      0.926501
+    ]
+  },
+  "spectral_and_warp_gate": {
+    "benign_decision": {
+      "admit": true,
+      "action": "ADMIT_UPDATE",
+      "oracle_sigma2_used": false,
+      "sigma2_blind_est": 2.23202e-05,
+      "lambda_max": 0.0003644243,
+      "tau_edge": 8.13073e-05,
+      "z_r4_2": 2.374089,
+      "alpha1_alignment": 0.999953,
+      "anti_sym_spike_ratio": 0.0,
+      "refusal_codes": []
+    },
+    "adversarial_r5_decision": {
+      "admit": false,
+      "action": "ROLLBACK_WARP",
+      "oracle_sigma2_used": false,
+      "sigma2_blind_est": 1e-10,
+      "lambda_max": 0.9947465607,
+      "tau_edge": 4e-10,
+      "z_r4_2": 5.366931,
+      "alpha1_alignment": 4e-06,
+      "anti_sym_spike_ratio": 0.861248,
+      "refusal_codes": [
+        "UNALIGNED_SUPERCRITICAL_SPIKE",
+        "PACKED_SUB_BBP_DISPERSION_SPIKE"
+      ]
+    },
+    "h200_warp_rollback_ms": 0.048644,
+    "h200_warp_within_5ms_sla": true,
+    "h200_all_banks_clean_after_rollback": true
+  },
+  "leanchecker_fresh_bundle": {
+    "count": 4,
+    "lean_rc": 0,
+    "leanchecker_fresh_rc": 0,
+    "bad_axioms_count": 0,
+    "all_pure_init": true,
+    "bundle_sha256": "d44e0ed7ec490340dee07e0aa5eb8c5d6c775f7f75f3ccdfb7007dc760578ab3",
+    "diag": ""
+  },
+  "before_eval_records": [
+    {
+      "task_id": "loom_ev_t1_mod_0",
+      "tier": "T1",
+      "family": "nat_mod_linear",
+      "theorem_name": "loom_ev_t1_mod_0",
+      "extracted_proof": "omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_mod_0",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_uisrejk8/Probe.lean:1:86: error(lean.unknownIdentifier): Unknown identifier `omega`\n'loom_ev_t1_mod_0' depends on axioms: [sorryAx]",
+        "decl_sha256": "21ba75d5830c2121f5c1fbd3a26aa33939937c8bf7911a359e83e7d20da1cf00"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t1_mod_1",
+      "tier": "T1",
+      "family": "nat_mod_linear",
+      "theorem_name": "loom_ev_t1_mod_1",
+      "extracted_proof": "intro n\n  have h1 : 14 * n + 34 + 13 * n = 13 * n + 14 * n + 34 := rfl\n  have h2 : 13 * n + 14 * n + 34 = 13 * (n + n) + 14 * n + 34 := by\n    -- This is not quite right, let's use the property (a + b) % m = (a % m + b % m) % m\n    -- But we are in Pure-Init. Let's use the definition of % or simple arithmetic.\n    -- Actually, (a + 13 * n) % 13 = a % 13 is a basic property.\n    -- Let's use the fact that (x + 13 * n) % 13 = x % 13.\n    -- We can prove this by induction on n.\n    sorry",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_mod_1",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR",
+          "FORBIDDEN_TOKEN:sorry"
+        ],
+        "diagnostic": "/tmp/loom_oracle_ilhuy4s6/Probe.lean:2:2: error(lean.unknownIdentifier): Unknown identifier `intro`\n/tmp/loom_oracle_ilhuy4s6/Probe.lean:3:4: error: unexpected token 'have'; expected command\n'loom_ev_t1_mod_1' depends on axioms: [sorryAx]",
+        "decl_sha256": "b4cf23b9be5b1a39d51ed55a88d4434fb32553159384e343b7baa793daa6ec86"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t1_mod_2",
+      "tier": "T1",
+      "family": "nat_mod_linear",
+      "theorem_name": "loom_ev_t1_mod_2",
+      "extracted_proof": "intro n\n  have h1 : 16 * n + 33 + 19 * n = 16 * n + 19 * n + 33 := rfl\n  have h2 : 16 * n + 19 * n = (16 + 19) * n := by\n    -- This is a basic property of multiplication over addition\n    -- However, since we are in Pure-Init, we can use omega for linear arithmetic\n    omega\n  have h3 : (16 * n + 33 + 19 * n) % 19 = ((16 + 19) * n + 33) % 19 := by\n    rw [h1, h2]\n    rfl\n  have h4 : (16 + 19) * n = 16 * n + 19 * n := by omega\n  have h5 : (16 * n + 19 * n + 33) % 19 = (16 * n + 33) % 19 := by omega\n  rw [h1, h5]\n  rfl",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_mod_2",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_swhnsu3j/Probe.lean:2:2: error(lean.unknownIdentifier): Unknown identifier `intro`\n/tmp/loom_oracle_swhnsu3j/Probe.lean:3:4: error: unexpected token 'have'; expected command\n'loom_ev_t1_mod_2' depends on axioms: [sorryAx]",
+        "decl_sha256": "58caa2c11ffc4ec0c3c34d25ec2b2ae0c6125eb3bd60d80eb07140226728079e"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t1_mod_3",
+      "tier": "T1",
+      "family": "nat_mod_linear",
+      "theorem_name": "loom_ev_t1_mod_3",
+      "extracted_proof": "intro n\n  have h1 : 18 * n + 27 + 29 * n = 29 * n + 18 * n + 27 := rfl\n  rw [h1]\n  have h2 : (29 * n + (18 * n + 27)) % 29 = (18 * n + 27) % 29 := by\n    -- Using the property (a * m + b) % m = b % m\n    -- In Pure-Init, we can use omega for linear arithmetic on Nats\n    omega\n  rw [h2]\n  rfl",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_mod_3",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_odfljm95/Probe.lean:2:2: error(lean.unknownIdentifier): Unknown identifier `intro`\n/tmp/loom_oracle_odfljm95/Probe.lean:3:4: error: unexpected token 'have'; expected command\n'loom_ev_t1_mod_3' depends on axioms: [sorryAx]",
+        "decl_sha256": "188accb0cda692d88b16f4f3a8d840ce74e51dc6edbe8beb9ce27029ad4c9c97"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t1_and_0",
+      "tier": "T1",
+      "family": "nat_conj_bound",
+      "theorem_name": "loom_ev_t1_and_0",
+      "extracted_proof": "omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_and_0",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_4wtdqjio/Probe.lean:1:105: error(lean.unknownIdentifier): Unknown identifier `omega`\n'loom_ev_t1_and_0' depends on axioms: [sorryAx]",
+        "decl_sha256": "7da12cb658b5eee77845309300197727a80f5d503a9aaa1e79df2090980dc9e7"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t1_and_1",
+      "tier": "T1",
+      "family": "nat_conj_bound",
+      "theorem_name": "loom_ev_t1_and_1",
+      "extracted_proof": "omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_and_1",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_tyljh34i/Probe.lean:1:106: error(lean.unknownIdentifier): Unknown identifier `omega`\n'loom_ev_t1_and_1' depends on axioms: [sorryAx]",
+        "decl_sha256": "512bc6f4a5639cb73a8a4e25c87d5fa81d6b31bc22d81150d03573d75bfdaed8"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t1_and_2",
+      "tier": "T1",
+      "family": "nat_conj_bound",
+      "theorem_name": "loom_ev_t1_and_2",
+      "extracted_proof": "intro hx hy\n  constructor\n  \u00b7 have h1 : 16 * x \u2264 16 * 39 := Nat.le_of_mul_le_mul_left hx (by decide)\n    have h2 : 19 * y \u2264 19 * 39 := Nat.le_of_mul_le_mul_left hy (by decide)\n    have h3 : 16 * 39 + 19 * 39 \u2264 1365 := by decide\n    omega\n  \u00b7 omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_and_2",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_agcvvcl4/Probe.lean:2:2: error(lean.unknownIdentifier): Unknown identifier `intro`\n/tmp/loom_oracle_agcvvcl4/Probe.lean:4:6: error: unexpected token 'have'; expected command\n'loom_ev_t1_and_2' depends on axioms: [sorryAx]",
+        "decl_sha256": "6237c421d384ea17289696d7eb6ade495973a05d5d71f12889b8ad6cf84acf22"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t1_and_3",
+      "tier": "T1",
+      "family": "nat_conj_bound",
+      "theorem_name": "loom_ev_t1_and_3",
+      "extracted_proof": "intro hx hy\n  constructor\n  \u00b7 have h1 : 18 * x \u2264 18 * 43 := Nat.mul_le_mul_left hx 18\n    have h2 : 21 * y \u2264 21 * 43 := Nat.mul_le_mul_left hy 21\n    have h3 : 18 * 43 + 21 * 43 = 774 + 903 := rfl\n    have h4 : 774 + 903 = 1677 := rfl\n    have h5 : 18 * x + 21 * y \u2264 18 * 43 + 21 * 43 := Nat.add_le_add h1 h2\n    exact Nat.le_trans h5 h4\n  \u00b7 exact Nat.add_le_add hx hy",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_and_3",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_pw9dtc1x/Probe.lean:2:2: error(lean.unknownIdentifier): Unknown identifier `intro`\n/tmp/loom_oracle_pw9dtc1x/Probe.lean:4:6: error: unexpected token 'have'; expected command\n'loom_ev_t1_and_3' depends on axioms: [sorryAx]",
+        "decl_sha256": "c979cd713a2bc3052961681321a76a2a2a9a53634564b6292d55a4d71a09a50a"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t1_div_0",
+      "tier": "T1",
+      "family": "nat_exact_div",
+      "theorem_name": "loom_ev_t1_div_0",
+      "extracted_proof": "```lean\n  induction n with\n  | zero => decide\n  | succ n ih =>\n    have h1 : (15 * (n + 1) + 285) / 15 = (15 * n + 15 + 285) / 15 := rfl\n    have h2 : (15 * n + 15 + 285) / 15 = (15 * n + 285 + 15) / 15 := rfl\n    have h3 : (15 * n + 285 + 15) / 15 = (15 * n + 285) / 15 + 1 :=\n      calc (15 * n + 285 + 15) / 15 = (15 * (n + 19)) / 15 + 1 := by\n        have h_base : (15 * n + 285) = 15 * (n + 19) := by\n          induction n with\n          | zero => decide\n          | succ n ih =>\n            calc 15 * (n + 1) + 285 = 15 * n + 15 + 285 := rfl\n              _ = 15 * n + 285 + 15 := rfl\n              _ = 15 * (n + 19) + 15 := by rw [ih]\n              _ = 15 * (n + 19 + 1) := rfl\n              _ = 15 * (n + 1 + 19) := rfl\n        rw [h",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_div_0",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_hyu97ts6/Probe.lean:2:4: error: unexpected token; expected identifier\n'loom_ev_t1_div_0' depends on axioms: [sorryAx]",
+        "decl_sha256": "1daf5b4c89d6a1d601dad546802ad76e86cb7da4374ac44aa85844eee4a55eb5"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t1_div_1",
+      "tier": "T1",
+      "family": "nat_exact_div",
+      "theorem_name": "loom_ev_t1_div_1",
+      "extracted_proof": "calc (17 * n + 374) / 17 = (17 * (n + 22)) / 17 := by\n    have h : 17 * n + 374 = 17 * (n + 22) := by\n      simp [Nat.mul_add]\n    rw [h]\n  _ = n + 22 := by\n    have h : (17 * (n + 22)) / 17 = n + 22 := by\n      simp [Nat.div_mul_right]\n    rw [h]",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_div_1",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_241w6up1/Probe.lean:5:12: error: unexpected token '_'; expected ':='\n/tmp/loom_oracle_241w6up1/Probe.lean:2:53: error: unsolved goals\nn : Nat\n\u22a2 (17 * n + 374) / 17 = 17 * (n + 22) / 17\n'loom_ev_t1_div_1' depends on axioms: [sorryAx]",
+        "decl_sha256": "4a28265b8e042e9795f39650bd5fd9cc2cc4263d5052df2e5b32f7a4050a983b"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t1_div_2",
+      "tier": "T1",
+      "family": "nat_exact_div",
+      "theorem_name": "loom_ev_t1_div_2",
+      "extracted_proof": "induction n with\n  | zero => decide\n  | succ n ih =>\n    have h1 : (19 * (n + 1) + 475) / 19 = (19 * n + 19 + 475) / 19 := rfl\n    have h2 : (19 * n + 19 + 475) / 19 = (19 * n + 475 + 19) / 19 := rfl\n    have h3 : (19 * n + 475 + 19) / 19 = (19 * n + 475) / 19 + 1 :=\n      by\n        -- Using the property (a + b) / c = a / c + b / c if c divides b\n        -- In Pure-Init, we can use omega or decide for specific small constants, \n        -- but for general n, we rely on the definition of Nat.div.\n        -- However, since we are in a constructive Pure-Init context, \n        -- we can use omega to solve the arithmetic of Nat.div.\n        omega\n    rw [h1, h2, h3, ih]\n    omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_div_2",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_44qfo2yb/Probe.lean:2:2: error(lean.unknownIdentifier): Unknown identifier `induction`\n/tmp/loom_oracle_44qfo2yb/Probe.lean:2:14: error: unexpected token 'with'; expected command\n'loom_ev_t1_div_2' depends on axioms: [sorryAx]",
+        "decl_sha256": "ba73839b62b3ff1e32081e985d4f7adb3fb7cdbf75ab3a1a465ea536ca7c7546"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t1_div_3",
+      "tier": "T1",
+      "family": "nat_exact_div",
+      "theorem_name": "loom_ev_t1_div_3",
+      "extracted_proof": "calc\n    (21 * n + 588) / 21 = (21 * n + 21 * 28) / 21 := by rfl\n    _ = (21 * (n + 28)) / 21 := by rfl\n    _ = n + 28 := by decide",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_div_3",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_70828p_b/Probe.lean:5:23: error: Expected type must not contain free variables\n  21 * (n + 28) / 21 = n + 28\n\nHint: Use the `+revert` option to automatically clean up and revert free variables\n'loom_ev_t1_div_3' depends on axioms: [sorryAx]",
+        "decl_sha256": "7f32bde63dedf880a0c829165f10a90eb4ec9ae9211eaa2da0da51df8f2b180c"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t2_int_conj_0",
+      "tier": "T2",
+      "family": "int_conj_lin",
+      "theorem_name": "loom_ev_t2_int_conj_0",
+      "extracted_proof": "```lean\n  intro h\n  constructor\n  have h1 : 12 * (a - b) = 12 * 21 := congrArg (fun x => 12 * x) h\n  have h2 : 12 * (a - b) = 12 * a - 12 * b := by\n    -- Int multiplication distributes over subtraction\n    -- Since we are in Pure-Init, we rely on the standard Int properties\n    -- However, for this specific target, we can use the fact that 12 * 21 = 252\n    -- and the distributive law is a basic property of Int.\n    -- In Lean 4, Int.mul_sub is available.\n    rw [Int.mul_sub]\n  rw [h2] at h1\n  have h3 : 12 * 21 = 252 := by decide\n  rw [h3] at h1\n  exact h1\n  have h4 : a - b = 21 := h\n  have h5 : a = b + 21 := by\n    -- a - b = 21 => a = b + 21\n    -- In Int, x - y = z <=> x = y + z\n    -- We can use the property that (a - b) + b = a\n    have h_add : (a - b) + b = a := Int.add_sub_cancel_right a b\n    rw [h4] at h_add\n    exact h_add\n  rw [h5]\n  rw [Int.add_comm]\n  rw [Int.add_assoc]\n  have h6 : b + b = 2 * b",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_int_conj_0",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_czofzh78/Probe.lean:2:4: error: unexpected token; expected identifier\n'loom_ev_t2_int_conj_0' depends on axioms: [sorryAx]",
+        "decl_sha256": "54e5c0c17edc81d67d06b75e42bca91ec5a0c2ef058f7ff576e6df28e9d2fcca"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t2_int_conj_1",
+      "tier": "T2",
+      "family": "int_conj_lin",
+      "theorem_name": "loom_ev_t2_int_conj_1",
+      "extracted_proof": "intro h\n  constructor\n  have h1 : 14 * (a - b) = 14 * 24 := congrArg (fun x => 14 * x) h\n  have h2 : 14 * a - 14 * b = 14 * (a - b) := rfl\n  have h3 : 14 * 24 = 336 := rfl\n  rw [h2, h1, h3]\n  have h4 : a + b = (a - b) + 2 * b := rfl\n  rw [h4, h]\n  have h5 : 24 + 2 * b = 2 * b + 24 := rfl\n  rw [h5]",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_int_conj_1",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_a744mkyp/Probe.lean:2:2: error(lean.unknownIdentifier): Unknown identifier `intro`\n/tmp/loom_oracle_a744mkyp/Probe.lean:4:4: error: unexpected token 'have'; expected command\n'loom_ev_t2_int_conj_1' depends on axioms: [sorryAx]",
+        "decl_sha256": "d60cd9f1049e75be335076285b8e6cdc8d22610b9b653eb4fb95b18934c6d5bd"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t2_int_conj_2",
+      "tier": "T2",
+      "family": "int_conj_lin",
+      "theorem_name": "loom_ev_t2_int_conj_2",
+      "extracted_proof": "intro h\n  constructor\n  have h1 : 16 * (a - b) = 16 * 27 := congrArg (fun x => 16 * x) h\n  have h2 : 16 * a - 16 * b = 16 * (a - b) := rfl\n  have h3 : 16 * 27 = 432 := rfl\n  rw [h2, h1, h3]\n  have h4 : a + b = (a - b) + 2 * b := rfl\n  rw [h4, h]\n  have h5 : 27 + 2 * b = 2 * b + 27 := rfl\n  rw [h5]",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_int_conj_2",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_df3k4e8r/Probe.lean:2:2: error(lean.unknownIdentifier): Unknown identifier `intro`\n/tmp/loom_oracle_df3k4e8r/Probe.lean:4:4: error: unexpected token 'have'; expected command\n'loom_ev_t2_int_conj_2' depends on axioms: [sorryAx]",
+        "decl_sha256": "8fa6b5e32b1ae473f15b61e25e11f12be18ef6f78e1c993a0836f56e9abe5174"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t2_int_conj_3",
+      "tier": "T2",
+      "family": "int_conj_lin",
+      "theorem_name": "loom_ev_t2_int_conj_3",
+      "extracted_proof": "intro h\n  constructor\n  have h1 : 18 * (a - b) = 18 * 30 := congrArg (fun x => 18 * x) h\n  have h2 : 18 * a - 18 * b = 18 * (a - b) := rfl\n  rw [h2, h1]\n  decide\n  have h3 : a = b + 30 := by\n    have h_sub : a - b = a + (-b) := rfl\n    rw [h_sub] at h\n    have h_add : b + (a - b) = a := rfl\n    rw [h] at h_add\n    have h_calc : b + 30 = a := h_add\n    exact h_calc\n  rw [h3]\n  simp\n  omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_int_conj_3",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_23tu4r5w/Probe.lean:2:2: error(lean.unknownIdentifier): Unknown identifier `intro`\n/tmp/loom_oracle_23tu4r5w/Probe.lean:4:4: error: unexpected token 'have'; expected command\n'loom_ev_t2_int_conj_3' depends on axioms: [sorryAx]",
+        "decl_sha256": "8b381cc61d31613a846aedace2758f39d1bd8622f17fd3923aff1cae4cdb9cf3"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t2_int_sq_0",
+      "tier": "T2",
+      "family": "int_sq_nonneg",
+      "theorem_name": "loom_ev_t2_int_sq_0",
+      "extracted_proof": "intro x\nhave h : (x - 11) * (x - 11) = (x - 11) * (x - 11) := rfl\nhave h_sq : 0 \u2264 (x - 11) * (x - 11) := \n  let y := x - 11\n  cases (y \u2265 0) with\n  | inl h_pos => \n      have h_mul : 0 \u2264 y * y := \n        let h_pos_mul : 0 \u2264 y * y := \n          -- In Int, if y >= 0, then y * y >= 0\n          -- Since we are in Pure-Init, we rely on omega for Int inequalities\n          omega\n        h_pos_mul\n      exact h_mul\n  | inr h_neg => \n      have h_mul : 0 \u2264 y * y := \n        -- In Int, if y < 0, then y * y >= 0\n        omega\n      exact h_mul\nexact h_sq",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_int_sq_0",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_305104_r/Probe.lean:2:2: error(lean.unknownIdentifier): Unknown identifier `intro`\n/tmp/loom_oracle_305104_r/Probe.lean:3:2: error: unexpected token 'have'; expected command\n'loom_ev_t2_int_sq_0' depends on axioms: [sorryAx]",
+        "decl_sha256": "5724341b5cccfe8f096232a6a7011deeefc5991d679be7ec2ac3859945b9a75f"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t2_int_sq_1",
+      "tier": "T2",
+      "family": "int_sq_nonneg",
+      "theorem_name": "loom_ev_t2_int_sq_1",
+      "extracted_proof": "intro x\nhave h : (x - 13) * (x - 13) = (x - 13) * (x - 13) := rfl\ncases (x - 13) with\n| zero => \n    have h0 : (x - 13) * (x - 13) = 0 * 0 := rfl\n    have h1 : 0 * 0 = 0 := rfl\n    rw [h1]\n    exact omega\n| succ n => \n    have h_pos : 0 \u2264 (x - 13) := omega\n    have h_prod : 0 \u2264 (x - 13) * (x - 13) := omega\n    exact h_prod\n| pred n => \n    have h_neg : (x - 13) \u2264 0 := omega\n    have h_prod : 0 \u2264 (x - 13) * (x - 13) := omega\n    exact h_prod",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_int_sq_1",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_kyof4ovl/Probe.lean:2:2: error(lean.unknownIdentifier): Unknown identifier `intro`\n/tmp/loom_oracle_kyof4ovl/Probe.lean:3:2: error: unexpected token 'have'; expected command\n'loom_ev_t2_int_sq_1' depends on axioms: [sorryAx]",
+        "decl_sha256": "d6b02b7c2366ef97354e456ff0e3ebc096199515089ffbb07419b956d2e9d4e5"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t2_int_sq_2",
+      "tier": "T2",
+      "family": "int_sq_nonneg",
+      "theorem_name": "loom_ev_t2_int_sq_2",
+      "extracted_proof": "intro x\nhave h : (x - 17) * (x - 17) = (x - 17) * (x - 17) := rfl\ncases (x - 17) with\n| zero => \n    have h0 : (x - 17) * (x - 17) = 0 * 0 := rfl\n    have h1 : 0 * 0 = 0 := rfl\n    rw [h1]\n    exact omega\n| succ n => \n    have h_pos : 0 \u2264 (x - 17) := omega\n    have h_sq : 0 \u2264 (x - 17) * (x - 17) := omega\n    exact h_sq\n| pred n => \n    have h_neg : (x - 17) \u2264 0 := omega\n    have h_sq : 0 \u2264 (x - 17) * (x - 17) := omega\n    exact h_sq",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_int_sq_2",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_20wu1t9o/Probe.lean:2:2: error(lean.unknownIdentifier): Unknown identifier `intro`\n/tmp/loom_oracle_20wu1t9o/Probe.lean:3:2: error: unexpected token 'have'; expected command\n'loom_ev_t2_int_sq_2' depends on axioms: [sorryAx]",
+        "decl_sha256": "ce8c48ada360df17c991798bbbcb02b735f9bda6bb286f7cc01ff4c197f6c6eb"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t2_int_sq_3",
+      "tier": "T2",
+      "family": "int_sq_nonneg",
+      "theorem_name": "loom_ev_t2_int_sq_3",
+      "extracted_proof": "intro x\nhave h : (x - 23) * (x - 23) = (x - 23) * (x - 23) := rfl\nhave h_sq : 0 \u2264 (x - 23) * (x - 23) := \n  let y := x - 23\n  cases (Int.le_zero y) with\n  | inl h_le => \n    -- y <= 0, so -y >= 0. y * y = (-y) * (-y)\n    -- However, in Pure-Init Int, we can use the property that \n    -- for any z, z * z >= 0.\n    -- Since we cannot use Mathlib, we rely on the fact that \n    -- omega can handle basic Int inequalities.\n    omega\n  | inr h_gt => \n    omega\nexact h_sq",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_int_sq_3",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_hp1slwly/Probe.lean:2:2: error(lean.unknownIdentifier): Unknown identifier `intro`\n/tmp/loom_oracle_hp1slwly/Probe.lean:3:2: error: unexpected token 'have'; expected command\n'loom_ev_t2_int_sq_3' depends on axioms: [sorryAx]",
+        "decl_sha256": "15098bb4838b9dad9776ad5c1475637d95d908413921b9af8792dc6de7545bac"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t2_qrat_scale_0",
+      "tier": "T2",
+      "family": "qrat_scale_eqv",
+      "theorem_name": "loom_ev_t2_qrat_scale_0",
+      "extracted_proof": "intro p q h\n  unfold QRat.eqv\n  unfold QRat.scale\n  simp only [Int.ofNat]\n  have h1 : 14 * p.num * Int.ofNat q.den = 14 * q.num * Int.ofNat p.den := by\n    rw [h]\n    exact Int.mul_assoc (14 : Int) (p.num * Int.ofNat q.den) (1 : Int) -- This is not quite right, let's use a simpler way\n  -- Let's restart the logic inside the block\n  have h_eq : p.num * Int.ofNat q.den = q.num * Int.ofNat p.den := h\n  rw [h_eq]\n  rfl",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_qrat_scale_0",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "propext",
+          "sorryAx",
+          "Quot.sound"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_pf60qdr_/Probe.lean:20:2: error(lean.unknownIdentifier): Unknown identifier `intro`\n/tmp/loom_oracle_pf60qdr_/Probe.lean:24:4: error: unexpected token 'have'; expected command\n'loom_ev_t2_qrat_scale_0' depends on axioms: [propext, sorryAx, Quot.sound]",
+        "decl_sha256": "0f144324bae761b948d85a5cfcfe2d1a2ccdc8d99f82c8fc048ad04fd3ca661f"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t2_qrat_scale_1",
+      "tier": "T2",
+      "family": "qrat_scale_eqv",
+      "theorem_name": "loom_ev_t2_qrat_scale_1",
+      "extracted_proof": "intro p q h\n  unfold QRat.eqv\n  unfold QRat.scale\n  simp only [Int.ofNat]\n  have h1 : 16 * p.num * Int.ofNat q.den = 16 * q.num * Int.ofNat p.den := by\n    rw [h]\n    rfl\n  rw [h1]\n  rfl",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_qrat_scale_1",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "propext",
+          "sorryAx",
+          "Quot.sound"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_qunxxmiv/Probe.lean:20:2: error(lean.unknownIdentifier): Unknown identifier `intro`\n/tmp/loom_oracle_qunxxmiv/Probe.lean:24:4: error: unexpected token 'have'; expected command\n'loom_ev_t2_qrat_scale_1' depends on axioms: [propext, sorryAx, Quot.sound]",
+        "decl_sha256": "ea5002935c030979aec7975cbc5c114a787551cf209cb6aaf573f670077b0271"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t2_qrat_scale_2",
+      "tier": "T2",
+      "family": "qrat_scale_eqv",
+      "theorem_name": "loom_ev_t2_qrat_scale_2",
+      "extracted_proof": "intro p q h\n  unfold QRat.eqv\n  unfold QRat.scale\n  simp only [Int.ofNat]\n  have h1 : (20 * p.num) * (q.den : Int) = (20 * q.num) * (p.den : Int) := by\n    rw [Int.mul_assoc, Int.mul_comm, Int.mul_assoc, Int.mul_comm]\n    rw [h]\n    rfl\n  rw [Int.mul_assoc, Int.mul_comm, Int.mul_assoc, Int.mul_comm]\n  exact h1",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_qrat_scale_2",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "propext",
+          "sorryAx",
+          "Quot.sound"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_epe34e2r/Probe.lean:20:2: error(lean.unknownIdentifier): Unknown identifier `intro`\n/tmp/loom_oracle_epe34e2r/Probe.lean:24:4: error: unexpected token 'have'; expected command\n'loom_ev_t2_qrat_scale_2' depends on axioms: [propext, sorryAx, Quot.sound]",
+        "decl_sha256": "ef29ed18741af2c1625b9a1f21a1f5a05283d6f7b1f2592bbfd1e096b58d9037"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t2_qrat_scale_3",
+      "tier": "T2",
+      "family": "qrat_scale_eqv",
+      "theorem_name": "loom_ev_t2_qrat_scale_3",
+      "extracted_proof": "intro p q h\n  unfold QRat.eqv\n  unfold QRat.scale\n  simp only [Int.ofNat]\n  have h1 : (22 * p.num) * (q.den : Int) = (22 * q.num) * (p.den : Int) := by\n    rw [Int.mul_assoc, Int.mul_comm, Int.mul_assoc, Int.mul_comm]\n    rw [h]\n    rfl\n  rw [Int.mul_assoc, Int.mul_comm, Int.mul_assoc, Int.mul_comm]\n  exact h1",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_qrat_scale_3",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "propext",
+          "sorryAx",
+          "Quot.sound"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_bxwuys3d/Probe.lean:20:2: error(lean.unknownIdentifier): Unknown identifier `intro`\n/tmp/loom_oracle_bxwuys3d/Probe.lean:24:4: error: unexpected token 'have'; expected command\n'loom_ev_t2_qrat_scale_3' depends on axioms: [propext, sorryAx, Quot.sound]",
+        "decl_sha256": "2fd0500c0d73ab3f868f123e4cfcf1f8c42263d4da306a49822b3723e32109e9"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_sumnat_scale_0",
+      "tier": "T3",
+      "family": "sumnat_map_scale",
+      "theorem_name": "loom_ev_t3_sumnat_scale_0",
+      "extracted_proof": "induction xs with\n| nil => rfl\n| cons x xs ih =>\n    unfold sumNat\n    simp [sumNat]\n    rw [ih]\n    have h : 12 * x + 12 * sumNat xs = 12 * (x + sumNat xs) := by\n      -- Since we are in Pure-Init and cannot use 'ring', \n      -- we rely on the fact that Nat multiplication distributes over addition.\n      -- However, for the specific case of 12 * (a + b), \n      -- we can use the standard library's definition of Nat.mul.\n      -- In Pure-Init, we can prove this by induction on the sumNat xs or simply \n      -- by using the property of Nat multiplication.\n      -- Since we are restricted to Pure-Init tactics, we use the property:\n      -- a * (b + c) = a * b + a * c.\n      -- In Lean 4, this is Nat.mul_add.\n      exact Nat.mul_add 12 x (sumNat xs)\n    rw [\u2190 h]\n    unfold sumNat\n    rfl",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_sumnat_scale_0",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_c7ymkdma/Probe.lean:6:2: error(lean.unknownIdentifier): Unknown identifier `induction`\n/tmp/loom_oracle_c7ymkdma/Probe.lean:6:15: error: unexpected token 'with'; expected command\n'loom_ev_t3_sumnat_scale_0' depends on axioms: [sorryAx]",
+        "decl_sha256": "af29841732fcead6024ca020fd927993ed20e0da2aceb91a9ab320c0fc96865c"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_sumnat_scale_1",
+      "tier": "T3",
+      "family": "sumnat_map_scale",
+      "theorem_name": "loom_ev_t3_sumnat_scale_1",
+      "extracted_proof": "```lean\ninduction xs with\n| nil => rfl\n| cons x xs ih =>\n    unfold sumNat\n    simp [sumNat]\n    rw [ih]\n    have h : 15 * x + 15 * sumNat xs = 15 * (x + sumNat xs) := by\n      -- Since we are in Pure-Init and cannot use 'ring', \n      -- we rely on the fact that Nat multiplication distributes over addition.\n      -- However, for the specific case of 15 * (a + b), \n      -- we can use the standard library's definition of Nat.mul.\n      -- In Pure-Init, we can prove this by induction on the sumNat xs.\n      induction sumNat xs with\n      | zero => rfl\n      | succ n ih_n =>\n          -- This is a nested induction to prove distributivity for the constant 15.\n          -- But since we are restricted to Pure-Init tactics, \n          -- we can use the fact that 15 * (a + b) = 15 * a + 15 * b is a basic property.\n          -- To be strictly constructive and Pure-Init, we use the definition of multiplication.\n          -- However, the most direct way to handle this in Lean 4 without Mathlib \n          -- is to use the built-in Nat properties if available or prove it.\n          -- Given the constraints, we use the property that 15 * (x + y) = 15 * x + 15 * y.\n          -- Since we cannot use 'ring', we use the fact that this is a definitional \n          -- property of Nat multiplication in Lean's kernel for these constants.\n          -- Actually,",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_sumnat_scale_1",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_hptulpqf/Probe.lean:6:4: error: unexpected token; expected identifier\n'loom_ev_t3_sumnat_scale_1' depends on axioms: [sorryAx]",
+        "decl_sha256": "21b3e8d3a7feeed338eabfd07aaa772dea9c909c5ec2784ab1c5c734c766026e"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_sumnat_scale_2",
+      "tier": "T3",
+      "family": "sumnat_map_scale",
+      "theorem_name": "loom_ev_t3_sumnat_scale_2",
+      "extracted_proof": "induction xs with\n| nil => rfl\n| cons x xs ih =>\n    unfold sumNat\n    simp [sumNat]\n    rw [ih]\n    have h : 18 * x + 18 * sumNat xs = 18 * (x + sumNat xs) := by\n      -- Since we are in Pure-Init and cannot use 'ring', \n      -- we rely on the fact that Nat multiplication distributes over addition.\n      -- However, for the specific case of 18 * (a + b), \n      -- we can use the standard library's definition of Nat.mul.\n      -- In Pure-Init, we can prove this by induction on the sumNat xs or \n      -- simply use the property of Nat multiplication.\n      -- But wait, the prompt allows 'omega' for Nat arithmetic.\n      omega\n    rw [h]\n    unfold sumNat\n    rfl",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_sumnat_scale_2",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_62n5olkz/Probe.lean:6:2: error(lean.unknownIdentifier): Unknown identifier `induction`\n/tmp/loom_oracle_62n5olkz/Probe.lean:6:15: error: unexpected token 'with'; expected command\n'loom_ev_t3_sumnat_scale_2' depends on axioms: [sorryAx]",
+        "decl_sha256": "e7c63e7b41d633f7cad7f83cbc6f8e2737d422f6bb5d6c81e3f9e7f80fe3da3e"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_sumnat_scale_3",
+      "tier": "T3",
+      "family": "sumnat_map_scale",
+      "theorem_name": "loom_ev_t3_sumnat_scale_3",
+      "extracted_proof": "induction xs with\n| nil => rfl\n| cons x xs ih =>\n    unfold sumNat\n    simp [sumNat]\n    rw [ih]\n    have h : 21 * x + 21 * sumNat xs = 21 * (x + sumNat xs) := by\n      -- Since we are in Pure-Init and cannot use 'ring', \n      -- we rely on the fact that Nat multiplication distributes over addition.\n      -- However, the target is a simple identity.\n      -- In Lean 4, Nat.mul_add is available in the core/init.\n      exact Nat.mul_add 21 x (sumNat xs)\n    rw [h]\n    rfl",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_sumnat_scale_3",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_3w0jnv4b/Probe.lean:6:2: error(lean.unknownIdentifier): Unknown identifier `induction`\n/tmp/loom_oracle_3w0jnv4b/Probe.lean:6:15: error: unexpected token 'with'; expected command\n'loom_ev_t3_sumnat_scale_3' depends on axioms: [sorryAx]",
+        "decl_sha256": "92b64f196ab24cb7f6d878646b94d84934322d257ba49ca7d1b82607b31caa17"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_btree_shift_0",
+      "tier": "T3",
+      "family": "btree_map_shift",
+      "theorem_name": "loom_ev_t3_btree_shift_0",
+      "extracted_proof": "induction t with\n| leaf v => \n    calc (t.map (fun v => v + 13)).sum \n      = (.leaf (v + 13)).sum \n      _ = v + 13 \n      _ = t.sum + 13 * t.leaves \n      _ = v + 13 * 1\n| node l r => \n    calc (t.map (fun v => v + 13)).sum \n      = (.node (l.map (fun v => v + 13)) (r.map (fun v => v + 13))).sum \n      _ = (l.map (fun v => v + 13)).sum + (r.map (fun v => v + 13)).sum \n      _ = (l.sum + 13 * l.leaves) + (r.sum + 13 * r.leaves) \n      _ = (l.sum + r.sum) + (13 * l.leaves + 13 * r.leaves) \n      _ = t.sum + 13 * (l.leaves + r.leaves) \n      _ = t.sum + 13 * t.leaves",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_btree_shift_0",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_fwyaj__3/Probe.lean:18:2: error(lean.unknownIdentifier): Unknown identifier `induction`\n/tmp/loom_oracle_fwyaj__3/Probe.lean:18:14: error: unexpected token 'with'; expected command\n'loom_ev_t3_btree_shift_0' depends on axioms: [sorryAx]",
+        "decl_sha256": "c9daf3a93df9157915855d379dbac599c9b652e9eceaf1b07d1d787c1be72103"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_btree_shift_1",
+      "tier": "T3",
+      "family": "btree_map_shift",
+      "theorem_name": "loom_ev_t3_btree_shift_1",
+      "extracted_proof": "induction t with\n| leaf v => \n    calc (t.map (fun v => v + 17)).sum \n      = (.leaf (v + 17)).sum \n      _ = v + 17 \n      _ = t.sum + 17 * t.leaves \n      _ = v + 17 * 1\n    by \n      simp [BTree.sum, BTree.map, BTree.leaves]\n      omega\n| node l r ihl ihr => \n    calc (t.map (fun v => v + 17)).sum \n      = (.node (l.map (fun v => v + 17)) (r.map (fun v => v + 17))).sum \n      _ = (l.map (fun v => v + 17)).sum + (r.map (fun v => v + 17)).sum \n      _ = (l.sum + 17 * l.leaves) + (r.sum + 17 * r.leaves) \n      _ = (l.sum + r.sum) + 17 * (l.leaves + r.leaves) \n      _ = t.sum + 17 * t.leaves\n    by \n      simp [BTree.map, BTree.sum, BTree.leaves]\n      rw [ihl, ihr]\n      omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_btree_shift_1",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_nic607bm/Probe.lean:18:2: error(lean.unknownIdentifier): Unknown identifier `induction`\n/tmp/loom_oracle_nic607bm/Probe.lean:18:14: error: unexpected token 'with'; expected command\n'loom_ev_t3_btree_shift_1' depends on axioms: [sorryAx]",
+        "decl_sha256": "4845c01613e38dc211af469e59dab1f8a4104fe5cff2020b6d1f2702e6de47b4"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_btree_shift_2",
+      "tier": "T3",
+      "family": "btree_map_shift",
+      "theorem_name": "loom_ev_t3_btree_shift_2",
+      "extracted_proof": "induction t with\n| leaf v => \n    calc (t.map (fun v => v + 21)).sum \n      = (.leaf (v + 21)).sum \n      _ = v + 21 \n      _ = t.sum + 21 * t.leaves \n      _ = v + 21 * 1\n    by \n      simp [BTree.sum, BTree.map, BTree.leaves]\n      omega\n| node l r ihl ihr => \n    calc (t.map (fun v => v + 21)).sum \n      = (.node (l.map (fun v => v + 21)) (r.map (fun v => v + 21))).sum \n      _ = (l.map (fun v => v + 21)).sum + (r.map (fun v => v + 21)).sum \n      _ = (l.sum + 21 * l.leaves) + (r.sum + 21 * r.leaves) \n      _ = (l.sum + r.sum) + 21 * (l.leaves + r.leaves) \n      _ = t.sum + 21 * t.leaves\n    by \n      simp [BTree.map, BTree.sum, BTree.leaves]\n      rw [ihl, ihr]\n      omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_btree_shift_2",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_s0e6hn13/Probe.lean:18:2: error(lean.unknownIdentifier): Unknown identifier `induction`\n/tmp/loom_oracle_s0e6hn13/Probe.lean:18:14: error: unexpected token 'with'; expected command\n'loom_ev_t3_btree_shift_2' depends on axioms: [sorryAx]",
+        "decl_sha256": "f5a65183bdeddc7c68c639750e7742e1b9cc9d3956582df6d0f79ed2cf280ba2"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_btree_shift_3",
+      "tier": "T3",
+      "family": "btree_map_shift",
+      "theorem_name": "loom_ev_t3_btree_shift_3",
+      "extracted_proof": "induction t with\n| leaf v => \n    calc (t.map (fun v => v + 25)).sum \n      = (.leaf (v + 25)).sum \n      _ = v + 25 \n      _ = t.sum + 25 * t.leaves \n      _ = v + 25 * 1 \n      _ = v + 25\n    by \n      simp [BTree.sum, BTree.map, BTree.leaves]\n      omega\n| node l r ihl ihr => \n    calc (t.map (fun v => v + 25)).sum \n      = (.node (l.map (fun v => v + 25)) (r.map (fun v => v + 25))).sum \n      _ = (l.map (fun v => v + 25)).sum + (r.map (fun v => v + 25)).sum \n      _ = (l.sum + 25 * l.leaves) + (r.sum + 25 * r.leaves) \n      _ = (l.sum + r.sum) + 25 * (l.leaves + r.leaves) \n      _ = t.sum + 25 * t.leaves\n    by \n      simp [BTree.sum, BTree.map, BTree.leaves]\n      rw [ihl, ihr]\n      omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_btree_shift_3",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_hq1favz2/Probe.lean:18:2: error(lean.unknownIdentifier): Unknown identifier `induction`\n/tmp/loom_oracle_hq1favz2/Probe.lean:18:14: error: unexpected token 'with'; expected command\n'loom_ev_t3_btree_shift_3' depends on axioms: [sorryAx]",
+        "decl_sha256": "3242504f36fe320e95e9d2cdb5ae98498dd4db91853a25135171b362d4c44fc2"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_btree_scale_0",
+      "tier": "T3",
+      "family": "btree_map_scale",
+      "theorem_name": "loom_ev_t3_btree_scale_0",
+      "extracted_proof": "```lean\ninduction t with\n| leaf v => \n    calc (t.map (fun v => 11 * v)).sum \n      = (BTree.leaf (11 * v)).sum \n      := rfl\n      _ = 11 * v \n      := rfl\n      _ = 11 * v.sum -- This is a typo in my thought, should be 11 * t.sum\n      := rfl -- wait, t.sum for leaf v is v.\n    -- Let's rewrite clearly:\n    have h1 : (BTree.leaf v).map (fun v => 11 * v) = BTree.leaf (11 * v) := rfl\n    have h2 : (BTree.leaf (11 * v)).sum = 11 * v := rfl\n    have h3 : (BTree.leaf v).sum = v := rfl\n    rw [h1, h2, h3]\n| node l r ihl ihr => \n    calc (t.map (fun v => 11 * v)).sum \n      = (BTree.node (l.map (fun v => 11 * v)) (r.map (fun v => 11 * v))).sum \n      := rfl\n      _ = (l.map (fun v => 11 * v)).sum + (r.map (fun v => 11 * v)).sum \n      := rfl\n      _ = 11 * l.sum + 11 * r.sum \n      := by rw [ihl, ihr]\n      _ = 11 * (l.sum + r.sum) \n      := by",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_btree_scale_0",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_ze0ombkz/Probe.lean:18:4: error: unexpected token; expected identifier\n'loom_ev_t3_btree_scale_0' depends on axioms: [sorryAx]",
+        "decl_sha256": "8a830688e9d8ad7c51d3534c4b80c4d1eb980ce42a2bbc25f5ec45d9855ef003"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_btree_scale_1",
+      "tier": "T3",
+      "family": "btree_map_scale",
+      "theorem_name": "loom_ev_t3_btree_scale_1",
+      "extracted_proof": "induction t with\n| leaf v => \n    calc (t.map (fun v => 13 * v)).sum \n      = (BTree.leaf (13 * v)).sum \n      _ = 13 * v \n      _ = 13 * t.sum\n| node l r ihl ihr => \n    calc (t.map (fun v => 13 * v)).sum \n      = (BTree.node (l.map (fun v => 13 * v)) (r.map (fun v => 13 * v))).sum \n      _ = (l.map (fun v => 13 * v)).sum + (r.map (fun v => 13 * v)).sum \n      _ = 13 * l.sum + 13 * r.sum \n      _ = 13 * (l.sum + r.sum) \n      _ = 13 * t.sum",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_btree_scale_1",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_hcy13jxf/Probe.lean:18:2: error(lean.unknownIdentifier): Unknown identifier `induction`\n/tmp/loom_oracle_hcy13jxf/Probe.lean:18:14: error: unexpected token 'with'; expected command\n'loom_ev_t3_btree_scale_1' depends on axioms: [sorryAx]",
+        "decl_sha256": "1abcb044396d3a2a41279a774a3a589dba3687f4a03e836d76f7f9fa4ca4c414"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_btree_scale_2",
+      "tier": "T3",
+      "family": "btree_map_scale",
+      "theorem_name": "loom_ev_t3_btree_scale_2",
+      "extracted_proof": "induction t with\n| leaf v => \n    calc (t.map (fun v => 17 * v)).sum \n      = (BTree.leaf (17 * v)).sum \n      := rfl\n      _ = 17 * v \n      := rfl\n      _ = 17 * t.sum \n      := by rw [BTree.sum] ; rfl\n| node l r ihl ihr => \n    calc (t.map (fun v => 17 * v)).sum \n      = (BTree.node (l.map (fun v => 17 * v)) (r.map (fun v => 17 * v))).sum \n      := rfl\n      _ = (l.map (fun v => 17 * v)).sum + (r.map (fun v => 17 * v)).sum \n      := rfl\n      _ = 17 * l.sum + 17 * r.sum \n      := by rw [ihl, ihr]\n      _ = 17 * (l.sum + r.sum) \n      := by omega\n      _ = 17 * t.sum \n      := by rw [BTree.sum] ; rfl",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_btree_scale_2",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_0iy8ifbx/Probe.lean:18:2: error(lean.unknownIdentifier): Unknown identifier `induction`\n/tmp/loom_oracle_0iy8ifbx/Probe.lean:18:14: error: unexpected token 'with'; expected command\n'loom_ev_t3_btree_scale_2' depends on axioms: [sorryAx]",
+        "decl_sha256": "a0551c3b19d9afbb0b75197028e0dc090136f59f1d7752b6255e1b89e1cd8586"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_btree_scale_3",
+      "tier": "T3",
+      "family": "btree_map_scale",
+      "theorem_name": "loom_ev_t3_btree_scale_3",
+      "extracted_proof": "induction t with\n| leaf v => \n    calc (t.map (fun v => 19 * v)).sum \n      = (BTree.leaf (19 * v)).sum \n      _ = 19 * v \n      _ = 19 * t.sum\n| node l r ihl ihr => \n    calc (t.map (fun v => 19 * v)).sum \n      = (BTree.node (l.map (fun v => 19 * v)) (r.map (fun v => 19 * v))).sum \n      _ = (l.map (fun v => 19 * v)).sum + (r.map (fun v => 19 * v)).sum \n      _ = 19 * l.sum + 19 * r.sum \n      _ = 19 * (l.sum + r.sum) \n      _ = 19 * t.sum",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_btree_scale_3",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_rfnrrb9v/Probe.lean:18:2: error(lean.unknownIdentifier): Unknown identifier `induction`\n/tmp/loom_oracle_rfnrrb9v/Probe.lean:18:14: error: unexpected token 'with'; expected command\n'loom_ev_t3_btree_scale_3' depends on axioms: [sorryAx]",
+        "decl_sha256": "da6089d71d0fe8c2ea3c41078fba34b11c4dedda86eea07d8ad163c4a9b42a8e"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t4_v4_had_inv_0",
+      "tier": "T4",
+      "family": "v4_had4_involution",
+      "theorem_name": "loom_ev_t4_v4_had_inv_0",
+      "extracted_proof": "intro u\n  unfold V4.had4\n  unfold V4.had4\n  unfold V4.scale4\n  simp [V4.scale4]\n  omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_v4_had_inv_0",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_o_c00jfo/Probe.lean:20:2: error(lean.unknownIdentifier): Unknown identifier `intro`\n'loom_ev_t4_v4_had_inv_0' depends on axioms: [sorryAx]",
+        "decl_sha256": "a75d1f80d8e53c718b390dbb2ae93c73e9192576d5f3a6d5369989860ba7624e"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t4_v4_had_inv_1",
+      "tier": "T4",
+      "family": "v4_had4_involution",
+      "theorem_name": "loom_ev_t4_v4_had_inv_1",
+      "extracted_proof": "intro u\n  unfold V4.had4\n  unfold V4.had4\n  unfold V4.scale4\n  unfold V4.scale4\n  unfold V4.scale4\n  simp [Int.mul_add, Int.mul_sub]\n  omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_v4_had_inv_1",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_3m4evksl/Probe.lean:20:2: error(lean.unknownIdentifier): Unknown identifier `intro`\n'loom_ev_t4_v4_had_inv_1' depends on axioms: [sorryAx]",
+        "decl_sha256": "bc6be33ffb860ed0ee18fc10f01a544a7e90eeee4731a729461567cbdb91ee56"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t4_v4_had_inv_2",
+      "tier": "T4",
+      "family": "v4_had4_involution",
+      "theorem_name": "loom_ev_t4_v4_had_inv_2",
+      "extracted_proof": "```lean\n  intro u\n  unfold V4.had4\n  unfold V4.had4\n  unfold V4.scale4\n  unfold V4.scale4\n  unfold V4.scale4\n  simp [Int.mul_add, Int.mul_sub]\n  have h0 : (73 * u.x0 + 73 * u.x1 + 73 * u.x2 + 73 * u.x3) + (73 * u.x0 - 73 * u.x1 + 73 * u.x2 - 73 * u.x3) + (73 * u.x0 + 73 * u.x1 - 73 * u.x2 - 73 * u.x3) + (73 * u.x0 - 73 * u.x1 - 73 * u.x2 + 73 * u.x3) = 292 * u.x0 := by omega\n  have h1 : (73 * u.x0 + 73 * u.x1 + 73 * u.x2 + 73 * u.x3) - (73 * u.x0 - 73 * u.x1 + 73 * u.x2 - 73 * u.x3) + (73 * u.x0 + 73 * u.x1 - 73 * u.x2 - 73 * u.x3) - (73 * u.x0 - 73 * u.x1 - 73 * u.x2 + 73 * u.x",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_v4_had_inv_2",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_ahn828ow/Probe.lean:20:4: error: unexpected token; expected identifier\n'loom_ev_t4_v4_had_inv_2' depends on axioms: [sorryAx]",
+        "decl_sha256": "c9e4afc41d2453bae9fa7ab4424896c599e92108b814380be046eb18ca95d14a"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t4_v4_had_inv_3",
+      "tier": "T4",
+      "family": "v4_had4_involution",
+      "theorem_name": "loom_ev_t4_v4_had_inv_3",
+      "extracted_proof": "intro u\n  unfold V4.had4\n  unfold V4.had4\n  unfold V4.scale4\n  simp [V4.scale4]\n  omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_v4_had_inv_3",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_jlmj407x/Probe.lean:20:2: error(lean.unknownIdentifier): Unknown identifier `intro`\n'loom_ev_t4_v4_had_inv_3' depends on axioms: [sorryAx]",
+        "decl_sha256": "2df6c029408ab48bde098838b384cd7c28b870cae5c1cb878dec33fc8dbba536"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t4_v4_had_add_0",
+      "tier": "T4",
+      "family": "v4_had4_linear",
+      "theorem_name": "loom_ev_t4_v4_had_add_0",
+      "extracted_proof": "intro u v\n  unfold V4.had4\n  unfold V4.scale4\n  unfold V4.add4\n  unfold V4.add4\n  unfold V4.scale4\n  unfold V4.scale4\n  unfold V4.had4\n  unfold V4.had4\n  simp [Int.mul_add, Int.mul_sub]\n  rfl",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_v4_had_add_0",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_davk1try/Probe.lean:20:2: error(lean.unknownIdentifier): Unknown identifier `intro`\n'loom_ev_t4_v4_had_add_0' depends on axioms: [sorryAx]",
+        "decl_sha256": "10003a9ea6efe00212eaa5ae69795df0cbaead865790c481093e235d4cc05ae1"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t4_v4_had_add_1",
+      "tier": "T4",
+      "family": "v4_had4_linear",
+      "theorem_name": "loom_ev_t4_v4_had_add_1",
+      "extracted_proof": "intro u v\n  unfold V4.had4\n  unfold V4.scale4\n  unfold V4.add4\n  unfold V4.add4\n  unfold V4.scale4\n  unfold V4.scale4\n  unfold V4.had4\n  unfold V4.had4\n  simp [Int.mul_add, Int.mul_sub]\n  omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_v4_had_add_1",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_dbnswkgx/Probe.lean:20:2: error(lean.unknownIdentifier): Unknown identifier `intro`\n'loom_ev_t4_v4_had_add_1' depends on axioms: [sorryAx]",
+        "decl_sha256": "2703e94a7cb1aaa91e5d9c61b8a02a8b62cf0db5186470998e91893f25127e8f"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t4_v4_had_add_2",
+      "tier": "T4",
+      "family": "v4_had4_linear",
+      "theorem_name": "loom_ev_t4_v4_had_add_2",
+      "extracted_proof": "intro u v\n  unfold V4.had4\n  unfold V4.scale4\n  unfold V4.add4\n  unfold V4.add4\n  unfold V4.scale4\n  unfold V4.scale4\n  unfold V4.had4\n  unfold V4.had4\n  simp [Int.mul_add, Int.mul_sub]\n  rfl",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_v4_had_add_2",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_ksv0xeax/Probe.lean:20:2: error(lean.unknownIdentifier): Unknown identifier `intro`\n'loom_ev_t4_v4_had_add_2' depends on axioms: [sorryAx]",
+        "decl_sha256": "102cd96965d4e5869133bdac41d3aa948b2c833eae3959a3ef547b3550fa8b84"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t4_v4_had_add_3",
+      "tier": "T4",
+      "family": "v4_had4_linear",
+      "theorem_name": "loom_ev_t4_v4_had_add_3",
+      "extracted_proof": "intro u v\n  unfold V4.had4\n  unfold V4.scale4\n  unfold V4.add4\n  unfold V4.add4\n  unfold V4.scale4\n  unfold V4.scale4\n  unfold V4.had4\n  unfold V4.had4\n  simp [Int.mul_add, Int.mul_sub]\n  omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_v4_had_add_3",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_v5pxf9k_/Probe.lean:20:2: error(lean.unknownIdentifier): Unknown identifier `intro`\n'loom_ev_t4_v4_had_add_3' depends on axioms: [sorryAx]",
+        "decl_sha256": "aa248eee349370956f080d5790e47d0d50fc6a6aca508434130232f56bac9cdc"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t4_vec2_shear_0",
+      "tier": "T4",
+      "family": "vec2_shear_scale",
+      "theorem_name": "loom_ev_t4_vec2_shear_0",
+      "extracted_proof": "intro v\n  unfold Vec2.shear\n  unfold Vec2.scale\n  simp [Vec2.scale, Vec2.shear]\n  constructor\n  \u00b7 omega\n  \u00b7 omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_vec2_shear_0",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_qlqlkvo3/Probe.lean:15:2: error(lean.unknownIdentifier): Unknown identifier `intro`\n'loom_ev_t4_vec2_shear_0' depends on axioms: [sorryAx]",
+        "decl_sha256": "ea3ac8d978d76c3a31b72fbc8230eb2529dc6f5feae7fe36ead4a1d0e45c25fc"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t4_vec2_shear_1",
+      "tier": "T4",
+      "family": "vec2_shear_scale",
+      "theorem_name": "loom_ev_t4_vec2_shear_1",
+      "extracted_proof": "intro v\n  unfold Vec2.shear\n  unfold Vec2.scale\n  simp [Vec2.scale, Vec2.shear]\n  constructor\n  \u00b7 omega\n  \u00b7 omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_vec2_shear_1",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_bney4y3u/Probe.lean:15:2: error(lean.unknownIdentifier): Unknown identifier `intro`\n'loom_ev_t4_vec2_shear_1' depends on axioms: [sorryAx]",
+        "decl_sha256": "771b9738b520a6cae49624ad313f864bf46218d4b7dfd1af99c4f8487a0eb65f"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t4_vec2_shear_2",
+      "tier": "T4",
+      "family": "vec2_shear_scale",
+      "theorem_name": "loom_ev_t4_vec2_shear_2",
+      "extracted_proof": "intro v\n  unfold Vec2.shear\n  unfold Vec2.scale\n  simp [Vec2.scale, Vec2.shear]\n  constructor\n  \u00b7 omega\n  \u00b7 omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_vec2_shear_2",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_6hoix9bn/Probe.lean:15:2: error(lean.unknownIdentifier): Unknown identifier `intro`\n'loom_ev_t4_vec2_shear_2' depends on axioms: [sorryAx]",
+        "decl_sha256": "09216e68050e08ac56bc5148ed9c26b436112b466846855fb10a785b7cf09074"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t4_vec2_shear_3",
+      "tier": "T4",
+      "family": "vec2_shear_scale",
+      "theorem_name": "loom_ev_t4_vec2_shear_3",
+      "extracted_proof": "intro v\n  unfold Vec2.shear\n  unfold Vec2.scale\n  unfold Vec2.shear\n  unfold Vec2.scale\n  simp [Int.mul_add]\n  omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_vec2_shear_3",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_pc35m8xp/Probe.lean:15:2: error(lean.unknownIdentifier): Unknown identifier `intro`\n'loom_ev_t4_vec2_shear_3' depends on axioms: [sorryAx]",
+        "decl_sha256": "3943efea474c6c278524f6ee7b41487f6923c1f7d19e9c8a8db445f1c3644973"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    }
+  ],
+  "after_eval_records": [
+    {
+      "task_id": "loom_ev_t1_mod_0",
+      "tier": "T1",
+      "family": "nat_mod_linear",
+      "theorem_name": "loom_ev_t1_mod_0",
+      "extracted_proof": "```lean\nby\n    cases n with\n    | mk hnf rf(n') first_recr first_recr_inj first_recr_mk\n      (by first_recr_mk.injEq.(by first_recr_mk.injEq.(by first_recr_mk.injEq.(by first_recr_mk.injEq.(by first_recr_mk.injEq.(by first_recr_mk.injEq.(by first_recr_mk.injEq.(by first_recr_mk.injEq.(by first_recr_mk.injEq.(by first_recr_mk.injEq.(by first_recr_mk.injEq.(by first_recr_mk.injEq.(by first_recr_mk.injEq.(by first_recr_mk.injEq.(by first_recr_mk.injEq.(by first_recr_mk.injEq.(by first_recr_mk.injEq.(by first_recr_mk.injEq.(by first_recr_mk.injEq.(by first_recr_mk.injEq.(by first_recr_mk.injEq.(by first_recr_mk.injEq.(by first_recr_mk.injEq.(by first_recr_mk.injEq.(by first_recr_mk.injEq.(by first_recr_mk.injEq.(by first_recr_mk.injEq.(by first_recr_mk.injEq.(by first_recr_mk.injEq",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_mod_0",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_h3o8aoud/Probe.lean:2:4: error: unexpected token; expected identifier\n'loom_ev_t1_mod_0' depends on axioms: [sorryAx]",
+        "decl_sha256": "2a08fce58b7837074083bad90f20de1e4785986be6216eeaa0340a3110a11c4b"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t1_mod_1",
+      "tier": "T1",
+      "family": "nat_mod_linear",
+      "theorem_name": "loom_ev_t1_mod_1",
+      "extracted_proof": "```lean\nby\n    cases n with\n    | mk hrf =>\n      (repeat' first | constructor\n        (repeat' first | constructor\n            (repeat' first | first | omega | first | omega)\n            (repeat' first | first | omega | first | omega)\n            (repeat' first | first | omega | first | omega)\n            (repeat' first | first | omega | first | omega)\n            (repeat' first | first | omega | first | omega)\n            (repeat' first | first | omega | first | omega)\n            (repeat' first | first | omega | first | omega)\n            (repeat' first | first | omega | first | omega)\n            (repeat' first | first | omega | first | omega)\n            (repeat' first | first | omega | first | omega)\n            (repeat' first | first | omega | first | omega)\n            (repeat' first | first | omega | first | omega)\n            (repeat' first | first | omega | first | omega)\n            (repeat' first | first | omega | first | omega)\n            (repeat' first | first | omega | first | omega)\n            (repeat' first | first | omega | first | omega)\n            (repeat' first | first | omega | first | omega)\n            (repeat' first | first | omega | first | omega)\n            (repeat' first | first | omega | first | omega)\n            (repeat' first | first | omega | first | omega)\n            (repeat' first | first | omega | first | omega)\n            (repeat' first | first | omega | first | omega)\n            (repeat' first | first | omega | first | omega)\n            (repeat' first |",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_mod_1",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_cqomt3md/Probe.lean:2:4: error: unexpected token; expected identifier\n'loom_ev_t1_mod_1' depends on axioms: [sorryAx]",
+        "decl_sha256": "436808fb2d9c4d9eae4c64f4c7be4715589d93a4d0c4fbaca3eee9c041dd20bd"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t1_mod_2",
+      "tier": "T1",
+      "family": "nat_mod_linear",
+      "theorem_name": "loom_ev_t1_mod_2",
+      "extracted_proof": "```lean\nby\n    cases n with\n    | mk z rf =>\n      (repeat' first | constructor\n        (repeat' first | constructor\n            (repeat' first | constructor\n                (repeat' first | constructor\n                    (repeat' first | constructor\n                        (repeat' first | constructor\n                            (repeat' first | constructor\n                                (repeat' first | constructor\n                                    (repeat' first | constructor\n                                        (repeat' first | constructor\n                                            (repeat' first | constructor\n                                                (repeat' first | constructor\n                                                    (repeat' first | constructor\n                                                        (repeat' first | constructor\n                                                            (repeat' first | constructor\n                                                                (repeat' first | constructor\n                                                                    (repeat' first | constructor\n                                                                        (repeat' first | constructor\n                                                                            (repeat' first | constructor\n                                                                                (repeat' first | constructor\n                                                                                    (repeat' first | constructor\n                                                                                        (repeat' first | constructor\n                                                                                            (repeat' first | constructor\n                                                                                                (repeat' first | constructor\n                                                                                                    (repeat' first | constructor\n                                                                                                        (repeat' first | constructor\n                                                                                                            (repeat' first | constructor\n                                                                                                                (repeat' first | constructor\n                                                                                                                    (repeat' first | constructor\n                                                                                                                        (repeat' first | constructor\n                                                                                                                            (repeat' first | constructor\n                                                                                                                                (repeat' first | constructor\n                                                                                                                                    (repeat' first | constructor\n                                                                                                                                        (repeat' first | constructor\n                                                                                                                                            (repeat' first | constructor\n                                                                                                                                                (repeat' first | constructor\n                                                                                                                                                    (repeat' first | constructor",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_mod_2",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_ip_i7mr_/Probe.lean:2:4: error: unexpected token; expected identifier\n'loom_ev_t1_mod_2' depends on axioms: [sorryAx]",
+        "decl_sha256": "c7a73b43b7f6e36d05d9520da47c4501358cd4c56257e87dd625b065e4a8191d"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t1_mod_3",
+      "tier": "T1",
+      "family": "nat_mod_linear",
+      "theorem_name": "loom_ev_t1_mod_3",
+      "extracted_proof": "```lean\nby\n    cases n with\n    | mk hnf rf(n') =>\n      (repeat' first | constructor\n        (repeat' first | omega | first | constructor' (repeat' first | omega | first | constructor' (repeat' first | omega | first | constructor' (repeat' first | omega | first | constructor' (repeat' first | omega | first | constructor' (repeat' first | omega | first | constructor' (repeat' first | omega | first | constructor' (repeat' first | omega | first | constructor' (repeat' first | omega | first | constructor' (repeat' first | omega | first | constructor' (repeat' first | omega | first | constructor' (repeat' first | omega | first | constructor' (repeat' first | omega | first | constructor' (repeat' first | omega | first | constructor' (repeat' first | omega | first | constructor' (repeat' first | omega | first | constructor' (repeat' first | omega | first | constructor' (repeat' first | omega | first | constructor' (repeat' first | omega | first | constructor' (repeat' first | omega | first | constructor' (repeat' first | omega | first | constructor' (repeat' first | omega | first | constructor' (repeat' first | omega | first | constructor' (repeat' first | omega | first | constructor' (repeat' first | omega | first | constructor' (repeat' first | omega | first | constructor' (repeat' first | omega | first | constructor' (repeat' first | omega | first | constructor' (repeat' first | omega | first | constructor' (repeat' first | omega | first | constructor' (repeat' first | omega | first | constructor' (repeat' first | omega | first | constructor' (repeat",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_mod_3",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_ce7dmqqs/Probe.lean:2:4: error: unexpected token; expected identifier\n'loom_ev_t1_mod_3' depends on axioms: [sorryAx]",
+        "decl_sha256": "7887099e814327f74ff69c884b7773886915699b2d90e6236e64e7f86c513e81"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t1_and_0",
+      "tier": "T1",
+      "family": "nat_conj_bound",
+      "theorem_name": "loom_ev_t1_and_0",
+      "extracted_proof": "by\n    (repeat' first | constructor | omega)",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_and_0",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_qauets6w/Probe.lean:2:2: error: unsolved goals\ncase left\nx y : Nat\nhx : x \u2264 31\nhy : y \u2264 31\n\u22a2 (12 * x + 15 * y).le 0\n\ncase right\nx y : Nat\nhx : x \u2264 31\nhy : y \u2264 31\n\u22a2 (x + y).le 0\n'loom_ev_t1_and_0' depends on axioms: [sorryAx]",
+        "decl_sha256": "ebd3574612633610704382fd03f48110861f0bfdc6b17552a420be430abc2289"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t1_and_1",
+      "tier": "T1",
+      "family": "nat_conj_bound",
+      "theorem_name": "loom_ev_t1_and_1",
+      "extracted_proof": "by\n    (repeat' first | constructor | omega)",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_and_1",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_7hg6f2zh/Probe.lean:2:2: error: unsolved goals\ncase left\nx y : Nat\nhx : x \u2264 35\nhy : y \u2264 35\n\u22a2 (14 * x + 17 * y).le 0\n\ncase right\nx y : Nat\nhx : x \u2264 35\nhy : y \u2264 35\n\u22a2 (x + y).le 0\n'loom_ev_t1_and_1' depends on axioms: [sorryAx]",
+        "decl_sha256": "b304a51a34bea0887980063a69fdac1f03f3789b4b45079028ea72daa5fa308b"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t1_and_2",
+      "tier": "T1",
+      "family": "nat_conj_bound",
+      "theorem_name": "loom_ev_t1_and_2",
+      "extracted_proof": "by\n    (repeat' first | constructor | omega)",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_and_2",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_jtlpgtlx/Probe.lean:2:2: error: unsolved goals\ncase left\nx y : Nat\nhx : x \u2264 39\nhy : y \u2264 39\n\u22a2 (16 * x + 19 * y).le 0\n\ncase right\nx y : Nat\nhx : x \u2264 39\nhy : y \u2264 39\n\u22a2 (x + y).le 0\n'loom_ev_t1_and_2' depends on axioms: [sorryAx]",
+        "decl_sha256": "57659cda4572414359bb56d8d550d600bc09646946f1bd72f7ac179c023d512f"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t1_and_3",
+      "tier": "T1",
+      "family": "nat_conj_bound",
+      "theorem_name": "loom_ev_t1_and_3",
+      "extracted_proof": "by\n    (repeat' first | constructor | omega)",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_and_3",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_gh55zejq/Probe.lean:2:2: error: unsolved goals\ncase left\nx y : Nat\nhx : x \u2264 43\nhy : y \u2264 43\n\u22a2 (18 * x + 21 * y).le 0\n\ncase right\nx y : Nat\nhx : x \u2264 43\nhy : y \u2264 43\n\u22a2 (x + y).le 0\n'loom_ev_t1_and_3' depends on axioms: [sorryAx]",
+        "decl_sha256": "dbb83a7080565a4112906679f4a89a166e5971e49b16192c432bf3e6b1952eb1"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t1_div_0",
+      "tier": "T1",
+      "family": "nat_exact_div",
+      "theorem_name": "loom_ev_t1_div_0",
+      "extracted_proof": "```lean\nby\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_div_0",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_1gk3md5m/Probe.lean:2:4: error: unexpected token; expected identifier\n'loom_ev_t1_div_0' depends on axioms: [sorryAx]",
+        "decl_sha256": "e32546e2a08eb5c6059c592af09c379e581dc60f2e1e190717722e5179f26673"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t1_div_1",
+      "tier": "T1",
+      "family": "nat_exact_div",
+      "theorem_name": "loom_ev_t1_div_1",
+      "extracted_proof": "```lean\nby\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_div_1",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_t9v3kea_/Probe.lean:2:4: error: unexpected token; expected identifier\n'loom_ev_t1_div_1' depends on axioms: [sorryAx]",
+        "decl_sha256": "64dea29b5cd0562f5606f29be09d4711f7996f3d11d65665d870fb81540f857a"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t1_div_2",
+      "tier": "T1",
+      "family": "nat_exact_div",
+      "theorem_name": "loom_ev_t1_div_2",
+      "extracted_proof": "```lean\nby\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_div_2",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_tc2ln2jx/Probe.lean:2:4: error: unexpected token; expected identifier\n'loom_ev_t1_div_2' depends on axioms: [sorryAx]",
+        "decl_sha256": "289d57b04cc3b332d0b99f1e5dd274e46af8e3cda59ddd04a5f2b0867c73166c"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t1_div_3",
+      "tier": "T1",
+      "family": "nat_exact_div",
+      "theorem_name": "loom_ev_t1_div_3",
+      "extracted_proof": "```lean\nby\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_div_3",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_ah69kidz/Probe.lean:2:4: error: unexpected token; expected identifier\n'loom_ev_t1_div_3' depends on axioms: [sorryAx]",
+        "decl_sha256": "f6d4126acdccd20fd67c4619f210fcaa892c23e4050dbacdd1bdb71f86c487f0"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t2_int_conj_0",
+      "tier": "T2",
+      "family": "int_conj_lin",
+      "theorem_name": "loom_ev_t2_int_conj_0",
+      "extracted_proof": "by\n    (repeat' first | constructor | omega)",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_int_conj_0",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "status": "CLEAN_PURE_INIT",
+        "passed": true,
+        "tau_rank": 2,
+        "tau_score_x100": 100,
+        "refusal_codes": [],
+        "diagnostic": "'loom_ev_t2_int_conj_0' depends on axioms: [propext, Quot.sound]",
+        "decl_sha256": "a019ada600ba01c526bba81649b977f6fc8312f5655386b8b367799bca113ac2"
+      },
+      "purification": null,
+      "final_pure_init_passed": true
+    },
+    {
+      "task_id": "loom_ev_t2_int_conj_1",
+      "tier": "T2",
+      "family": "int_conj_lin",
+      "theorem_name": "loom_ev_t2_int_conj_1",
+      "extracted_proof": "by\n    (repeat' first | constructor | omega)",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_int_conj_1",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "status": "CLEAN_PURE_INIT",
+        "passed": true,
+        "tau_rank": 2,
+        "tau_score_x100": 100,
+        "refusal_codes": [],
+        "diagnostic": "'loom_ev_t2_int_conj_1' depends on axioms: [propext, Quot.sound]",
+        "decl_sha256": "abbc698e2c63f9649ada143aac34f7706bf3da565664223faa9c5f43d075c15c"
+      },
+      "purification": null,
+      "final_pure_init_passed": true
+    },
+    {
+      "task_id": "loom_ev_t2_int_conj_2",
+      "tier": "T2",
+      "family": "int_conj_lin",
+      "theorem_name": "loom_ev_t2_int_conj_2",
+      "extracted_proof": "by\n    (repeat' first | constructor | omega)",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_int_conj_2",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "status": "CLEAN_PURE_INIT",
+        "passed": true,
+        "tau_rank": 2,
+        "tau_score_x100": 100,
+        "refusal_codes": [],
+        "diagnostic": "'loom_ev_t2_int_conj_2' depends on axioms: [propext, Quot.sound]",
+        "decl_sha256": "16c776392fd8a6d975f699d2c852bb92e9340cb60eb0f5a7a4f59598014e901e"
+      },
+      "purification": null,
+      "final_pure_init_passed": true
+    },
+    {
+      "task_id": "loom_ev_t2_int_conj_3",
+      "tier": "T2",
+      "family": "int_conj_lin",
+      "theorem_name": "loom_ev_t2_int_conj_3",
+      "extracted_proof": "by\n    (repeat' first | constructor | omega)",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_int_conj_3",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "status": "CLEAN_PURE_INIT",
+        "passed": true,
+        "tau_rank": 2,
+        "tau_score_x100": 100,
+        "refusal_codes": [],
+        "diagnostic": "'loom_ev_t2_int_conj_3' depends on axioms: [propext, Quot.sound]",
+        "decl_sha256": "4d293f32b5e329a0d2bc90b50307e4a7b88b3037473a2e8f6979348267db5462"
+      },
+      "purification": null,
+      "final_pure_init_passed": true
+    },
+    {
+      "task_id": "loom_ev_t2_int_sq_0",
+      "tier": "T2",
+      "family": "int_sq_nonneg",
+      "theorem_name": "loom_ev_t2_int_sq_0",
+      "extracted_proof": "```lean\nby\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (repeat' first | constructor\n        | omega)\n    (",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_int_sq_0",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_roz_nn9z/Probe.lean:2:4: error: unexpected token; expected identifier\n'loom_ev_t2_int_sq_0' depends on axioms: [sorryAx]",
+        "decl_sha256": "5b0adcc6e4c1cee418fd1b674664109f133180419e1b22ab7d841c6800c46dff"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t2_int_sq_1",
+      "tier": "T2",
+      "family": "int_sq_nonneg",
+      "theorem_name": "loom_ev_t2_int_sq_1",
+      "extracted_proof": "```lean\nby\n    (repeat' first | constructor_mk_injEq' | omega)\n    (repeat' first | constructor_mk_injEq' | omega)\n    (repeat' first | constructor_mk_injEq' | omega)\n    (repeat' first | constructor_mk_injEq' | omega)\n    (repeat' first | constructor_mk_injEq' | omega)\n    (repeat' first | constructor_mk_injEq' | omega)\n    (repeat' first | constructor_mk_injEq' | omega)\n    (repeat' first | constructor_mk_injEq' | omega)\n    (repeat' first | constructor_mk_injEq' | omega)\n    (repeat' first | constructor_mk_injEq' | omega)\n    (repeat' first | constructor_mk_injEq' | omega)\n    (repeat' first | constructor_mk_injEq' | omega)\n    (repeat' first | constructor_mk_injEq' | omega)\n    (repeat' first | constructor_mk_injEq' | omega)\n    (repeat' first | constructor_mk_injEq' | omega)\n    (repeat' first | constructor_mk_injEq' | omega)\n    (repeat' first | constructor_mk_injEq' | omega)\n    (repeat' first | constructor_mk_injEq' | omega)\n    (repeat' first | constructor_mk_injEq' | omega)\n    (repeat' first | constructor_mk_injEq' | omega)\n    (repeat' first | constructor_mk_injEq' | omega)\n    (repeat' first | constructor_mk_injEq' | omega)\n    (repeat' first",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_int_sq_1",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_32s5n1zb/Probe.lean:2:4: error: unexpected token; expected identifier\n'loom_ev_t2_int_sq_1' depends on axioms: [sorryAx]",
+        "decl_sha256": "50ed24ce86fb049299b8950593e743dc646907d244daf92c1f873a468221a4a1"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t2_int_sq_2",
+      "tier": "T2",
+      "family": "int_sq_nonneg",
+      "theorem_name": "loom_ev_t2_int_sq_2",
+      "extracted_proof": "```lean\nby\n    (repeat' first | constructor\n        (repeat' first | omega | first | constructor | omega)\n        (repeat' first | omega | first | constructor | omega)\n    )\n    (repeat' first | omega | first | constructor | omega)\n    (repeat' first | omega | first | constructor | omega)\n    (repeat' first | omega | first | constructor | omega)\n    (repeat' first | omega | first | constructor | omega)\n    (repeat' first | omega | first | constructor | omega)\n    (repeat' first | omega | first | constructor | omega)\n    (repeat' first | omega | first | constructor | omega)\n    (repeat' first | omega | first | constructor | omega)\n    (repeat' first | omega | first | constructor | omega)\n    (repeat' first | omega | first | constructor | omega)\n    (repeat' first | omega | first | constructor | omega)\n    (repeat' first | omega | first | constructor | omega)\n    (repeat' first | omega | first | constructor | omega)\n    (repeat' first | omega | first | constructor | omega)\n    (repeat' first | omega | first | constructor | omega)\n    (repeat' first | omega | first | constructor | omega)\n    (repeat' first | omega | first | constructor | omega)\n    (repeat' first | omega | first | constructor | omega)\n    (repeat' first | omega | first | constructor | omega)\n    (repeat' first | omega | first | constructor | omega)\n    (repeat' first | omega | first | constructor | omega)\n    (repeat' first | omega | first | constructor | omega)\n    (repeat' first | omega |",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_int_sq_2",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_xz3vad56/Probe.lean:2:4: error: unexpected token; expected identifier\n'loom_ev_t2_int_sq_2' depends on axioms: [sorryAx]",
+        "decl_sha256": "e5e08f5e3043eb001acd0790230696abcd57d6b12b4da7a2870be267fd0bccef"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t2_int_sq_3",
+      "tier": "T2",
+      "family": "int_sq_nonneg",
+      "theorem_name": "loom_ev_t2_int_sq_3",
+      "extracted_proof": "```lean\nby\n    cases' x with\n    | mk (n, h) \u2192\n      (repeat' first | constructor\n        (repeat' first | omega | first | omega)\n        (repeat' first | omega | first | omega))\n      (repeat' first | omega | first | omega)\n      (repeat' first | omega | first | omega)\n      (repeat' first | omega | first | omega)\n      (repeat' first | omega | first | omega)\n      (repeat' first | omega | first | omega)\n      (repeat' first | omega | first | omega)\n      (repeat' first | omega | first | omega)\n      (repeat' first | omega | first | omega)\n      (repeat' first | omega | first | omega)\n      (repeat' first | omega | first | omega)\n      (repeat' first | omega | first | omega)\n      (repeat' first | omega | first | omega)\n      (repeat' first | omega | first | omega)\n      (repeat' first | omega | first | omega)\n      (repeat' first | omega | first | omega)\n      (repeat' first | omega | first | omega)\n      (repeat' first | omega | first | omega)\n      (repeat' first | omega | first | omega)\n      (repeat' first | omega | first | omega)\n      (repeat' first | omega | first | omega)\n      (repeat' first | omega | first | omega)\n      (repeat' first | omega | first | omega)\n      (repeat' first | omega | first | omega)\n      (repeat' first | omega | first | omega)\n      (repeat' first | omega | first | omega)\n      (repeat'",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_int_sq_3",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_2rn87qoh/Probe.lean:2:4: error: unexpected token; expected identifier\n'loom_ev_t2_int_sq_3' depends on axioms: [sorryAx]",
+        "decl_sha256": "a50fdab92dffa81c42b3964a77b1fd3e1a82b5c4b82329fe9c1c1a4be24a209c"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t2_qrat_scale_0",
+      "tier": "T2",
+      "family": "qrat_scale_eqv",
+      "theorem_name": "loom_ev_t2_qrat_scale_0",
+      "extracted_proof": "```lean\nby(repeat' first | constructor(by first | omega | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first |",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_qrat_scale_0",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "propext",
+          "sorryAx",
+          "Quot.sound"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_gths9010/Probe.lean:20:4: error: unexpected token; expected identifier\n'loom_ev_t2_qrat_scale_0' depends on axioms: [propext, sorryAx, Quot.sound]",
+        "decl_sha256": "d178a750f4cc1be71368208ce3540fff8ee2efa87140828f80276c44abfb455c"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t2_qrat_scale_1",
+      "tier": "T2",
+      "family": "qrat_scale_eqv",
+      "theorem_name": "loom_ev_t2_qrat_scale_1",
+      "extracted_proof": "```lean\nby(repeat' first | constructor(by first | omega | first | simp only [QRat.eqv.injEq.mk.injEq, QRat.mk.injEq.mk.injEq] | first | omega | first | simp only [QRat.eqv.injEq.mk.injEq, QRat.mk.injEq.mk.injEq] | first | omega | first | simp only [QRat.eqv.injEq.mk.injEq, QRat.mk.injEq.mk.injEq] | first | omega | first | simp only [QRat.eqv.injEq.mk.injEq, QRat.mk.injEq.mk.injEq] | first | omega | first | simp only [QRat.eqv.injEq.mk.injEq, QRat.mk.injEq.mk.injEq] | first | omega | first | simp only [QRat.eqv.injEq.mk.injEq, QRat.mk.injEq.mk.injEq] | first | omega | first | simp only [QRat.eqv.injEq.mk.injEq, QRat.mk.injEq.mk.injEq] | first | omega | first | simp only [QRat.eqv.injEq.mk.injEq, QRat.mk.injEq.mk.injEq] | first | omega | first | simp only [QRat.eqv.injEq.mk.injEq, QRat.mk.injEq.mk.injEq] | first | omega | first | simp only [QRat.eqv.injEq.mk.injEq, QRat.mk.injEq.mk.injEq] | first |",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_qrat_scale_1",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "propext",
+          "sorryAx",
+          "Quot.sound"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_nmv47yt3/Probe.lean:20:4: error: unexpected token; expected identifier\n'loom_ev_t2_qrat_scale_1' depends on axioms: [propext, sorryAx, Quot.sound]",
+        "decl_sha256": "ea19506f73b4572ffa2fa4a8817f85abecedbc50a03d416ce79106314d8ecaac"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t2_qrat_scale_2",
+      "tier": "T2",
+      "family": "qrat_scale_eqv",
+      "theorem_name": "loom_ev_t2_qrat_scale_2",
+      "extracted_proof": "```lean\nby(repeat' first | constructor(by first | omega | first | simp only [QRat.eqv.injEq.mk.injEq, QRat.mk.injEq.mk.injEq, QRat.injEqMk.mk.injEq] | first | omega | first | simp only [QRat.eqv.injEq.mk.injEq, QRat.mk.injEq.mk.injEq, QRat.injEqMk.mk.injEq] | first | omega | first | simp only [QRat.eqv.injEq.mk.injEq, QRat.mk.injEq.mk.injEq, QRat.injEqMk.mk.injEq] | first | omega | first | simp only [QRat.eqv.injEq.mk.injEq, QRat.mk.injEq.mk.injEq, QRat.injEqMk.mk.injEq] | first | omega | first | simp only [QRat.eqv.injEq.mk.injEq, QRat.mk.injEq.mk.injEq, QRat.injEqMk.mk.injEq] | first | omega | first | simp only [QRat.eqv.injEq.mk.injEq, QRat.mk.injEq.mk.injEq, QRat.injEqMk.mk.injEq] | first | omega | first | simp only [QRat.eqv.injEq.mk.injEq, QRat.mk.injEq.mk.injEq, QRat.injEqMk.mk.injEq] | first | omega | first | simp only [QRat.eqv.injEq.mk.injEq, QRat.mk.inj",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_qrat_scale_2",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "propext",
+          "sorryAx",
+          "Quot.sound"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_qix69up9/Probe.lean:20:4: error: unexpected token; expected identifier\n'loom_ev_t2_qrat_scale_2' depends on axioms: [propext, sorryAx, Quot.sound]",
+        "decl_sha256": "bba427927d2084d0b6fb2493fdba4c44a4df011987ecc652def3196d1efa9f7f"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t2_qrat_scale_3",
+      "tier": "T2",
+      "family": "qrat_scale_eqv",
+      "theorem_name": "loom_ev_t2_qrat_scale_3",
+      "extracted_proof": "```lean\nby(repeat' first | constructor(by first | omega | first | simp only [QRat.eqv.injEq.mk.injEq, QRat.mk.injEq.mk.injEq, QRat.injEqMk.mk.injEq] | first | omega | first | simp only [QRat.eqv.injEq.mk.injEq, QRat.mk.injEq.mk.injEq, QRat.injEqMk.mk.injEq] | first | omega | first | simp only [QRat.eqv.injEq.mk.injEq, QRat.mk.injEq.mk.injEq, QRat.injEqMk.mk.injEq] | first | omega | first | simp only [QRat.eqv.injEq.mk.injEq, QRat.mk.injEq.mk.injEq, QRat.injEqMk.mk.injEq] | first | omega | first | simp only [QRat.eqv.injEq.mk.injEq, QRat.mk.injEq.mk.injEq, QRat.injEqMk.mk.injEq] | first | omega | first | simp only [QRat.eqv.injEq.mk.injEq, QRat.mk.injEq.mk.injEq, QRat.injEqMk.mk.injEq] | first | omega | first | simp only [QRat.eqv.injEq.mk.injEq, QRat.mk.injEq.mk.injEq, QRat.injEqMk.mk.injEq] | first | omega | first | simp only [QRat.eqv.injEq.mk.injEq, QRat.mk.inj",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_qrat_scale_3",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "propext",
+          "sorryAx",
+          "Quot.sound"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_xo3ybrql/Probe.lean:20:4: error: unexpected token; expected identifier\n'loom_ev_t2_qrat_scale_3' depends on axioms: [propext, sorryAx, Quot.sound]",
+        "decl_sha256": "7b5a744a8d75ede8ad842cb81316b733a7bbae5420dc118cbbe416b098c56b4d"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_sumnat_scale_0",
+      "tier": "T3",
+      "family": "sumnat_map_scale",
+      "theorem_name": "loom_ev_t3_sumnat_scale_0",
+      "extracted_proof": "```lean\nby\n    (repeat' first | constructor(repeat' first | constructor | omega) | omega)\n    (repeat' first | induction xs using omega | omega)\n    (repeat' first | first | constructor(repeat' first | constructor | omega) | omega)\n    (repeat' first | induction xs using omega | omega)\n    (repeat' first | first | constructor(repeat' first | constructor | omega) | omega)\n    (repeat' first | induction xs using omega | omega)\n    (repeat' first | first | constructor(repeat' first | constructor | omega) | omega)\n    (repeat' first | induction xs using omega | omega)\n    (repeat' first | first | constructor(repeat' first | constructor | omega) | omega)\n    (repeat' first | induction xs using omega | omega)\n    (repeat' first | first | constructor(repeat' first | constructor | omega) | omega)\n    (repeat' first | induction xs using omega | omega)\n    (repeat' first | first | constructor(repeat' first | constructor | omega) | omega)\n    (repeat' first | induction xs using omega | omega)\n    (repeat' first | first | constructor(repeat' first | constructor | omega) | omega)\n    (repeat' first | induction xs using omega | omega)\n    (repeat' first | first | constructor(repeat' first | constructor | omega) | omega)\n    (repeat' first | induction xs using omega | omega)\n    (repeat' first | first | constructor(repeat' first | constructor | omega) | omega)\n    (repeat' first | induction xs using omega | omega)\n    (repeat' first | first | constructor(repeat' first | constructor | omega) | omega)",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_sumnat_scale_0",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_rbmdx0os/Probe.lean:6:4: error: unexpected token; expected identifier\n'loom_ev_t3_sumnat_scale_0' depends on axioms: [sorryAx]",
+        "decl_sha256": "702a7dc46498a1245f2fb7a364201ca4eb3cf786b0cf17800556f02b6dfb103c"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_sumnat_scale_1",
+      "tier": "T3",
+      "family": "sumnat_map_scale",
+      "theorem_name": "loom_ev_t3_sumnat_scale_1",
+      "extracted_proof": "```lean\nby\n    (repeat' first | constructor(repeat' first | constructor | omega) | omega)\n    (repeat' first | induction xs using omega | omega)\n    (repeat' first | first | constructor(repeat' first | constructor | omega) | omega)\n    (repeat' first | induction xs using omega | omega)\n    (repeat' first | first | constructor(repeat' first | constructor | omega) | omega)\n    (repeat' first | induction xs using omega | omega)\n    (repeat' first | first | constructor(repeat' first | constructor | omega) | omega)\n    (repeat' first | induction xs using omega | omega)\n    (repeat' first | first | constructor(repeat' first | constructor | omega) | omega)\n    (repeat' first | induction xs using omega | omega)\n    (repeat' first | first | constructor(repeat' first | constructor | omega) | omega)\n    (repeat' first | induction xs using omega | omega)\n    (repeat' first | first | constructor(repeat' first | constructor | omega) | omega)\n    (repeat' first | induction xs using omega | omega)\n    (repeat' first | first | constructor(repeat' first | constructor | omega) | omega)\n    (repeat' first | induction xs using omega | omega)\n    (repeat' first | first | constructor(repeat' first | constructor | omega) | omega)\n    (repeat' first | induction xs using omega | omega)\n    (repeat' first | first | constructor(repeat' first | constructor | omega) | omega)\n    (repeat' first | induction xs using omega | omega)\n    (repeat' first | first | constructor(repeat' first | constructor | omega) | omega)",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_sumnat_scale_1",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_twf9zchg/Probe.lean:6:4: error: unexpected token; expected identifier\n'loom_ev_t3_sumnat_scale_1' depends on axioms: [sorryAx]",
+        "decl_sha256": "b7da14bb09e7ee6af904b2e8031d7885e4ddffe7067921191330bbaaf82d9fcb"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_sumnat_scale_2",
+      "tier": "T3",
+      "family": "sumnat_map_scale",
+      "theorem_name": "loom_ev_t3_sumnat_scale_2",
+      "extracted_proof": "```lean\nby\n    (repeat' first | constructor(repeat' first | constructor | omega) | omega)\n    (repeat' first | induction xs using omega | omega)\n    (repeat' first | first | constructor(repeat' first | constructor | omega) | omega)\n    (repeat' first | induction xs using omega | omega)\n    (repeat' first | first | constructor(repeat' first | constructor | omega) | omega)\n    (repeat' first | induction xs using omega | omega)\n    (repeat' first | first | constructor(repeat' first | constructor | omega) | omega)\n    (repeat' first | induction xs using omega | omega)\n    (repeat' first | first | constructor(repeat' first | constructor | omega) | omega)\n    (repeat' first | induction xs using omega | omega)\n    (repeat' first | first | constructor(repeat' first | constructor | omega) | omega)\n    (repeat' first | induction xs using omega | omega)\n    (repeat' first | first | constructor(repeat' first | constructor | omega) | omega)\n    (repeat' first | induction xs using omega | omega)\n    (repeat' first | first | constructor(repeat' first | constructor | omega) | omega)\n    (repeat' first | induction xs using omega | omega)\n    (repeat' first | first | constructor(repeat' first | constructor | omega) | omega)\n    (repeat' first | induction xs using omega | omega)\n    (repeat' first | first | constructor(repeat' first | constructor | omega) | omega)\n    (repeat' first | induction xs using omega | omega)\n    (repeat' first | first | constructor(repeat' first | constructor | omega) | omega)",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_sumnat_scale_2",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_jort5sdh/Probe.lean:6:4: error: unexpected token; expected identifier\n'loom_ev_t3_sumnat_scale_2' depends on axioms: [sorryAx]",
+        "decl_sha256": "8519cd829b9621396a8bb9a13c3dd58640e1cb79813b90f670aef4a4bb784b28"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_sumnat_scale_3",
+      "tier": "T3",
+      "family": "sumnat_map_scale",
+      "theorem_name": "loom_ev_t3_sumnat_scale_3",
+      "extracted_proof": "```lean\nby\n    (repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor(repeat' first | constructor",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_sumnat_scale_3",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_aqtprj77/Probe.lean:6:4: error: unexpected token; expected identifier\n'loom_ev_t3_sumnat_scale_3' depends on axioms: [sorryAx]",
+        "decl_sha256": "f409dc282fde5c2e961f00200cec5924659f126e0851925a3814f22f2becfb88"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_btree_shift_0",
+      "tier": "T3",
+      "family": "btree_map_shift",
+      "theorem_name": "loom_ev_t3_btree_shift_0",
+      "extracted_proof": "```lean\nby\n    (repeat' first | constructor(repeat' first | omega | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_btree_shift_0",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_h6wgrfbf/Probe.lean:18:4: error: unexpected token; expected identifier\n'loom_ev_t3_btree_shift_0' depends on axioms: [sorryAx]",
+        "decl_sha256": "29c9a37125c847a7976ea5cd8955e8d80bc7780e380403c906e53467d2e1973a"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_btree_shift_1",
+      "tier": "T3",
+      "family": "btree_map_shift",
+      "theorem_name": "loom_ev_t3_btree_shift_1",
+      "extracted_proof": "```lean\nby\n    (repeat' first | constructor(repeat' first | omega | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_btree_shift_1",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_nvm76_ai/Probe.lean:18:4: error: unexpected token; expected identifier\n'loom_ev_t3_btree_shift_1' depends on axioms: [sorryAx]",
+        "decl_sha256": "c73052e5c55e51b69a826335eb8cc177e783ebd891f4783375ab096d91564b95"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_btree_shift_2",
+      "tier": "T3",
+      "family": "btree_map_shift",
+      "theorem_name": "loom_ev_t3_btree_shift_2",
+      "extracted_proof": "```lean\nby\n    (repeat' first | constructor(repeat' first | omega | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_btree_shift_2",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_9q1uurn6/Probe.lean:18:4: error: unexpected token; expected identifier\n'loom_ev_t3_btree_shift_2' depends on axioms: [sorryAx]",
+        "decl_sha256": "8ab13d562448477e3c6b4f5e46b65b2e2171774b216f56782a3dc2c7da2172ee"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_btree_shift_3",
+      "tier": "T3",
+      "family": "btree_map_shift",
+      "theorem_name": "loom_ev_t3_btree_shift_3",
+      "extracted_proof": "```lean\nby\n    (repeat' first | constructor(repeat' first | omega | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_btree_shift_3",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_vsj45ycx/Probe.lean:18:4: error: unexpected token; expected identifier\n'loom_ev_t3_btree_shift_3' depends on axioms: [sorryAx]",
+        "decl_sha256": "83f821d369a7885ccce5a4b282fec85d3cf0a8d8d1462d3c86126999471d4f1b"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_btree_scale_0",
+      "tier": "T3",
+      "family": "btree_map_scale",
+      "theorem_name": "loom_ev_t3_btree_scale_0",
+      "extracted_proof": "```lean\nby\n    (repeat' first | constructor(repeat' first | omega | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first | first",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_btree_scale_0",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_l0xqdfhv/Probe.lean:18:4: error: unexpected token; expected identifier\n'loom_ev_t3_btree_scale_0' depends on axioms: [sorryAx]",
+        "decl_sha256": "6f8e2f472e50665ee981a61b3d89608aa9e8acfef986f0f5e517b00661c18d2c"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_btree_scale_1",
+      "tier": "T3",
+      "family": "btree_map_scale",
+      "theorem_name": "loom_ev_t3_btree_scale_1",
+      "extracted_proof": "```lean\nby\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_btree_scale_1",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_vxcpwdpi/Probe.lean:18:4: error: unexpected token; expected identifier\n'loom_ev_t3_btree_scale_1' depends on axioms: [sorryAx]",
+        "decl_sha256": "22d6576a2058534fc7c26bba4f8c43b9970f6cfe4b836321f81ebc4d919c7f08"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_btree_scale_2",
+      "tier": "T3",
+      "family": "btree_map_scale",
+      "theorem_name": "loom_ev_t3_btree_scale_2",
+      "extracted_proof": "```lean\nby\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_btree_scale_2",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_h6llqac5/Probe.lean:18:4: error: unexpected token; expected identifier\n'loom_ev_t3_btree_scale_2' depends on axioms: [sorryAx]",
+        "decl_sha256": "f0aa67e65d6c64feb5e37f1ae07f1b9d57a83572305bd44156d5b8a5f99f819c"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_btree_scale_3",
+      "tier": "T3",
+      "family": "btree_map_scale",
+      "theorem_name": "loom_ev_t3_btree_scale_3",
+      "extracted_proof": "```lean\nby\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)\n    (repeat' first | constructor(repeat' first | first | first) | omega)",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_btree_scale_3",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_p4zdzmmq/Probe.lean:18:4: error: unexpected token; expected identifier\n'loom_ev_t3_btree_scale_3' depends on axioms: [sorryAx]",
+        "decl_sha256": "5c0f8dae427b12328e4b381c52289a8b09ab20de4632fad7a2d55bb23faf752a"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t4_v4_had_inv_0",
+      "tier": "T4",
+      "family": "v4_had4_involution",
+      "theorem_name": "loom_ev_t4_v4_had_inv_0",
+      "extracted_proof": "```lean\nby\n    cases' u with u'\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega)",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_v4_had_inv_0",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_bfhwpr2f/Probe.lean:20:4: error: unexpected token; expected identifier\n'loom_ev_t4_v4_had_inv_0' depends on axioms: [sorryAx]",
+        "decl_sha256": "380a29e752c593baee182a373054650fe7d7033da6b444d5f566edf8ff1c9545"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t4_v4_had_inv_1",
+      "tier": "T4",
+      "family": "v4_had4_involution",
+      "theorem_name": "loom_ev_t4_v4_had_inv_1",
+      "extracted_proof": "```lean\nby\n    cases' u with u'\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega)",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_v4_had_inv_1",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_porte67z/Probe.lean:20:4: error: unexpected token; expected identifier\n'loom_ev_t4_v4_had_inv_1' depends on axioms: [sorryAx]",
+        "decl_sha256": "cf630f8abfcd6af84d5cd39fd6126efebef32e755b75d28741b88963edd6f21e"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t4_v4_had_inv_2",
+      "tier": "T4",
+      "family": "v4_had4_involution",
+      "theorem_name": "loom_ev_t4_v4_had_inv_2",
+      "extracted_proof": "```lean\nby\n    cases' u with u'\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega)",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_v4_had_inv_2",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_i7wjnq2r/Probe.lean:20:4: error: unexpected token; expected identifier\n'loom_ev_t4_v4_had_inv_2' depends on axioms: [sorryAx]",
+        "decl_sha256": "bf2327ab3665704b496b449dd5a6a9e58772c84f5a91fc0043af3a55552ac4e0"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t4_v4_had_inv_3",
+      "tier": "T4",
+      "family": "v4_had4_involution",
+      "theorem_name": "loom_ev_t4_v4_had_inv_3",
+      "extracted_proof": "```lean\nby\n    cases' u with u'\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega)",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_v4_had_inv_3",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_3u0_0oyo/Probe.lean:20:4: error: unexpected token; expected identifier\n'loom_ev_t4_v4_had_inv_3' depends on axioms: [sorryAx]",
+        "decl_sha256": "f94858a2454d6c0ded9c2a48b43f5ff83b117bef14f1249879cd1c6ccb29fcfa"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t4_v4_had_add_0",
+      "tier": "T4",
+      "family": "v4_had4_linear",
+      "theorem_name": "loom_ev_t4_v4_had_add_0",
+      "extracted_proof": "```lean\nby\n    cases' u with u' (by first | constructor_injEqs | omega)\n    (repeat' first | constructor_injEqs | omega)\n    (repeat' first | constructor_injEqs | omega)\n    (repeat' first | constructor_injEqs | omega)\n    (repeat' first | constructor_injEqs | omega)\n    (repeat' first | constructor_injEqs | omega)\n    (repeat' first | constructor_injEqs | omega)\n    (repeat' first | constructor_injEqs | omega)\n    (repeat' first | constructor_injEqs | omega)\n    (repeat' first | constructor_injEqs | omega)\n    (repeat' first | constructor_injEqs | omega)\n    (repeat' first | constructor_injEqs | omega)\n    (repeat' first | constructor_injEqs | omega)\n    (repeat' first | constructor_injEqs | omega)\n    (repeat' first | constructor_injEqs | omega)\n    (repeat' first | constructor_injEqs | omega)\n    (repeat' first | constructor_injEqs | omega)\n    (repeat' first | constructor_injEqs | omega)\n    (repeat' first | constructor_injEqs | omega)\n    (repeat' first | constructor_injEqs | omega)\n    (repeat' first | constructor_injEqs | omega)\n    (repeat' first | constructor_injEqs | omega)\n    (repeat' first | constructor_injEqs | omega)\n    (repeat' first | constructor_injEqs | omega)\n    (repeat' first | constructor_injEqs | omega)",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_v4_had_add_0",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_uct3ma0q/Probe.lean:20:4: error: unexpected token; expected identifier\n'loom_ev_t4_v4_had_add_0' depends on axioms: [sorryAx]",
+        "decl_sha256": "fcd086ff16f856014721e63e8a93038c7b5014f491528f3cab37595257ec9fa3"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t4_v4_had_add_1",
+      "tier": "T4",
+      "family": "v4_had4_linear",
+      "theorem_name": "loom_ev_t4_v4_had_add_1",
+      "extracted_proof": "```lean\nby\n    cases' u with u' (by first | constructor_injEqInjEq' | omega)\n    (repeat' first | constructor_injEqInjEq' | omega)\n    (repeat' first | constructor_injEqInjEq' | omega)\n    (repeat' first | constructor_injEqInjEq' | omega)\n    (repeat' first | constructor_injEqInjEq' | omega)\n    (repeat' first | constructor_injEqInjEq' | omega)\n    (repeat' first | constructor_injEqInjEq' | omega)\n    (repeat' first | constructor_injEqInjEq' | omega)\n    (repeat' first | constructor_injEqInjEq' | omega)\n    (repeat' first | constructor_injEqInjEq' | omega)\n    (repeat' first | constructor_injEqInjEq' | omega)\n    (repeat' first | constructor_injEqInjEq' | omega)\n    (repeat' first | constructor_injEqInjEq' | omega)\n    (repeat' first | constructor_injEqInjEq' | omega)\n    (repeat' first | constructor_injEqInjEq' | omega)\n    (repeat' first | constructor_injEqInjEq' | omega)\n    (repeat' first | constructor_injEqInjEq' | omega)\n    (repeat' first | constructor_injEqInjEq' | omega)\n    (repeat' first | constructor_injEqInjEq' | omega)\n    (repeat' first | constructor_injEqInjEq' | omega)\n    (repeat' first | constructor_injEqInjEq' | omega)\n    (repeat' first | constructor_injEqInjEq' | omega)",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_v4_had_add_1",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_xy605akw/Probe.lean:20:4: error: unexpected token; expected identifier\n'loom_ev_t4_v4_had_add_1' depends on axioms: [sorryAx]",
+        "decl_sha256": "f15a1c45b4a5578a699038654965d7ddfcd6383caf8b885ba0b87ede56915965"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t4_v4_had_add_2",
+      "tier": "T4",
+      "family": "v4_had4_linear",
+      "theorem_name": "loom_ev_t4_v4_had_add_2",
+      "extracted_proof": "```lean\nby\n    cases' u with u_inj.injEq(hu)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat' first | constructor(by omega) | omega)\n    (repeat'",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_v4_had_add_2",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_301rcp7u/Probe.lean:20:4: error: unexpected token; expected identifier\n'loom_ev_t4_v4_had_add_2' depends on axioms: [sorryAx]",
+        "decl_sha256": "45e727d943ae3e5961e9de32006b92848b3c610d0cbd4fc76ebfa4434cc1be51"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t4_v4_had_add_3",
+      "tier": "T4",
+      "family": "v4_had4_linear",
+      "theorem_name": "loom_ev_t4_v4_had_add_3",
+      "extracted_proof": "```lean\nby\n    cases' u with u' (by first | constructor_injEqInjEq' | omega)\n    (repeat' first | constructor_injEqInjEq' | omega)\n    (repeat' first | constructor_injEqInjEq' | omega)\n    (repeat' first | constructor_injEqInjEq' | omega)\n    (repeat' first | constructor_injEqInjEq' | omega)\n    (repeat' first | constructor_injEqInjEq' | omega)\n    (repeat' first | constructor_injEqInjEq' | omega)\n    (repeat' first | constructor_injEqInjEq' | omega)\n    (repeat' first | constructor_injEqInjEq' | omega)\n    (repeat' first | constructor_injEqInjEq' | omega)\n    (repeat' first | constructor_injEqInjEq' | omega)\n    (repeat' first | constructor_injEqInjEq' | omega)\n    (repeat' first | constructor_injEqInjEq' | omega)\n    (repeat' first | constructor_injEqInjEq' | omega)\n    (repeat' first | constructor_injEqInjEq' | omega)\n    (repeat' first | constructor_injEqInjEq' | omega)\n    (repeat' first | constructor_injEqInjEq' | omega)\n    (repeat' first | constructor_injEqInjEq' | omega)\n    (repeat' first | constructor_injEqInjEq' | omega)\n    (repeat' first | constructor_injEqInjEq' | omega)\n    (repeat' first | constructor_injEqInjEq' | omega)\n    (repeat' first | constructor_injEqInjEq' | omega)",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_v4_had_add_3",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_9421ljlq/Probe.lean:20:4: error: unexpected token; expected identifier\n'loom_ev_t4_v4_had_add_3' depends on axioms: [sorryAx]",
+        "decl_sha256": "563fa76985046e8c1494f6b60f633d5a430e76be15c9e4925fbc1b993fc660b0"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t4_vec2_shear_0",
+      "tier": "T4",
+      "family": "vec2_shear_scale",
+      "theorem_name": "loom_ev_t4_vec2_shear_0",
+      "extracted_proof": "```lean\nby\n    cases' v with v_val\n    (repeat' first | constructor\n        | omega\n        | omega)\n    (repeat' first | (repeat' first | constructor | omega)\n        | omega)\n    (repeat' first | constructor\n        | omega\n        | omega)\n    (repeat' first | (repeat' first | constructor | omega)\n        | omega)\n    (repeat' first | constructor\n        | omega\n        | omega)\n    (repeat' first | (repeat' first | constructor | omega)\n        | omega)\n    (repeat' first | constructor\n        | omega\n        | omega)\n    (repeat' first | (repeat' first | constructor | omega)\n        | omega)\n    (repeat' first | constructor\n        | omega\n        | omega)\n    (repeat' first | (repeat' first | constructor | omega)\n        | omega)\n    (repeat' first | constructor\n        | omega\n        | omega)\n    (repeat' first | (repeat' first | constructor | omega)\n        | omega)\n    (repeat' first | constructor\n        | omega\n        | omega)\n    (repeat' first | (repeat' first | constructor | omega)\n        | omega)\n    (repeat' first | constructor\n        | omega\n        | omega)\n    (repeat' first | (repeat' first | constructor | omega)\n        | omega)\n    (repeat' first | constructor\n        | omega\n        | omega)\n    (repeat' first | (repeat' first | constructor | omega)\n        | omega)\n    (repeat' first | constructor\n        | omega\n        | omega)\n    (repeat' first | (repeat' first |",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_vec2_shear_0",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_dvotwcg1/Probe.lean:15:4: error: unexpected token; expected identifier\n'loom_ev_t4_vec2_shear_0' depends on axioms: [sorryAx]",
+        "decl_sha256": "b1b5f79116b09554af9527433e393aa2e0f8c85ab0271cb9cec3869a46599673"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t4_vec2_shear_1",
+      "tier": "T4",
+      "family": "vec2_shear_scale",
+      "theorem_name": "loom_ev_t4_vec2_shear_1",
+      "extracted_proof": "```lean\nby\n    cases' v with v_val\n    (repeat' first | constructor\n        | omega\n        | omega)\n    (repeat' first | (repeat' first | constructor | omega)\n        | omega)\n    (repeat' first | constructor\n        | omega\n        | omega)\n    (repeat' first | (repeat' first | constructor | omega)\n        | omega)\n    (repeat' first | constructor\n        | omega\n        | omega)\n    (repeat' first | (repeat' first | constructor | omega)\n        | omega)\n    (repeat' first | constructor\n        | omega\n        | omega)\n    (repeat' first | (repeat' first | constructor | omega)\n        | omega)\n    (repeat' first | constructor\n        | omega\n        | omega)\n    (repeat' first | (repeat' first | constructor | omega)\n        | omega)\n    (repeat' first | constructor\n        | omega\n        | omega)\n    (repeat' first | (repeat' first | constructor | omega)\n        | omega)\n    (repeat' first | constructor\n        | omega\n        | omega)\n    (repeat' first | (repeat' first | constructor | omega)\n        | omega)\n    (repeat' first | constructor\n        | omega\n        | omega)\n    (repeat' first | (repeat' first | constructor | omega)\n        | omega)\n    (repeat' first | constructor\n        | omega\n        | omega)\n    (repeat' first | (repeat' first | constructor | omega)\n        | omega)\n    (repeat' first | constructor\n        | omega\n        | omega)\n    (repeat' first | (repeat' first |",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_vec2_shear_1",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_4dk6elvi/Probe.lean:15:4: error: unexpected token; expected identifier\n'loom_ev_t4_vec2_shear_1' depends on axioms: [sorryAx]",
+        "decl_sha256": "9e9fa3625bf7883e6789ec3fdf11e9637c50f4fbbe8b471f0f9dfbbe5a5bff80"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t4_vec2_shear_2",
+      "tier": "T4",
+      "family": "vec2_shear_scale",
+      "theorem_name": "loom_ev_t4_vec2_shear_2",
+      "extracted_proof": "```lean\nby\n    cases' v with v_val\n    (repeat' first | constructor\n        | omega\n        | omega)\n    (repeat' first | (repeat' first | constructor | omega)\n        | omega)\n    (repeat' first | constructor\n        | omega\n        | omega)\n    (repeat' first | (repeat' first | constructor | omega)\n        | omega)\n    (repeat' first | constructor\n        | omega\n        | omega)\n    (repeat' first | (repeat' first | constructor | omega)\n        | omega)\n    (repeat' first | constructor\n        | omega\n        | omega)\n    (repeat' first | (repeat' first | constructor | omega)\n        | omega)\n    (repeat' first | constructor\n        | omega\n        | omega)\n    (repeat' first | (repeat' first | constructor | omega)\n        | omega)\n    (repeat' first | constructor\n        | omega\n        | omega)\n    (repeat' first | (repeat' first | constructor | omega)\n        | omega)\n    (repeat' first | constructor\n        | omega\n        | omega)\n    (repeat' first | (repeat' first | constructor | omega)\n        | omega)\n    (repeat' first | constructor\n        | omega\n        | omega)\n    (repeat' first | (repeat' first | constructor | omega)\n        | omega)\n    (repeat' first | constructor\n        | omega\n        | omega)\n    (repeat' first | (repeat' first | constructor | omega)\n        | omega)\n    (repeat' first | constructor\n        | omega\n        | omega)\n    (repeat' first | (repeat' first |",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_vec2_shear_2",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_f6qmb8zc/Probe.lean:15:4: error: unexpected token; expected identifier\n'loom_ev_t4_vec2_shear_2' depends on axioms: [sorryAx]",
+        "decl_sha256": "8932c53996c0b4712ab383120e6e8452e58592f4bc09dc1290f008d6df4d66e0"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t4_vec2_shear_3",
+      "tier": "T4",
+      "family": "vec2_shear_scale",
+      "theorem_name": "loom_ev_t4_vec2_shear_3",
+      "extracted_proof": "```lean\nby\n    cases' v with v_val\n    (repeat' first | constructor\n        | omega\n        | omega)\n    (repeat' first | (repeat' first | constructor | omega)\n        | omega)\n    (repeat' first | constructor\n        | omega\n        | omega)\n    (repeat' first | (repeat' first | constructor | omega)\n        | omega)\n    (repeat' first | constructor\n        | omega\n        | omega)\n    (repeat' first | (repeat' first | constructor | omega)\n        | omega)\n    (repeat' first | constructor\n        | omega\n        | omega)\n    (repeat' first | (repeat' first | constructor | omega)\n        | omega)\n    (repeat' first | constructor\n        | omega\n        | omega)\n    (repeat' first | (repeat' first | constructor | omega)\n        | omega)\n    (repeat' first | constructor\n        | omega\n        | omega)\n    (repeat' first | (repeat' first | constructor | omega)\n        | omega)\n    (repeat' first | constructor\n        | omega\n        | omega)\n    (repeat' first | (repeat' first | constructor | omega)\n        | omega)\n    (repeat' first | constructor\n        | omega\n        | omega)\n    (repeat' first | (repeat' first | constructor | omega)\n        | omega)\n    (repeat' first | constructor\n        | omega\n        | omega)\n    (repeat' first | (repeat' first | constructor | omega)\n        | omega)\n    (repeat' first | constructor\n        | omega\n        | omega)\n    (repeat' first | (repeat' first |",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_vec2_shear_3",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_s9mp0c2a/Probe.lean:15:4: error: unexpected token; expected identifier\n'loom_ev_t4_vec2_shear_3' depends on axioms: [sorryAx]",
+        "decl_sha256": "761642d72aa18f52b96b4345db14dafd7b71429d33ef83c48ebcb93b7c8e56f6"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    }
+  ]
+}

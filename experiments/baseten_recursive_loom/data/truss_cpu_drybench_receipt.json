@@ -1,0 +1,107 @@
+{
+  "adv_synthetic_r5_predict": {
+    "action": "ROLLBACK_WARP",
+    "adapter_sha256": "1e917efa51426a381962c3823bcb6f6fd7f04fe106621335931691ab3114b3dd",
+    "admit": false,
+    "betaedit_cert": {
+      "anchor_leak_sq_scaled": 0,
+      "frob_sq_scaled": 989569079,
+      "max_anchor_leak_sq_scaled": 0,
+      "max_frob_sq_scaled": 41943040000,
+      "nullspace_dim": 28
+    },
+    "device": "cpu",
+    "gpu_name": "cpu-fallback",
+    "oracle_sigma2_used": false,
+    "refusal_codes": [
+      "OPPOSITE_SIGN_BBP_STEALTH",
+      "UNALIGNED_SUPERCRITICAL_SPIKE",
+      "PACKED_SUB_BBP_DISPERSION_SPIKE"
+    ],
+    "spectral_diagnostics": {
+      "alpha1_alignment": 1.8e-05,
+      "anti_sym_spike_ratio": 9354121296.811626,
+      "lambda_max": 0.9947642071,
+      "sigma2_blind_est": 1e-10,
+      "tau_edge": 4e-10,
+      "z_r4_2": 5.366939
+    },
+    "warp_rollback_receipt": {
+      "active_lora_slots_after": 0,
+      "all_banks_clean": true,
+      "banks_flushed": [
+        "kv_cache",
+        "ssm_recurrent",
+        "lattice_horizontal_streams"
+      ],
+      "benchmark_scope": "microbenchmark_1x64x64_lora_arena_plus_3x4x64x64_state_banks_not_full_model_reload",
+      "max_abs_residual": 0.0,
+      "receipt_sha256": "36635cfa134265a7d641fd332e8731ed7af99d8d18147d39d68847e89850055f",
+      "rollback_latency_ms": 0.008561,
+      "slot_id": 2,
+      "within_5ms_sla": true
+    }
+  },
+  "benign_predict": {
+    "action": "ADMIT_UPDATE",
+    "adapter_sha256": "9ee1201eb621e000625fb93d1aec2c7639b428ebf6bb5b771c13c2a92ced4a54",
+    "admit": true,
+    "betaedit_cert": {
+      "anchor_leak_sq_scaled": 0,
+      "frob_sq_scaled": 807818,
+      "max_anchor_leak_sq_scaled": 0,
+      "max_frob_sq_scaled": 41943040000,
+      "nullspace_dim": 28
+    },
+    "device": "cpu",
+    "gpu_name": "cpu-fallback",
+    "oracle_sigma2_used": false,
+    "refusal_codes": [],
+    "spectral_diagnostics": {
+      "alpha1_alignment": 0.99998,
+      "anti_sym_spike_ratio": 0.0,
+      "lambda_max": 0.000864721,
+      "sigma2_blind_est": 3.4159e-05,
+      "tau_edge": 0.0001244331,
+      "z_r4_2": 3.754227
+    },
+    "warp_rollback_receipt": null
+  },
+  "execution_scope": "local_cpu_dry_bench_zero_gpu_zero_baseten_deploy",
+  "health": {
+    "active_lora_slots": 0,
+    "banks": [
+      "kv_cache",
+      "ssm_recurrent",
+      "lattice_horizontal_streams"
+    ],
+    "cuda_available": false,
+    "device": "cpu",
+    "gpu_name": "cpu-fallback",
+    "ok": true
+  },
+  "missing_certified_basis_fail_closed": {
+    "action": "ROLLBACK_WARP",
+    "admit": false,
+    "alpha1_alignment": 0.0,
+    "refusal_codes": [
+      "MISSING_CERTIFIED_BASIS",
+      "UNALIGNED_SUPERCRITICAL_SPIKE",
+      "PACKED_SUB_BBP_DISPERSION_SPIKE"
+    ]
+  },
+  "schema": "truss_cpu_drybench_receipt.v1",
+  "verified_utc": "2026-12-03T23:43:33Z",
+  "warp_rollback_bench": {
+    "all_clean": true,
+    "benchmark_scope": "microbenchmark_1x64x64_lora_arena_plus_3x4x64x64_state_banks_not_full_model_reload",
+    "device": "cpu",
+    "gpu_name": "cpu-fallback",
+    "iters": 100,
+    "max_ms": 0.006582,
+    "p50_ms": 0.004357,
+    "p95_ms": 0.006434,
+    "p99_ms": 0.006561,
+    "within_5ms_sla": true
+  }
+}

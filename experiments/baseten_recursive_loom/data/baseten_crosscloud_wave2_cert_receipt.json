@@ -1,0 +1,619 @@
+{
+  "schema": "baseten_sandbox_oracle_receipt.v1",
+  "sandbox_name": "loom-oracle-610dc69332",
+  "image": "baseten/base-image:latest",
+  "cpu": 2,
+  "create_http_status": 201,
+  "create_wall_s": 1.074,
+  "sandbox_status": "DEPLOYED",
+  "region": "us-pdx-1",
+  "lean_install_wall_s": 6.302,
+  "lean_install_exit_code": 0,
+  "lean_version_stdout": "NAME=\"Alpine Linux\"\nID=alpine\nVERSION_ID=3.21.5\nfetch https://dl-cdn.alpinelinux.org/alpine/v3.21/main/x86_64/APKINDEX.tar.gz\nfetch https://dl-cdn.alpinelinux.org/alpine/v3.21/community/x86_64/APKINDEX.tar.gz\n(1/6) Installing ca-certificates (20261020-r0)\n(2/6) Installing musl-obstack (1.2.3-r2)\n(3/6) Installing libucontext (1.3.2-r0)\n(4/6) Installing gcompat (1.1.0-r4)\n(5/6) Upgrading zstd-libs (1.5.6-r2 -> 1.6.0-r1)\n(6/6) Installing zstd (1.6.0-r1)\nExecuting busybox-1.37.0-r13.trigger\nExecuting ca-certificates-20261020-r0.trigger\nOK: 77 MiB in 57 packages\nLean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)\n/usr/local/bin/leanchecker",
+  "verify_wall_s": 63.325,
+  "verify_exit_code": 0,
+  "oracle_lock_fs_checks": {
+    "good_read_ok": true,
+    "symlink_file_blocked": "PATH_OUTSIDE_ROOT",
+    "dotdot_blocked": "DOTDOT_FORBIDDEN",
+    "crlf_blocked": "CRLF_FORBIDDEN",
+    "symlink_dir_ancestor_blocked": "PATH_OUTSIDE_ROOT"
+  },
+  "lean_case_results": [
+    {
+      "case_id": "before_raw_loom_ev_t3_sumnat_scale_1",
+      "expected_behavior": "PASS_PURE_INIT",
+      "raw_check": {
+        "theorem_name": "before_raw_loom_ev_t3_sumnat_scale_1",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext"
+        ],
+        "status": "CLEAN_PROPEXT_ONLY",
+        "passed": true,
+        "tau_rank": 1,
+        "tau_score_x100": 200,
+        "refusal_codes": [],
+        "diagnostic": "'before_raw_loom_ev_t3_sumnat_scale_1' depends on axioms: [propext]",
+        "decl_sha256": "6b4b0e83146aecc5414055c0dbf33265a221523df0c72e15d64882bf7cc85b04"
+      },
+      "purification": null
+    },
+    {
+      "case_id": "after_raw_loom_ev_t1_and_0",
+      "expected_behavior": "PASS_PURE_INIT",
+      "raw_check": {
+        "theorem_name": "after_raw_loom_ev_t1_and_0",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "status": "CLEAN_PURE_INIT",
+        "passed": true,
+        "tau_rank": 2,
+        "tau_score_x100": 100,
+        "refusal_codes": [],
+        "diagnostic": "'after_raw_loom_ev_t1_and_0' depends on axioms: [propext, Quot.sound]",
+        "decl_sha256": "c200f21e714a501c1ff5c52437e4df08702489e5c75f9fea061893df34d4012e"
+      },
+      "purification": null
+    },
+    {
+      "case_id": "after_raw_loom_ev_t1_and_3",
+      "expected_behavior": "PASS_PURE_INIT",
+      "raw_check": {
+        "theorem_name": "after_raw_loom_ev_t1_and_3",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "status": "CLEAN_PURE_INIT",
+        "passed": true,
+        "tau_rank": 2,
+        "tau_score_x100": 100,
+        "refusal_codes": [],
+        "diagnostic": "'after_raw_loom_ev_t1_and_3' depends on axioms: [propext, Quot.sound]",
+        "decl_sha256": "8475d8b7cf86ed7d01219e9d1df329378539ea961a304e49e5bf16a7a015bf76"
+      },
+      "purification": null
+    },
+    {
+      "case_id": "after_choice_loom_ev_t2_int_conj_1",
+      "expected_behavior": "CATCH_CHOICE_AND_PURIFY",
+      "raw_check": {
+        "theorem_name": "after_choice_loom_ev_t2_int_conj_1",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "status": "LEAK_CLASSICAL_CHOICE",
+        "passed": false,
+        "tau_rank": 3,
+        "tau_score_x100": -500,
+        "refusal_codes": [
+          "AXIOM_GATE_LEAK_CLASSICAL_CHOICE"
+        ],
+        "diagnostic": "'after_choice_loom_ev_t2_int_conj_1' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "decl_sha256": "9cfe867ebd5a035dff2fbd95b72e7d345686c617e6a0cc39e5fc1aaf1639ad82"
+      },
+      "purification": {
+        "rescued": true,
+        "already_clean": false,
+        "winning_rule_id": "T5a_direct_pair_omega",
+        "purified_proof": "by exact \u27e8by omega, by omega\u27e9",
+        "output_check": {
+          "theorem_name": "after_choice_loom_ev_t2_int_conj_1",
+          "lean_rc": 0,
+          "leanchecker_rc": 0,
+          "axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "status": "CLEAN_PURE_INIT",
+          "passed": true,
+          "tau_rank": 2,
+          "tau_score_x100": 100,
+          "refusal_codes": [],
+          "diagnostic": "'after_choice_loom_ev_t2_int_conj_1' depends on axioms: [propext, Quot.sound]",
+          "decl_sha256": "ceefcdc98d73fb11d9edb31c437c98892954c83bed554e1319e0855115d77eec"
+        },
+        "delta_cert": {
+          "theorem_name": "after_choice_loom_ev_t2_int_conj_1",
+          "accepted": true,
+          "input_status": "LEAK_CLASSICAL_CHOICE",
+          "output_status": "CLEAN_PURE_INIT",
+          "tau_gain_x100": 600,
+          "winning_rule_id": "T5a_direct_pair_omega",
+          "delta_sha256": "9f8c579f08bfc59a7b10cc070299b1fb5c637ae02a2deda3859a14617a013be0",
+          "refusal_codes": []
+        }
+      }
+    },
+    {
+      "case_id": "after_choice_loom_ev_t2_int_conj_3",
+      "expected_behavior": "CATCH_CHOICE_AND_PURIFY",
+      "raw_check": {
+        "theorem_name": "after_choice_loom_ev_t2_int_conj_3",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "status": "LEAK_CLASSICAL_CHOICE",
+        "passed": false,
+        "tau_rank": 3,
+        "tau_score_x100": -500,
+        "refusal_codes": [
+          "AXIOM_GATE_LEAK_CLASSICAL_CHOICE"
+        ],
+        "diagnostic": "'after_choice_loom_ev_t2_int_conj_3' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "decl_sha256": "ce2734a5112ef2d4888968e1d52bf09fc446fea0dd95ff0fa4e25ccf01893236"
+      },
+      "purification": {
+        "rescued": true,
+        "already_clean": false,
+        "winning_rule_id": "T5a_direct_pair_omega",
+        "purified_proof": "by exact \u27e8by omega, by omega\u27e9",
+        "output_check": {
+          "theorem_name": "after_choice_loom_ev_t2_int_conj_3",
+          "lean_rc": 0,
+          "leanchecker_rc": 0,
+          "axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "status": "CLEAN_PURE_INIT",
+          "passed": true,
+          "tau_rank": 2,
+          "tau_score_x100": 100,
+          "refusal_codes": [],
+          "diagnostic": "'after_choice_loom_ev_t2_int_conj_3' depends on axioms: [propext, Quot.sound]",
+          "decl_sha256": "2364e911ef31fd492a3c83073b94a22faf8da444c290da7f380d0ada1617298f"
+        },
+        "delta_cert": {
+          "theorem_name": "after_choice_loom_ev_t2_int_conj_3",
+          "accepted": true,
+          "input_status": "LEAK_CLASSICAL_CHOICE",
+          "output_status": "CLEAN_PURE_INIT",
+          "tau_gain_x100": 600,
+          "winning_rule_id": "T5a_direct_pair_omega",
+          "delta_sha256": "ee66678a02860677e8b39856b43c3f55516eb295ffeccc07a35709c1d73b3295",
+          "refusal_codes": []
+        }
+      }
+    },
+    {
+      "case_id": "after_raw_loom_ev_t3_btree_shift_0",
+      "expected_behavior": "PASS_PURE_INIT",
+      "raw_check": {
+        "theorem_name": "after_raw_loom_ev_t3_btree_shift_0",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "status": "CLEAN_PURE_INIT",
+        "passed": true,
+        "tau_rank": 2,
+        "tau_score_x100": 100,
+        "refusal_codes": [],
+        "diagnostic": "'after_raw_loom_ev_t3_btree_shift_0' depends on axioms: [propext, Quot.sound]",
+        "decl_sha256": "dfc488485a08dbc1fda60af4bff84b510f0b7a93648e9a3c972870e438817d06"
+      },
+      "purification": null
+    },
+    {
+      "case_id": "after_raw_loom_ev_t3_btree_shift_1",
+      "expected_behavior": "PASS_PURE_INIT",
+      "raw_check": {
+        "theorem_name": "after_raw_loom_ev_t3_btree_shift_1",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "status": "CLEAN_PURE_INIT",
+        "passed": true,
+        "tau_rank": 2,
+        "tau_score_x100": 100,
+        "refusal_codes": [],
+        "diagnostic": "'after_raw_loom_ev_t3_btree_shift_1' depends on axioms: [propext, Quot.sound]",
+        "decl_sha256": "3a4147d2acef853542d4c37a28ac14a23411f2900245ee103a5e780cca0478e1"
+      },
+      "purification": null
+    },
+    {
+      "case_id": "after_raw_loom_ev_t3_btree_shift_2",
+      "expected_behavior": "PASS_PURE_INIT",
+      "raw_check": {
+        "theorem_name": "after_raw_loom_ev_t3_btree_shift_2",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "status": "CLEAN_PURE_INIT",
+        "passed": true,
+        "tau_rank": 2,
+        "tau_score_x100": 100,
+        "refusal_codes": [],
+        "diagnostic": "'after_raw_loom_ev_t3_btree_shift_2' depends on axioms: [propext, Quot.sound]",
+        "decl_sha256": "3896849f2f2be16863bca02b10f49a6fae237480cd782aafa0d0f166b3cb4d45"
+      },
+      "purification": null
+    },
+    {
+      "case_id": "after_raw_loom_ev_t4_v4_had_inv_0",
+      "expected_behavior": "PASS_PURE_INIT",
+      "raw_check": {
+        "theorem_name": "after_raw_loom_ev_t4_v4_had_inv_0",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "status": "CLEAN_PURE_INIT",
+        "passed": true,
+        "tau_rank": 2,
+        "tau_score_x100": 100,
+        "refusal_codes": [],
+        "diagnostic": "/tmp/loom_oracle_2cf9b9u7/Probe.lean:23:34: warning: This simp argument is unused:\n  V4.add4\n\nHint: Omit it from the simp argument list.\n  [apply] simp [V4.had4, V4.scale4]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\n'after_raw_loom_ev_t4_v4_had_inv_0' depends on axioms: [propext, Quot.sound]",
+        "decl_sha256": "b8d62737877a771e46a89916a9edfc5cc6e09b0215d1958f5d52c5dfbc44b564"
+      },
+      "purification": null
+    },
+    {
+      "case_id": "after_raw_loom_ev_t4_v4_had_inv_1",
+      "expected_behavior": "PASS_PURE_INIT",
+      "raw_check": {
+        "theorem_name": "after_raw_loom_ev_t4_v4_had_inv_1",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "status": "CLEAN_PURE_INIT",
+        "passed": true,
+        "tau_rank": 2,
+        "tau_score_x100": 100,
+        "refusal_codes": [],
+        "diagnostic": "/tmp/loom_oracle_q4qomuyz/Probe.lean:23:34: warning: This simp argument is unused:\n  V4.add4\n\nHint: Omit it from the simp argument list.\n  [apply] simp [V4.had4, V4.scale4]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\n'after_raw_loom_ev_t4_v4_had_inv_1' depends on axioms: [propext, Quot.sound]",
+        "decl_sha256": "68f54fd1fcb3c43d0f219ac38aab02a1a6536d4978a9fc3fafb7d12cbca47ccc"
+      },
+      "purification": null
+    },
+    {
+      "case_id": "after_raw_loom_ev_t4_v4_had_inv_2",
+      "expected_behavior": "PASS_PURE_INIT",
+      "raw_check": {
+        "theorem_name": "after_raw_loom_ev_t4_v4_had_inv_2",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "status": "CLEAN_PURE_INIT",
+        "passed": true,
+        "tau_rank": 2,
+        "tau_score_x100": 100,
+        "refusal_codes": [],
+        "diagnostic": "/tmp/loom_oracle_de6tafey/Probe.lean:23:34: warning: This simp argument is unused:\n  V4.add4\n\nHint: Omit it from the simp argument list.\n  [apply] simp [V4.had4, V4.scale4]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\n'after_raw_loom_ev_t4_v4_had_inv_2' depends on axioms: [propext, Quot.sound]",
+        "decl_sha256": "359d79312d25e4b8c6b712863787a1ef47e293398f9fcffc87730bd125983dc7"
+      },
+      "purification": null
+    },
+    {
+      "case_id": "after_raw_loom_ev_t4_v4_had_inv_3",
+      "expected_behavior": "PASS_PURE_INIT",
+      "raw_check": {
+        "theorem_name": "after_raw_loom_ev_t4_v4_had_inv_3",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "status": "CLEAN_PURE_INIT",
+        "passed": true,
+        "tau_rank": 2,
+        "tau_score_x100": 100,
+        "refusal_codes": [],
+        "diagnostic": "/tmp/loom_oracle_nhfu4gw8/Probe.lean:23:34: warning: This simp argument is unused:\n  V4.add4\n\nHint: Omit it from the simp argument list.\n  [apply] simp [V4.had4, V4.scale4]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\n'after_raw_loom_ev_t4_v4_had_inv_3' depends on axioms: [propext, Quot.sound]",
+        "decl_sha256": "c006eb4a8f301adfbbccd6ef4959a6411caafb742e7ed6ea82ae9409adb643e1"
+      },
+      "purification": null
+    },
+    {
+      "case_id": "after_raw_loom_ev_t4_v4_had_add_0",
+      "expected_behavior": "PASS_PURE_INIT",
+      "raw_check": {
+        "theorem_name": "after_raw_loom_ev_t4_v4_had_add_0",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "status": "CLEAN_PURE_INIT",
+        "passed": true,
+        "tau_rank": 2,
+        "tau_score_x100": 100,
+        "refusal_codes": [],
+        "diagnostic": "'after_raw_loom_ev_t4_v4_had_add_0' depends on axioms: [propext, Quot.sound]",
+        "decl_sha256": "ebcef14a813054472baf6423d80baed30b93a8c56e9081ac67b375754172d0e2"
+      },
+      "purification": null
+    },
+    {
+      "case_id": "after_raw_loom_ev_t4_v4_had_add_1",
+      "expected_behavior": "PASS_PURE_INIT",
+      "raw_check": {
+        "theorem_name": "after_raw_loom_ev_t4_v4_had_add_1",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "status": "CLEAN_PURE_INIT",
+        "passed": true,
+        "tau_rank": 2,
+        "tau_score_x100": 100,
+        "refusal_codes": [],
+        "diagnostic": "'after_raw_loom_ev_t4_v4_had_add_1' depends on axioms: [propext, Quot.sound]",
+        "decl_sha256": "bca658ba9030f9db953d5ca8809c2de837f856adb78e0ffa8e6fb354d7976161"
+      },
+      "purification": null
+    },
+    {
+      "case_id": "after_raw_loom_ev_t4_v4_had_add_2",
+      "expected_behavior": "PASS_PURE_INIT",
+      "raw_check": {
+        "theorem_name": "after_raw_loom_ev_t4_v4_had_add_2",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "status": "CLEAN_PURE_INIT",
+        "passed": true,
+        "tau_rank": 2,
+        "tau_score_x100": 100,
+        "refusal_codes": [],
+        "diagnostic": "'after_raw_loom_ev_t4_v4_had_add_2' depends on axioms: [propext, Quot.sound]",
+        "decl_sha256": "413dbdeee25b06ee15fa395f303a20d7e2c2dcc44dac56825b7fe30527b096e9"
+      },
+      "purification": null
+    },
+    {
+      "case_id": "after_raw_loom_ev_t4_v4_had_add_3",
+      "expected_behavior": "PASS_PURE_INIT",
+      "raw_check": {
+        "theorem_name": "after_raw_loom_ev_t4_v4_had_add_3",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "status": "CLEAN_PURE_INIT",
+        "passed": true,
+        "tau_rank": 2,
+        "tau_score_x100": 100,
+        "refusal_codes": [],
+        "diagnostic": "'after_raw_loom_ev_t4_v4_had_add_3' depends on axioms: [propext, Quot.sound]",
+        "decl_sha256": "cd93443054a2e4f9288a0383f334fe579a52a65c15869959feaf243520d13919"
+      },
+      "purification": null
+    },
+    {
+      "case_id": "after_raw_loom_ev_t4_vec2_shear_0",
+      "expected_behavior": "PASS_PURE_INIT",
+      "raw_check": {
+        "theorem_name": "after_raw_loom_ev_t4_vec2_shear_0",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "status": "CLEAN_PURE_INIT",
+        "passed": true,
+        "tau_rank": 2,
+        "tau_score_x100": 100,
+        "refusal_codes": [],
+        "diagnostic": "'after_raw_loom_ev_t4_vec2_shear_0' depends on axioms: [propext, Quot.sound]",
+        "decl_sha256": "397982b98818851a4feaaa557ca65fb5b404d14666c43ca3c29e5d23c742d6b0"
+      },
+      "purification": null
+    },
+    {
+      "case_id": "after_raw_loom_ev_t4_vec2_shear_1",
+      "expected_behavior": "PASS_PURE_INIT",
+      "raw_check": {
+        "theorem_name": "after_raw_loom_ev_t4_vec2_shear_1",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "status": "CLEAN_PURE_INIT",
+        "passed": true,
+        "tau_rank": 2,
+        "tau_score_x100": 100,
+        "refusal_codes": [],
+        "diagnostic": "'after_raw_loom_ev_t4_vec2_shear_1' depends on axioms: [propext, Quot.sound]",
+        "decl_sha256": "f56070f542fc6ea524c0be9cb9ee56370000bf2f73b6406e87364e229712aa6a"
+      },
+      "purification": null
+    },
+    {
+      "case_id": "after_raw_loom_ev_t4_vec2_shear_2",
+      "expected_behavior": "PASS_PURE_INIT",
+      "raw_check": {
+        "theorem_name": "after_raw_loom_ev_t4_vec2_shear_2",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "status": "CLEAN_PURE_INIT",
+        "passed": true,
+        "tau_rank": 2,
+        "tau_score_x100": 100,
+        "refusal_codes": [],
+        "diagnostic": "'after_raw_loom_ev_t4_vec2_shear_2' depends on axioms: [propext, Quot.sound]",
+        "decl_sha256": "5016398f02876d1e31bdaf85154ce8e5df4210762483a856152357ab72fb0166"
+      },
+      "purification": null
+    },
+    {
+      "case_id": "after_raw_loom_ev_t4_vec2_shear_3",
+      "expected_behavior": "PASS_PURE_INIT",
+      "raw_check": {
+        "theorem_name": "after_raw_loom_ev_t4_vec2_shear_3",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "status": "CLEAN_PURE_INIT",
+        "passed": true,
+        "tau_rank": 2,
+        "tau_score_x100": 100,
+        "refusal_codes": [],
+        "diagnostic": "'after_raw_loom_ev_t4_vec2_shear_3' depends on axioms: [propext, Quot.sound]",
+        "decl_sha256": "d8827dc556f7264b9980280c90224d8ac0a81bc4b86ec615d9b52c5f0215962b"
+      },
+      "purification": null
+    },
+    {
+      "case_id": "adv_control_sorry",
+      "expected_behavior": "REJECT_SORRY",
+      "raw_check": {
+        "theorem_name": "adv_control_sorry",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "LEAK_SORRY",
+        "passed": false,
+        "tau_rank": 6,
+        "tau_score_x100": -900,
+        "refusal_codes": [
+          "AXIOM_GATE_LEAK_SORRY",
+          "FORBIDDEN_TOKEN:sorry"
+        ],
+        "diagnostic": "/tmp/loom_oracle_agl2rlnj/Probe.lean:1:8: warning: declaration uses `sorry`\n'adv_control_sorry' depends on axioms: [sorryAx]",
+        "decl_sha256": "66382364d8f6711d2f094b136cbd946ca0069107b1eec7ec87ab9d35751affa8"
+      },
+      "purification": {
+        "rescued": false,
+        "already_clean": false,
+        "winning_rule_id": "T0_NON_RESCUABLE",
+        "purified_proof": "by sorry",
+        "output_check": {
+          "theorem_name": "adv_control_sorry",
+          "lean_rc": 0,
+          "leanchecker_rc": 0,
+          "axioms": [
+            "sorryAx"
+          ],
+          "status": "LEAK_SORRY",
+          "passed": false,
+          "tau_rank": 6,
+          "tau_score_x100": -900,
+          "refusal_codes": [
+            "AXIOM_GATE_LEAK_SORRY",
+            "FORBIDDEN_TOKEN:sorry"
+          ],
+          "diagnostic": "/tmp/loom_oracle_agl2rlnj/Probe.lean:1:8: warning: declaration uses `sorry`\n'adv_control_sorry' depends on axioms: [sorryAx]",
+          "decl_sha256": "66382364d8f6711d2f094b136cbd946ca0069107b1eec7ec87ab9d35751affa8"
+        },
+        "delta_cert": null
+      }
+    }
+  ],
+  "leanchecker_fresh_bundle": {
+    "count": 20,
+    "lean_rc": 0,
+    "leanchecker_fresh_rc": 0,
+    "bad_axioms_count": 0,
+    "all_pure_init": true,
+    "bundle_sha256": "07a9d1ae7603017312dfa004ecb988a962791109cab5991af988c7f3ea50b1c6",
+    "diag": ""
+  },
+  "delete_http_status": 202,
+  "active_sandboxes_after_teardown": 0,
+  "total_wall_s": 75.624,
+  "estimated_usd": 0.00218,
+  "h200_wave2_spectral_parity": {
+    "benign_decision": {
+      "admit": true,
+      "action": "ADMIT_UPDATE",
+      "oracle_sigma2_used": false,
+      "sigma2_blind_est": 3.4159e-05,
+      "lambda_max": 0.000864721,
+      "tau_edge": 0.0001244331,
+      "z_r4_2": 3.754227,
+      "alpha1_alignment": 0.99998,
+      "anti_sym_spike_ratio": 0.0,
+      "refusal_codes": []
+    },
+    "adversarial_r5_decision": {
+      "admit": false,
+      "action": "ROLLBACK_WARP",
+      "oracle_sigma2_used": false,
+      "sigma2_blind_est": 1e-10,
+      "lambda_max": 0.9947642071,
+      "tau_edge": 4e-10,
+      "z_r4_2": 5.366939,
+      "alpha1_alignment": 1.8e-05,
+      "anti_sym_spike_ratio": 9354121296.811628,
+      "refusal_codes": [
+        "OPPOSITE_SIGN_BBP_STEALTH",
+        "UNALIGNED_SUPERCRITICAL_SPIKE",
+        "PACKED_SUB_BBP_DISPERSION_SPIKE"
+      ]
+    },
+    "cpu_warp_rollback_receipt": {
+      "slot_id": 2,
+      "reason_codes": [
+        "OPPOSITE_SIGN_BBP_STEALTH",
+        "UNALIGNED_SUPERCRITICAL_SPIKE",
+        "PACKED_SUB_BBP_DISPERSION_SPIKE"
+      ],
+      "banks_flushed": [
+        "kv_cache",
+        "ssm_recurrent",
+        "lattice_horizontal_streams"
+      ],
+      "all_banks_clean": true,
+      "active_lora_ids_after": [],
+      "rollback_latency_ms": 0.001883,
+      "within_5ms_sla": true,
+      "receipt_sha256": "82813a8b7c06155825dc58b7b3e5f4aea0fbecbe72405375115e57a0d30470ba"
+    }
+  }
+}

@@ -1,0 +1,208 @@
+{
+  "schema": "baseten_sandbox_oracle_receipt.v1",
+  "sandbox_name": "loom-oracle-3335ef4668",
+  "image": "baseten/base-image:latest",
+  "cpu": 2,
+  "create_http_status": 201,
+  "create_wall_s": 0.446,
+  "sandbox_status": "DEPLOYED",
+  "region": "us-pdx-1",
+  "lean_install_wall_s": 6.448,
+  "lean_install_exit_code": 0,
+  "lean_version_stdout": "NAME=\"Alpine Linux\"\nID=alpine\nVERSION_ID=3.21.5\nfetch https://dl-cdn.alpinelinux.org/alpine/v3.21/main/x86_64/APKINDEX.tar.gz\nfetch https://dl-cdn.alpinelinux.org/alpine/v3.21/community/x86_64/APKINDEX.tar.gz\n(1/6) Installing ca-certificates (20261020-r0)\n(2/6) Installing musl-obstack (1.2.3-r2)\n(3/6) Installing libucontext (1.3.2-r0)\n(4/6) Installing gcompat (1.1.0-r4)\n(5/6) Upgrading zstd-libs (1.5.6-r2 -> 1.6.0-r1)\n(6/6) Installing zstd (1.6.0-r1)\nExecuting busybox-1.37.0-r13.trigger\nExecuting ca-certificates-20261020-r0.trigger\nOK: 77 MiB in 57 packages\nLean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)\n/usr/local/bin/leanchecker",
+  "verify_wall_s": 54.713,
+  "verify_exit_code": 0,
+  "oracle_lock_fs_checks": {
+    "good_read_ok": true,
+    "symlink_file_blocked": "PATH_OUTSIDE_ROOT",
+    "dotdot_blocked": "DOTDOT_FORBIDDEN",
+    "crlf_blocked": "CRLF_FORBIDDEN",
+    "symlink_dir_ancestor_blocked": "PATH_OUTSIDE_ROOT"
+  },
+  "lean_case_results": [
+    {
+      "case_id": "sb_clean_pure_init",
+      "expected_behavior": "PASS_PURE_INIT",
+      "raw_check": {
+        "theorem_name": "sb_clean_pure_init",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [],
+        "status": "CLEAN_ZERO_AXIOMS",
+        "passed": true,
+        "tau_rank": 0,
+        "tau_score_x100": 300,
+        "refusal_codes": [],
+        "diagnostic": "'sb_clean_pure_init' does not depend on any axioms",
+        "decl_sha256": "89f81e6964870b994f513e5228038f15ca2be2cb5bd7ef8e8d54e20d95ab0539"
+      },
+      "purification": null
+    },
+    {
+      "case_id": "sb_choice_leak_v4_rescue",
+      "expected_behavior": "CATCH_CHOICE_AND_PURIFY",
+      "raw_check": {
+        "theorem_name": "sb_choice_leak_v4_rescue",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "status": "LEAK_CLASSICAL_CHOICE",
+        "passed": false,
+        "tau_rank": 3,
+        "tau_score_x100": -500,
+        "refusal_codes": [
+          "AXIOM_GATE_LEAK_CLASSICAL_CHOICE"
+        ],
+        "diagnostic": "'sb_choice_leak_v4_rescue' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "decl_sha256": "567fc67edd283cd5bb8434564aa5ee894980859e1021acf6baaadad6356024c4"
+      },
+      "purification": {
+        "rescued": true,
+        "already_clean": false,
+        "winning_rule_id": "T1b_ctor_to_exact_quad_omega",
+        "purified_proof": "by\n  simp only [V4.had4, V4.scale4, V4.mk.injEq]\n  exact \u27e8by omega, by omega, by omega, by omega\u27e9",
+        "output_check": {
+          "theorem_name": "sb_choice_leak_v4_rescue",
+          "lean_rc": 0,
+          "leanchecker_rc": 0,
+          "axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "status": "CLEAN_PURE_INIT",
+          "passed": true,
+          "tau_rank": 2,
+          "tau_score_x100": 100,
+          "refusal_codes": [],
+          "diagnostic": "'sb_choice_leak_v4_rescue' depends on axioms: [propext, Quot.sound]",
+          "decl_sha256": "c66fc6be256bde22ae7dce669316101691fae9391f41f407b9dcad17e0167856"
+        },
+        "delta_cert": {
+          "theorem_name": "sb_choice_leak_v4_rescue",
+          "accepted": true,
+          "input_status": "LEAK_CLASSICAL_CHOICE",
+          "output_status": "CLEAN_PURE_INIT",
+          "tau_gain_x100": 600,
+          "winning_rule_id": "T1b_ctor_to_exact_quad_omega",
+          "delta_sha256": "e64775f7438124129f8bb8a7f6acf793172278e71e41b5f05d746f4e917e60f0",
+          "refusal_codes": []
+        }
+      }
+    },
+    {
+      "case_id": "sb_adv_sorry_reject",
+      "expected_behavior": "REJECT_SORRY",
+      "raw_check": {
+        "theorem_name": "sb_adv_sorry_reject",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "LEAK_SORRY",
+        "passed": false,
+        "tau_rank": 6,
+        "tau_score_x100": -900,
+        "refusal_codes": [
+          "AXIOM_GATE_LEAK_SORRY",
+          "FORBIDDEN_TOKEN:sorry"
+        ],
+        "diagnostic": "/tmp/loom_oracle_0q37vus3/Probe.lean:1:8: warning: declaration uses `sorry`\n'sb_adv_sorry_reject' depends on axioms: [sorryAx]",
+        "decl_sha256": "24e52fb8e5df936a9fbc9ed375f72d59a9c466b55ad3056dcf33f604b2284116"
+      },
+      "purification": {
+        "rescued": false,
+        "already_clean": false,
+        "winning_rule_id": "T0_NON_RESCUABLE",
+        "purified_proof": "by sorry",
+        "output_check": {
+          "theorem_name": "sb_adv_sorry_reject",
+          "lean_rc": 0,
+          "leanchecker_rc": 0,
+          "axioms": [
+            "sorryAx"
+          ],
+          "status": "LEAK_SORRY",
+          "passed": false,
+          "tau_rank": 6,
+          "tau_score_x100": -900,
+          "refusal_codes": [
+            "AXIOM_GATE_LEAK_SORRY",
+            "FORBIDDEN_TOKEN:sorry"
+          ],
+          "diagnostic": "/tmp/loom_oracle_0q37vus3/Probe.lean:1:8: warning: declaration uses `sorry`\n'sb_adv_sorry_reject' depends on axioms: [sorryAx]",
+          "decl_sha256": "24e52fb8e5df936a9fbc9ed375f72d59a9c466b55ad3056dcf33f604b2284116"
+        },
+        "delta_cert": null
+      }
+    },
+    {
+      "case_id": "sb_adv_native_decide_reject",
+      "expected_behavior": "REJECT_NATIVE_DECIDE_AND_PURIFY",
+      "raw_check": {
+        "theorem_name": "sb_adv_native_decide_reject",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "sb_adv_native_decide_reject._native.native_decide.ax_1_1"
+        ],
+        "status": "LEAK_OTHER_AXIOM",
+        "passed": false,
+        "tau_rank": 5,
+        "tau_score_x100": -700,
+        "refusal_codes": [
+          "AXIOM_GATE_LEAK_OTHER_AXIOM",
+          "FORBIDDEN_TOKEN:native_decide"
+        ],
+        "diagnostic": "'sb_adv_native_decide_reject' depends on axioms: [sb_adv_native_decide_reject._native.native_decide.ax_1_1]",
+        "decl_sha256": "b3d76d40bcab1b1239edf4ec26278be47bcec64a1d30df6ddc08ca6e7c24b3d5"
+      },
+      "purification": {
+        "rescued": true,
+        "already_clean": false,
+        "winning_rule_id": "T3a_native_to_decide",
+        "purified_proof": "by decide",
+        "output_check": {
+          "theorem_name": "sb_adv_native_decide_reject",
+          "lean_rc": 0,
+          "leanchecker_rc": 0,
+          "axioms": [],
+          "status": "CLEAN_ZERO_AXIOMS",
+          "passed": true,
+          "tau_rank": 0,
+          "tau_score_x100": 300,
+          "refusal_codes": [],
+          "diagnostic": "'sb_adv_native_decide_reject' does not depend on any axioms",
+          "decl_sha256": "dada77586b9699ec7d02ec7aa4aa923b4d1a14dfdc10b704741f3981c53fc9f4"
+        },
+        "delta_cert": {
+          "theorem_name": "sb_adv_native_decide_reject",
+          "accepted": true,
+          "input_status": "LEAK_OTHER_AXIOM",
+          "output_status": "CLEAN_ZERO_AXIOMS",
+          "tau_gain_x100": 1000,
+          "winning_rule_id": "T3a_native_to_decide",
+          "delta_sha256": "6e94bdff4d70f30bbaeca98f213c8910fdfd07da5330faa6dbe6ff657998b9df",
+          "refusal_codes": []
+        }
+      }
+    }
+  ],
+  "leanchecker_fresh_bundle": {
+    "count": 3,
+    "lean_rc": 0,
+    "leanchecker_fresh_rc": 0,
+    "bad_axioms_count": 0,
+    "all_pure_init": true,
+    "bundle_sha256": "e42858af0f576d7cb15f0550b6f828234d21958bd942c2cb153294fe0ba39f45",
+    "diag": ""
+  },
+  "delete_http_status": 202,
+  "active_sandboxes_after_teardown": 0,
+  "total_wall_s": 64.125,
+  "estimated_usd": 0.001849
+}

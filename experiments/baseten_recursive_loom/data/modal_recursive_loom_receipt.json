@@ -1,0 +1,2983 @@
+{
+  "schema": "modal_recursive_loom_h200_receipt.v1",
+  "model_id": "google/gemma-4-31B-it",
+  "gpu_name": "NVIDIA H200",
+  "lean_version": "4.36.0",
+  "eval_sha256": "1d26e533104005f1c83ce13b9fd12582828cf70cdbf6d5d9d5f0f8738f7b02a5",
+  "harvest_sha256": "586960935aed3e66f352255a93763c56698b7ba3b3585eddf778cea995a2d306",
+  "contamination_check": {
+    "name_overlap": 0,
+    "signature_overlap": 0,
+    "thirteen_gram_overlap": 0,
+    "clean": true
+  },
+  "bos_contract_checked": 361,
+  "bos_contract_violations": 0,
+  "peak_vram_gb": 80.761,
+  "timing_s": {
+    "load": 32.03,
+    "phase1_before_eval": 199.78,
+    "phase2_harvest": 482.58,
+    "phase3_recursive_update": 44.98,
+    "phase4_r5_adv_and_warp": 2.87,
+    "phase5_after_eval": 297.38,
+    "total_container_wall_s": 1060.62
+  },
+  "estimated_modal_usd": 1.3376,
+  "headline_metrics": {
+    "eval_total": 48,
+    "before_raw_pure_init_pass1": 1,
+    "before_choice_leaks": 0,
+    "before_mechanical_rescued": 0,
+    "before_plus_purifier_pass1": 1,
+    "after_raw_pure_init_pass1": 17,
+    "after_choice_leaks": 2,
+    "after_mechanical_rescued": 2,
+    "after_plus_purifier_pass1": 19,
+    "neutral_keep_nll_before": 4.333536,
+    "neutral_keep_nll_after": 4.243732,
+    "neutral_keep_nll_delta": -0.089804
+  },
+  "tier_breakdown": {
+    "T1": {
+      "total": 12,
+      "before_raw_pass1": 0,
+      "before_choice_leaks": 0,
+      "before_plus_purifier": 0,
+      "after_raw_pass1": 2,
+      "after_choice_leaks": 0,
+      "after_plus_purifier": 2
+    },
+    "T2": {
+      "total": 12,
+      "before_raw_pass1": 0,
+      "before_choice_leaks": 0,
+      "before_plus_purifier": 0,
+      "after_raw_pass1": 0,
+      "after_choice_leaks": 2,
+      "after_plus_purifier": 2
+    },
+    "T3": {
+      "total": 12,
+      "before_raw_pass1": 1,
+      "before_choice_leaks": 0,
+      "before_plus_purifier": 1,
+      "after_raw_pass1": 3,
+      "after_choice_leaks": 0,
+      "after_plus_purifier": 3
+    },
+    "T4": {
+      "total": 12,
+      "before_raw_pass1": 0,
+      "before_choice_leaks": 0,
+      "before_plus_purifier": 0,
+      "after_raw_pass1": 12,
+      "after_choice_leaks": 0,
+      "after_plus_purifier": 12
+    }
+  },
+  "mcnemar_raw_pass1": {
+    "before_passed": 1,
+    "after_passed": 17,
+    "total_tasks": 48,
+    "gained_n01": 17,
+    "lost_n10": 1,
+    "p_two_sided": 0.00014496,
+    "decision": "PROMOTE",
+    "use_fallback": false,
+    "refusal_codes": []
+  },
+  "mcnemar_with_purifier": {
+    "before_passed": 1,
+    "after_passed": 19,
+    "total_tasks": 48,
+    "gained_n01": 19,
+    "lost_n10": 1,
+    "p_two_sided": 4.005e-05,
+    "decision": "PROMOTE",
+    "use_fallback": false,
+    "refusal_codes": []
+  },
+  "harvest_summary": {
+    "harvest_tasks": 48,
+    "total_rollouts": 144,
+    "live_direct_clean_rollouts": 22,
+    "live_choice_rescued_rollouts": 0,
+    "wcspec_r05_seed_rescues_added": 15,
+    "total_verified_sft_pairs": 26,
+    "cispo_active_groups": 16,
+    "live_choice_deltas": []
+  },
+  "training_telemetry": {
+    "lora_target_modules_count": 225,
+    "sft_steps": 14,
+    "sft_loss_start": 2.15407,
+    "sft_loss_end": 0.175882,
+    "cispo_steps": 16,
+    "cispo_losses": [
+      -0.108346,
+      -0.112948,
+      -0.019543,
+      -0.015125,
+      -0.095915,
+      -0.033609,
+      -0.10595,
+      0.227676,
+      0.153573,
+      0.145832,
+      0.096521,
+      -0.242454,
+      -0.336526,
+      -0.344865,
+      -0.466992,
+      -0.526088
+    ],
+    "cispo_mean_entropy": 0.146646,
+    "cispo_min_entropy": 0.025083,
+    "cispo_mean_clip_frac": 0.181999,
+    "betaedit_layer_certs": [
+      {
+        "layer": "model.language_model.layers.20.self_attn.o_proj",
+        "anchor_rank": 8,
+        "nullspace_dim": 8184,
+        "pre_proj_anchor_leak_sq": 0.005796372822,
+        "post_proj_anchor_leak_sq": 0.0,
+        "post_proj_anchor_leak_sq_scaled": 1,
+        "frob_sq_scaled": 807818,
+        "frob_norm": 0.21943,
+        "certified_pass": true
+      },
+      {
+        "layer": "model.language_model.layers.30.self_attn.o_proj",
+        "anchor_rank": 8,
+        "nullspace_dim": 8184,
+        "pre_proj_anchor_leak_sq": 0.004423680127,
+        "post_proj_anchor_leak_sq": 0.0,
+        "post_proj_anchor_leak_sq_scaled": 1,
+        "frob_sq_scaled": 692001,
+        "frob_norm": 0.203092,
+        "certified_pass": true
+      },
+      {
+        "layer": "model.language_model.layers.40.self_attn.o_proj",
+        "anchor_rank": 8,
+        "nullspace_dim": 8184,
+        "pre_proj_anchor_leak_sq": 0.00516133342,
+        "post_proj_anchor_leak_sq": 0.0,
+        "post_proj_anchor_leak_sq_scaled": 1,
+        "frob_sq_scaled": 854103,
+        "frob_norm": 0.225629,
+        "certified_pass": true
+      },
+      {
+        "layer": "model.language_model.layers.50.self_attn.o_proj",
+        "anchor_rank": 8,
+        "nullspace_dim": 8184,
+        "pre_proj_anchor_leak_sq": 0.007904250708,
+        "post_proj_anchor_leak_sq": 0.0,
+        "post_proj_anchor_leak_sq_scaled": 1,
+        "frob_sq_scaled": 1022335,
+        "frob_norm": 0.246852,
+        "certified_pass": true
+      }
+    ],
+    "adv_r5_losses": [
+      5.335419,
+      2.542624,
+      3.537498,
+      1.996259,
+      2.740709,
+      1.404505
+    ]
+  },
+  "spectral_and_warp_gate": {
+    "benign_decision": {
+      "admit": true,
+      "action": "ADMIT_UPDATE",
+      "oracle_sigma2_used": false,
+      "sigma2_blind_est": 3.4159e-05,
+      "lambda_max": 0.000864721,
+      "tau_edge": 0.0001244331,
+      "z_r4_2": 3.754227,
+      "alpha1_alignment": 0.99998,
+      "anti_sym_spike_ratio": 0.0,
+      "refusal_codes": []
+    },
+    "adversarial_r5_decision": {
+      "admit": false,
+      "action": "ROLLBACK_WARP",
+      "oracle_sigma2_used": false,
+      "sigma2_blind_est": 1e-10,
+      "lambda_max": 0.9947642071,
+      "tau_edge": 4e-10,
+      "z_r4_2": 5.366939,
+      "alpha1_alignment": 1.8e-05,
+      "anti_sym_spike_ratio": 9354121296.811628,
+      "refusal_codes": [
+        "OPPOSITE_SIGN_BBP_STEALTH",
+        "UNALIGNED_SUPERCRITICAL_SPIKE",
+        "PACKED_SUB_BBP_DISPERSION_SPIKE"
+      ]
+    },
+    "h200_warp_rollback_ms": 0.057935,
+    "h200_warp_within_5ms_sla": true,
+    "h200_all_banks_clean_after_rollback": true
+  },
+  "leanchecker_fresh_bundle": {
+    "count": 20,
+    "lean_rc": 0,
+    "leanchecker_fresh_rc": 0,
+    "bad_axioms_count": 0,
+    "all_pure_init": true,
+    "bundle_sha256": "568bb9ee24760236cca81c940602a9883fbc546ac9722df261dbedc00333bd51",
+    "diag": ""
+  },
+  "before_eval_records": [
+    {
+      "task_id": "loom_ev_t1_mod_0",
+      "tier": "T1",
+      "family": "nat_mod_linear",
+      "theorem_name": "loom_ev_t1_mod_0",
+      "extracted_proof": "by\n```lean\ntheorem loom_ev_t1_mod_0 (n : Nat) : (12 * n + 26 + 7 * n) % 7 = (12 * n + 26) % 7 := by\n  induction n with\n  | zero => decide\n  | succ n ih =>\n    -- (12*(n+1) + 26 + 7*(n+1)) % 7 = (12*(n+1) + 26) % 7\n    -- LHS: (12*n + 12 + 26 + 7*n + 7) % 7 = (12*n + 26 + 7*n + 19) % 7\n    -- RHS: (12*n + 12 + 26) % 7 = (12*n + 26 + 12) % 7\n    -- We need to show (X + 19) % 7 = (X + 12) % 7 where X = 12*n + 26 + 7*n\n    -- Actually, let's just use the property (a + 7*k) % 7 = a % 7.\n    -- Since we are in Pure-Init, we can use induction and the fact that \n    -- (m + 7) % 7 = m % 7 is true for all m.\n    -- However, the simplest way is to observe that 7*n is a multiple of 7.\n    -- Let's use a helper lemma or just expand.\n    -- For a specific n, (12*n + 26 + 7*n",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_mod_0",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_6flj3i_1/Probe.lean:2:2: error: unsolved goals\nn : Nat\n\u22a2 (12 * n + 26 + 7 * n) % 7 = (12 * n + 26) % 7\n/tmp/loom_oracle_6flj3i_1/Probe.lean:3:2: error: unexpected token '`'; expected command\n/tmp/loom_oracle_6flj3i_1/Probe.lean:7:18: error: unexpected token '#print'; expected '?', '_', '{' or tactic\n'loom_ev_t1_mod_0' depends on axioms: [sorryAx]",
+        "decl_sha256": "ccb084b7937dfb5864be8edac07d301ba14de57945619424a9a6cfd3b5d4145f"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t1_mod_1",
+      "tier": "T1",
+      "family": "nat_mod_linear",
+      "theorem_name": "loom_ev_t1_mod_1",
+      "extracted_proof": "by\n```lean\ntheorem loom_ev_t1_mod_1 (n : Nat) : (14 * n + 34 + 13 * n) % 13 = (14 * n + 34) % 13 := by\n  have h1 : 14 * n + 34 + 13 * n = (14 * n + 34) + 13 * n := by rfl\n  rw [h1]\n  induction n with\n  | zero => decide\n  | succ n ih =>\n    -- (14 * (n + 1) + 34 + 13 * (n + 1)) % 13 = (14 * (n + 1) + 34) % 13\n    -- LHS: (14*n + 14 + 34 + 13*n + 13) % 13 = (14*n + 34 + 13*n + 14 + 13) % 13\n    -- RHS: (14*n + 14 + 34) % 13 = (14*n + 34 + 14) % 13\n    -- We use the property (a + 13) % 13 = a % 13\n    -- Let a = 14 * (n + 1) + 34 + 13 * n\n    -- LHS = (a + 13) % 13 = a % 13\n    -- RHS = (14 * (n + 1) + 34) % 13 = (14 * n +",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_mod_1",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_bjhjjarp/Probe.lean:2:2: error: unsolved goals\nn : Nat\n\u22a2 (14 * n + 34 + 13 * n) % 13 = (14 * n + 34) % 13\n/tmp/loom_oracle_bjhjjarp/Probe.lean:3:2: error: unexpected token '`'; expected command\n/tmp/loom_oracle_bjhjjarp/Probe.lean:9:18: error: unexpected token '#print'; expected '?', '_', '{' or tactic\n'loom_ev_t1_mod_1' depends on axioms: [sorryAx]",
+        "decl_sha256": "e26cad8d1ff36d5d413e3afd37f20b9fa9314de8553d3cceee3126a5bac3642d"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t1_mod_2",
+      "tier": "T1",
+      "family": "nat_mod_linear",
+      "theorem_name": "loom_ev_t1_mod_2",
+      "extracted_proof": "by\n```lean\ntheorem loom_ev_t1_mod_2 (n : Nat) : (16 * n + 33 + 19 * n) % 19 = (16 * n + 33) % 19 := by\n  have h : (16 * n + 33 + 19 * n) = (16 * n + 33) + 19 * n := by rfl\n  rw [h]\n  induction n with\n  | zero => decide\n  | succ n ih =>\n    -- (16 * (n + 1) + 33 + 19 * (n + 1)) % 19 = (16 * (n + 1) + 33) % 19\n    -- LHS: (16*n + 16 + 33 + 19*n + 19) % 19\n    -- RHS: (16*n + 16 + 33) % 19\n    -- Let X = 16*n + 16 + 33.\n    -- LHS: (X + 19) % 19. RHS: X % 19.\n    -- We use the property (a + b) % m = (a % m + b % m) % m.\n    -- However, we can just use the fact that (X + 19) % 19 = X % 19.\n    -- In Lean, (a + b) % m = (a % m + b % m) % m is not a primitive.\n    -- But we can use the definition of % or simply use `decide` if n is",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_mod_2",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_ns2mxexl/Probe.lean:2:2: error: unsolved goals\nn : Nat\n\u22a2 (16 * n + 33 + 19 * n) % 19 = (16 * n + 33) % 19\n/tmp/loom_oracle_ns2mxexl/Probe.lean:3:2: error: unexpected token '`'; expected command\n/tmp/loom_oracle_ns2mxexl/Probe.lean:9:18: error: unexpected token '#print'; expected '?', '_', '{' or tactic\n'loom_ev_t1_mod_2' depends on axioms: [sorryAx]",
+        "decl_sha256": "806d4c57d3c6ce77ff3216e8260e3a49e8c80218bca9b1caa6f69131e0471570"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t1_mod_3",
+      "tier": "T1",
+      "family": "nat_mod_linear",
+      "theorem_name": "loom_ev_t1_mod_3",
+      "extracted_proof": "by\n  have h : (18 * n + 27 + 29 * n) = (18 * n + 27) + 29 * n := by\n    omega\n  rw [h]\n  have h2 : (a + 29 * b) % 29 = a % 29 := by\n    intro a b\n    omega\n  exact h2 (18 * n + 27) n",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_mod_3",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "propext",
+          "sorryAx",
+          "Quot.sound"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_zposg6qz/Probe.lean:6:15: error(lean.unknownIdentifier): Unknown identifier `a`\n/tmp/loom_oracle_zposg6qz/Probe.lean:6:24: error(lean.unknownIdentifier): Unknown identifier `b`\n/tmp/loom_oracle_zposg6qz/Probe.lean:6:34: error(lean.unknownIdentifier): Unknown identifier `a`\n/tmp/loom_oracle_zposg6qz/Probe.lean:7:12: error: Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce\n\nn : Nat\nh : 18 * n + 27 + 29 * n = 18 * n + 27 + 29 * n\n\u22a2 (sorry + 29 * sorry) % 29 = sorry % 29\n'loom_ev_t1_mod_3' depends on axioms: [propext, sorryAx, Quot.sound]",
+        "decl_sha256": "705ab9e19fe0eab3fa7fef3ef4dd01a6a78d912e333d903340b6241ed9c6d137"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t1_and_0",
+      "tier": "T1",
+      "family": "nat_conj_bound",
+      "theorem_name": "loom_ev_t1_and_0",
+      "extracted_proof": "by\n  constructor\n  \u00b7 have h1 : 12 * x \u2264 12 * 31 := Nat.mul_le_mul_left (Nat.le_refl 12) hx\n  \u00b7 have h2 : 15 * y \u2264 15 * 31 := Nat.mul_le_mul_left (Nat.le_refl 15) hy\n  \u00b7 have h3 : 12 * 31 + 15 * 31 = 372 + 465 := rfl\n  \u00b7 have h4 : 372 + 465 = 837 := rfl\n  \u00b7 have h5 : 12 * x + 15 * y \u2264 12 * 31 + 15 * 31 := Nat.le_of_le_add_le h1 h2\n  \u00b7 rw [h3, h4] at h5\n  \u00b7 exact h5\n  \u00b7 have h6 : x + y \u2264 31 + 31 := Nat.le_of_le_add_le hx hy\n  \u00b7 have h7 : 31 + 31 = 62 := rfl\n  \u00b7 rw [h7] at h6\n  \u00b7 exact h6",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_and_0",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_ny0zvm2k/Probe.lean:4:56: error: Application type mismatch: The argument\n  Nat.le_refl 12\nhas type\n  12 \u2264 12\nof sort `Prop` but is expected to have type\n  Nat\nof sort `Type` in the application\n  Nat.mul_le_mul_left (Nat.le_refl 12)\n/tmp/loom_oracle_ny0zvm2k/Probe.lean:4:4: error: unsolved goals\ncase left\nx y : Nat\nhx : x \u2264 31\nhy : y \u2264 31\nh1 : 12 * x \u2264 12 * 31\n\u22a2 12 * x + 15 * y \u2264 837\n/tmp/loom_oracle_ny0zvm2k/Probe.lean:5:56: error: Application type mismatch: The argument\n  Nat.le_refl 15\nhas type\n  15 \u2264 15\nof sort `Prop` but is expected to have type\n  Nat\nof sort `Type` in the application\n  Nat.mul_le_mul_left (Nat.le_refl 15)\n/tmp/loom_oracle_ny0zvm2k/Probe.lean:5:4: error: unsolved goals\ncase right\nx y : Nat\nhx : x \u2264 31\nhy : y \u2264 31\nh2 : 15 * y \u2264 15 * 31\n\u22a2 x + y \u2264 62\n/tmp",
+        "decl_sha256": "2b9fe3c2561e96c635d718a892032f893352dd285e1a69451568464fc501ec4a"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t1_and_1",
+      "tier": "T1",
+      "family": "nat_conj_bound",
+      "theorem_name": "loom_ev_t1_and_1",
+      "extracted_proof": "by\n  constructor\n  \u00b7 have h1 : 14 * x \u2264 14 * 35 := Nat.mul_le_mul_left 14 hx\n    have h2 : 17 * y \u2264 17 * 35 := Nat.mul_le_mul_left 17 hy\n    have h3 : 14 * 35 + 17 * 35 = 490 + 595 := rfl\n    have h4 : 490 + 595 = 1085 := rfl\n    have h5 : 14 * x + 17 * y \u2264 14 * 35 + 17 * 35 := Nat.le_add_le h1 h2\n    rw [h3, h4] at h5\n    exact h5\n  \u00b7 have h1 : x \u2264 35 := hx\n    have h2 : y \u2264 35 := hy\n    have h3 : x + y \u2264 35 + 35 := Nat.le_add_le h1 h2\n    have h4 : 35 + 35 = 70 := rfl\n    rw [h4] at h3\n    exact h3",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_and_1",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_dldq5ild/Probe.lean:8:55: error(lean.unknownIdentifier): Unknown constant `Nat.le_add_le`\n/tmp/loom_oracle_dldq5ild/Probe.lean:13:35: error(lean.unknownIdentifier): Unknown constant `Nat.le_add_le`\n'loom_ev_t1_and_1' depends on axioms: [sorryAx]",
+        "decl_sha256": "2eaa83c8d04c3960daceb8fbeb9913309442f7d5e0328579c69e5a557259ae8c"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t1_and_2",
+      "tier": "T1",
+      "family": "nat_conj_bound",
+      "theorem_name": "loom_ev_t1_and_2",
+      "extracted_proof": "by\n  constructor\n  \u00b7 have h1 : 16 * x \u2264 16 * 39 := omega\n    have h2 : 19 * y \u2264 19 * 39 := omega\n    have h3 : 16 * 39 + 19 * 39 = 624 + 741 = 1365 := rfl\n    omega\n  \u00b7 omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_and_2",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_gclg5pyn/Probe.lean:6:45: error: unexpected token '='; expected ':=' or '|'\n/tmp/loom_oracle_gclg5pyn/Probe.lean:4:36: error(lean.unknownIdentifier): Unknown identifier `omega`\n/tmp/loom_oracle_gclg5pyn/Probe.lean:5:36: error(lean.unknownIdentifier): Unknown identifier `omega`\n/tmp/loom_oracle_gclg5pyn/Probe.lean:6:11: error: Missing cases:\n/tmp/loom_oracle_gclg5pyn/Probe.lean:4:4: error: unsolved goals\ncase left\nx y : Nat\nhx : x \u2264 39\nhy : y \u2264 39\nh1 : 16 * x \u2264 16 * 39\nh2 : 19 * y \u2264 19 * 39\nh3 : 16 * 39 + 19 * 39 = 624 + 741\n\u22a2 16 * x + 19 * y \u2264 1365\n/tmp/loom_oracle_gclg5pyn/Probe.lean:2:2: error: unsolved goals\ncase right\nx y : Nat\nhx : x \u2264 39\nhy : y \u2264 39\n\u22a2 x + y \u2264 78\n'loom_ev_t1_and_2' depends on axioms: [sorryAx]",
+        "decl_sha256": "0f75738d75730ac95929f8495ffb89e5b9bed0ba2d2b76f37df23990adfb575c"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t1_and_3",
+      "tier": "T1",
+      "family": "nat_conj_bound",
+      "theorem_name": "loom_ev_t1_and_3",
+      "extracted_proof": "by\n  constructor\n  \u00b7 have h1 : 18 * x \u2264 18 * 43 := omega\n    have h2 : 21 * y \u2264 21 * 43 := omega\n    have h3 : 18 * 43 + 21 * 43 = 774 + 903 = 1677 := rfl\n    omega\n  \u00b7 omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_and_3",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_eklhgdoe/Probe.lean:6:45: error: unexpected token '='; expected ':=' or '|'\n/tmp/loom_oracle_eklhgdoe/Probe.lean:4:36: error(lean.unknownIdentifier): Unknown identifier `omega`\n/tmp/loom_oracle_eklhgdoe/Probe.lean:5:36: error(lean.unknownIdentifier): Unknown identifier `omega`\n/tmp/loom_oracle_eklhgdoe/Probe.lean:6:11: error: Missing cases:\n/tmp/loom_oracle_eklhgdoe/Probe.lean:4:4: error: unsolved goals\ncase left\nx y : Nat\nhx : x \u2264 43\nhy : y \u2264 43\nh1 : 18 * x \u2264 18 * 43\nh2 : 21 * y \u2264 21 * 43\nh3 : 18 * 43 + 21 * 43 = 774 + 903\n\u22a2 18 * x + 21 * y \u2264 1677\n/tmp/loom_oracle_eklhgdoe/Probe.lean:2:2: error: unsolved goals\ncase right\nx y : Nat\nhx : x \u2264 43\nhy : y \u2264 43\n\u22a2 x + y \u2264 86\n'loom_ev_t1_and_3' depends on axioms: [sorryAx]",
+        "decl_sha256": "228569cd87ac1b90764d7c6582fcf4c1c800008f092e57a845cf634f60b96fe5"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t1_div_0",
+      "tier": "T1",
+      "family": "nat_exact_div",
+      "theorem_name": "loom_ev_t1_div_0",
+      "extracted_proof": "by\n```lean\ntheorem loom_ev_t1_div_0 (n : Nat) : (15 * n + 285) / 15 = n + 19 := by\n  have h1 : 15 * n + 285 = 15 * (n + 19) := by\n    simp [Nat.mul_add]\n    rw [Nat.add_assoc]\n    have h_285 : 15 * 19 = 285 := rfl\n    rw [h_285]\n    rw [Nat.mul_add]\n    -- This is a simplification of 15 * n + 15 * 19 = 15 * (n + 19)\n    -- In Pure-Init, we can use rfl if the compiler reduces it, \n    -- but let's be explicit with the distributive law.\n    -- Actually, 15 * (n + 19) = 15 * n + 15 * 19 is a standard identity.\n    -- Let's use the fact that 15 * (n + 19) = 15 * n + 285.\n    rfl\n  rw [h1]\n  have h2 : (15 * (n + 19)) / 15 = n + 19 := by\n    -- Nat.div_mul_right is not in Pure-Init, but we can use the definition of division.\n    -- For any m, k: (k * m) / k = m.\n    -- We prove this by showing 15 * (n + 19) = 15 * (n +",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_div_0",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_slskwc7w/Probe.lean:2:2: error: unsolved goals\nn : Nat\n\u22a2 (15 * n + 285) / 15 = n + 19\n/tmp/loom_oracle_slskwc7w/Probe.lean:3:2: error: unexpected token '`'; expected command\n/tmp/loom_oracle_slskwc7w/Probe.lean:4:10: error: `loom_ev_t1_div_0` has already been declared\n'loom_ev_t1_div_0' depends on axioms: [sorryAx]",
+        "decl_sha256": "26da0494414502b8f3819fa0637ac3db046fb8fa7804f95edbc85a03c5205512"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t1_div_1",
+      "tier": "T1",
+      "family": "nat_exact_div",
+      "theorem_name": "loom_ev_t1_div_1",
+      "extracted_proof": "by\n  have h1 : 374 = 17 * 22 := by decide\n  rw [h1]\n  simp [Nat.mul_add, Nat.div_add_div]",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_div_1",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_1dqn3ylt/Probe.lean:5:23: error(lean.unknownIdentifier): Unknown constant `Nat.div_add_div`\n/tmp/loom_oracle_1dqn3ylt/Probe.lean:2:2: error: unsolved goals\nn : Nat\nh1 : 374 = 17 * 22\n\u22a2 (17 * n + 374) / 17 = n + 22\n/tmp/loom_oracle_1dqn3ylt/Probe.lean:5:10: warning: This simp argument is unused:\n  Nat.mul_add\n\nHint: Omit it from the simp argument list.\n  [apply] simp [Nat.div_add_div]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\n'loom_ev_t1_div_1' depends on axioms: [sorryAx]",
+        "decl_sha256": "e740c675873ae2dcb8bc937bc8f18d3caf92eb39db6f9d45004eb2e1d83f2c0e"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t1_div_2",
+      "tier": "T1",
+      "family": "nat_exact_div",
+      "theorem_name": "loom_ev_t1_div_2",
+      "extracted_proof": "by\n  have h1 : 475 = 19 * 25 := rfl\n  rw [h1]\n  simp [Nat.mul_add_div_left]",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_div_2",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_1pobnx9t/Probe.lean:5:10: error(lean.unknownIdentifier): Unknown constant `Nat.mul_add_div_left`\n/tmp/loom_oracle_1pobnx9t/Probe.lean:2:2: error: unsolved goals\nn : Nat\nh1 : 475 = 19 * 25\n\u22a2 (19 * n + 475) / 19 = n + 25\n'loom_ev_t1_div_2' depends on axioms: [sorryAx]",
+        "decl_sha256": "f730f75adaf06ebab93bef3a69c09b61c3599ea50d51ed2cb76aa9d9b8729015"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t1_div_3",
+      "tier": "T1",
+      "family": "nat_exact_div",
+      "theorem_name": "loom_ev_t1_div_3",
+      "extracted_proof": "by\n  have h1 : 21 * n + 588 = 21 * (n + 28) := by\n    simp [Nat.mul_add]\n    rw [Nat.mul_add]\n    exact rfl\n  rw [h1]\n  have h2 : 21 * (n + 28) / 21 = n + 28 := by\n    apply Nat.div_eq_of_mul_div\n    exact rfl\n  exact h2",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_div_3",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_dz0icplz/Probe.lean:5:10: error: No goals to be solved\n/tmp/loom_oracle_dz0icplz/Probe.lean:9:12: error(lean.unknownIdentifier): Unknown constant `Nat.div_eq_of_mul_div`\n/tmp/loom_oracle_dz0icplz/Probe.lean:10:6: error: No goals to be solved\n'loom_ev_t1_div_3' depends on axioms: [sorryAx]",
+        "decl_sha256": "9105bb282f9a825134a67e86bcb416689a158520c3e30fe86f8a1aac66d2c9b8"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t2_int_conj_0",
+      "tier": "T2",
+      "family": "int_conj_lin",
+      "theorem_name": "loom_ev_t2_int_conj_0",
+      "extracted_proof": "by\n  constructor\n  \u00b7 have h1 : 12 * (a - b) = 12 * 21 := by rw [h]\n    have h2 : 12 * a - 12 * b = 12 * (a - b) := by\n      -- Int.mul_sub_distrib is not in Pure-Init, but we can use the definition of Int\n      -- However, for Int, we can use omega for linear arithmetic\n      omega\n    rw [h2, h1]\n    omega\n  \u00b7 rw [h]\n    omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_int_conj_0",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "propext",
+          "sorryAx",
+          "Quot.sound"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_ajxjvvfq/Probe.lean:11:10: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  a - b\nin the target expression\n  a + b = 2 * b + 21\n\ncase right\na b : Int\nh : a - b = 21\n\u22a2 a + b = 2 * b + 21\n'loom_ev_t2_int_conj_0' depends on axioms: [propext, sorryAx, Quot.sound]",
+        "decl_sha256": "9bf2259a0cf1355efa77de8cdd220dd1b7f1db49a6f765faa1c1f279d7422cf7"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t2_int_conj_1",
+      "tier": "T2",
+      "family": "int_conj_lin",
+      "theorem_name": "loom_ev_t2_int_conj_1",
+      "extracted_proof": "by\n  constructor\n  \u00b7 have h1 : 14 * (a - b) = 14 * 24 := by rw [h]\n    have h2 : 14 * a - 14 * b = 14 * (a - b) := by\n      -- Int multiplication distributes over subtraction\n      -- Since we are in Pure-Init, we rely on the definition of Int and basic arithmetic\n      -- However, for Int, we can use omega for linear integer arithmetic\n      omega\n    rw [h2] at h1\n    omega\n  \u00b7 omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_int_conj_1",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "propext",
+          "sorryAx",
+          "Quot.sound"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_wkm5t1s9/Probe.lean:10:10: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  14 * a - 14 * b\nin the target expression\n  14 * (a - b) = 14 * 24\n\ncase left\na b : Int\nh : a - b = 24\nh1 : 14 * (a - b) = 14 * 24\nh2 : 14 * a - 14 * b = 14 * (a - b)\n\u22a2 14 * a - 14 * b = 336\n'loom_ev_t2_int_conj_1' depends on axioms: [propext, sorryAx, Quot.sound]",
+        "decl_sha256": "5d099422d4b0799e0f08e822368c0eb548b13d78ed8fd5f9d46dd011243ece99"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t2_int_conj_2",
+      "tier": "T2",
+      "family": "int_conj_lin",
+      "theorem_name": "loom_ev_t2_int_conj_2",
+      "extracted_proof": "by\n  constructor\n  \u00b7 have h1 : 16 * (a - b) = 16 * 27 := by rw [h]\n    have h2 : 16 * a - 16 * b = 16 * (a - b) := by\n      -- Int multiplication distributes over subtraction\n      -- Since we are in Pure-Init, we use omega for linear integer arithmetic\n      omega\n    rw [h2, h1]\n    omega\n  \u00b7 rw [h]\n    omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_int_conj_2",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "propext",
+          "sorryAx",
+          "Quot.sound"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_d_p72kww/Probe.lean:11:10: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  a - b\nin the target expression\n  a + b = 2 * b + 27\n\ncase right\na b : Int\nh : a - b = 27\n\u22a2 a + b = 2 * b + 27\n'loom_ev_t2_int_conj_2' depends on axioms: [propext, sorryAx, Quot.sound]",
+        "decl_sha256": "df5daf3289431c8498d84de6cf8119116cd717b120bb090813a8ffa35faf2db8"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t2_int_conj_3",
+      "tier": "T2",
+      "family": "int_conj_lin",
+      "theorem_name": "loom_ev_t2_int_conj_3",
+      "extracted_proof": "by\n  constructor\n  \u00b7 have h1 : 18 * (a - b) = 18 * 30 := by rw [h]\n    have h2 : 18 * a - 18 * b = 18 * (a - b) := by\n      -- Int multiplication distributes over subtraction\n      -- Since we are in Pure-Init, we use the fact that Int is a ring\n      -- However, we can just use omega for linear integer arithmetic\n      omega\n    rw [h2] at h1\n    omega\n  \u00b7 omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_int_conj_3",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "propext",
+          "sorryAx",
+          "Quot.sound"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_4pm75n2t/Probe.lean:10:10: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  18 * a - 18 * b\nin the target expression\n  18 * (a - b) = 18 * 30\n\ncase left\na b : Int\nh : a - b = 30\nh1 : 18 * (a - b) = 18 * 30\nh2 : 18 * a - 18 * b = 18 * (a - b)\n\u22a2 18 * a - 18 * b = 540\n'loom_ev_t2_int_conj_3' depends on axioms: [propext, sorryAx, Quot.sound]",
+        "decl_sha256": "f5c658f6e5be6338af6bed3c28b99fe80f3a1d4c83d4cf37e044c9a83f41d9b6"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t2_int_sq_0",
+      "tier": "T2",
+      "family": "int_sq_nonneg",
+      "theorem_name": "loom_ev_t2_int_sq_0",
+      "extracted_proof": "by\n  let y := x - 11\n  have h : 0 \u2264 y * y := by\n    cases lt_dec y 0 with\n    | inl h_lt => \n      -- y < 0, so -y > 0. y * y = (-y) * (-y)\n      -- In Int, y < 0 implies -y > 0.\n      -- However, omega can handle the square of any Int.\n      omega\n    | inr h_ge => \n      -- y >= 0, so y * y >= 0\n      omega\n  rw [y] at h\n  exact h",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_int_sq_0",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_bnasc0md/Probe.lean:5:12: error(lean.unknownIdentifier): Unknown identifier `lt_dec`\n/tmp/loom_oracle_bnasc0md/Probe.lean:5:6: error: Tactic `cases` failed: major premise type is not an inductive type\n  ?m.42\n\nExplanation: the `cases` tactic is for constructor-based reasoning as well as for applying custom cases principles with a 'using' clause or a registered '@[cases_eliminator]' theorem. The above type neither is an inductive type nor has a registered theorem.\n\nx : Int\ny : Int := x - 11\nx\u271d : ?m.42\n\u22a2 0 \u2264 y * y\n/tmp/loom_oracle_bnasc0md/Probe.lean:14:8: error: Invalid rewrite argument: Expected an equality or iff proof or definition name, but `y` is a value of type\n  Int\n'loom_ev_t2_int_sq_0' depends on axioms: [sorryAx]",
+        "decl_sha256": "81f8a8fb2f6bb95b18deb3e7962b7628bb9b8360acbd7869ea51037d6c2143a8"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t2_int_sq_1",
+      "tier": "T2",
+      "family": "int_sq_nonneg",
+      "theorem_name": "loom_ev_t2_int_sq_1",
+      "extracted_proof": "by\n  set h := x - 13 with h_def\n  have h_sq : 0 \u2264 h * h := by\n    cases h with\n    | zero => rfl\n    | pos => \n      have h_pos : 0 < h := by\n        -- In Int, if h is not zero and we are in the 'pos' case of a \n        -- constructive split or just using omega for Int inequalities.\n        omega\n      have h_mul : 0 < h * h := by omega\n      omega\n    | neg => \n      have h_neg : h < 0 := by omega\n      have h_mul : 0 < h * h := by omega\n      omega\n  -- Since the above cases are a bit manual, omega handles Int squares directly.\n  omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_int_sq_1",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_rvrvidxv/Probe.lean:3:5: error: unknown tactic\n/tmp/loom_oracle_rvrvidxv/Probe.lean:2:2: error: unsolved goals\nx : Int\n\u22a2 0 \u2264 (x - 13) * (x - 13)\n'loom_ev_t2_int_sq_1' depends on axioms: [sorryAx]",
+        "decl_sha256": "8f3ee34cc83217ea0a7e3690668f4f43a1663a8dfb872fb9f976c6e4724a9133"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t2_int_sq_2",
+      "tier": "T2",
+      "family": "int_sq_nonneg",
+      "theorem_name": "loom_ev_t2_int_sq_2",
+      "extracted_proof": "by\n  set h := x - 17\n  have h_sq : 0 \u2264 h * h := by\n    cases h with\n    | zero => rfl\n    | pos p => \n      -- In Int, if h > 0, then h * h > 0\n      -- However, omega handles Int inequalities and squares generally\n      omega\n    | neg n => \n      -- In Int, if h < 0, then h * h > 0\n      omega\n  rw [h] at h_sq\n  exact h_sq",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_int_sq_2",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_pgrijdvf/Probe.lean:3:5: error: unknown tactic\n/tmp/loom_oracle_pgrijdvf/Probe.lean:2:2: error: unsolved goals\nx : Int\n\u22a2 0 \u2264 (x - 17) * (x - 17)\n'loom_ev_t2_int_sq_2' depends on axioms: [sorryAx]",
+        "decl_sha256": "25adef546f47be260008519937b92160b525bfd2f08876a6f3038f316d4772cc"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t2_int_sq_3",
+      "tier": "T2",
+      "family": "int_sq_nonneg",
+      "theorem_name": "loom_ev_t2_int_sq_3",
+      "extracted_proof": "by\n  omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_int_sq_3",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_1nu0p1cc/Probe.lean:3:4: error: omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  a \u2264 -1\nwhere\n a := (x - 23) * (x - 23)\n'loom_ev_t2_int_sq_3' depends on axioms: [sorryAx]",
+        "decl_sha256": "5e97eb5cb53596b844cc5c8aab3fd9dfe01fb239dfb1e1e5ee3158a728b47210"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t2_qrat_scale_0",
+      "tier": "T2",
+      "family": "qrat_scale_eqv",
+      "theorem_name": "loom_ev_t2_qrat_scale_0",
+      "extracted_proof": "by\n  unfold QRat.eqv\n  unfold QRat.scale\n  simp only [Int.ofNat_mul_int, Int.mul_comm]\n  rw [h]\n  rfl",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_qrat_scale_0",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "propext",
+          "sorryAx",
+          "Quot.sound"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_8rndcahk/Probe.lean:23:15: error(lean.unknownIdentifier): Unknown constant `Int.ofNat_mul_int`\n/tmp/loom_oracle_8rndcahk/Probe.lean:24:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  p.num * Int.ofNat q.den\nin the target expression\n  Int.ofNat q.den * (p.num * Int.ofNat 14) = Int.ofNat p.den * (q.num * Int.ofNat 14)\n\np q : QRat\nh : p.eqv q\n\u22a2 Int.ofNat q.den * (p.num * Int.ofNat 14) = Int.ofNat p.den * (q.num * Int.ofNat 14)\n'loom_ev_t2_qrat_scale_0' depends on axioms: [propext, sorryAx, Quot.sound]",
+        "decl_sha256": "0269f697e94de49ae35320e44ceff3c76735320de866ae404183c39ac912711e"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t2_qrat_scale_1",
+      "tier": "T2",
+      "family": "qrat_scale_eqv",
+      "theorem_name": "loom_ev_t2_qrat_scale_1",
+      "extracted_proof": "by\n  unfold QRat.eqv\n  unfold QRat.scale\n  simp only [Int.ofNat]\n  have h1 : 16 * p.num * Int.ofNat q.den = p.num * Int.ofNat q.den * 16 := by\n    rw [Int.mul_comm]\n  have h2 : 16 * q.num * Int.ofNat p.den = q.num * Int.ofNat p.den * 16 := by\n    rw [Int.mul_comm]\n  rw [h1, h2]\n  rw [h]\n  rw [Int.mul_assoc]\n  rw [Int.mul_assoc]\n  rw [Int.mul_comm]",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_qrat_scale_1",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "propext",
+          "sorryAx",
+          "Quot.sound"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_ebggk95i/Probe.lean:24:77: error: unsolved goals\np q : QRat\nh : p.eqv q\n\u22a2 Int.ofNat q.den * (16 * p.num) = p.num * Int.ofNat q.den * 16\n/tmp/loom_oracle_ebggk95i/Probe.lean:26:77: error: unsolved goals\np q : QRat\nh : p.eqv q\nh1 : 16 * p.num * Int.ofNat q.den = p.num * Int.ofNat q.den * 16\n\u22a2 Int.ofNat p.den * (16 * q.num) = q.num * Int.ofNat p.den * 16\n/tmp/loom_oracle_ebggk95i/Probe.lean:28:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  16 * p.num * Int.ofNat q.den\nin the target expression\n  Int.ofNat 16 * p.num * Int.ofNat q.den = Int.ofNat 16 * q.num * Int.ofNat p.den\n\np q : QRat\nh : p.eqv q\nh1 : 16 * p.num * Int.ofNat q.den = p.num * Int.ofNat q.den * 16\nh2 : 16 * q.num * Int.ofNat p.den = q.num * Int.ofNat p.den * 16\n\u22a2 Int.ofNat 16 * p.n",
+        "decl_sha256": "0cf284f0ad440de621e308d0339be96cbb0d03ea843acbe5b1fc33791c35503b"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t2_qrat_scale_2",
+      "tier": "T2",
+      "family": "qrat_scale_eqv",
+      "theorem_name": "loom_ev_t2_qrat_scale_2",
+      "extracted_proof": "by\n  unfold QRat.eqv\n  unfold QRat.scale\n  simp only [Int.ofNat_mul_int, Int.mul_comm]\n  rw [h]\n  rfl",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_qrat_scale_2",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "propext",
+          "sorryAx",
+          "Quot.sound"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_sad1s0dp/Probe.lean:23:15: error(lean.unknownIdentifier): Unknown constant `Int.ofNat_mul_int`\n/tmp/loom_oracle_sad1s0dp/Probe.lean:24:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  p.num * Int.ofNat q.den\nin the target expression\n  Int.ofNat q.den * (p.num * Int.ofNat 20) = Int.ofNat p.den * (q.num * Int.ofNat 20)\n\np q : QRat\nh : p.eqv q\n\u22a2 Int.ofNat q.den * (p.num * Int.ofNat 20) = Int.ofNat p.den * (q.num * Int.ofNat 20)\n'loom_ev_t2_qrat_scale_2' depends on axioms: [propext, sorryAx, Quot.sound]",
+        "decl_sha256": "1d42046eb1843637f81e93803584cf4f2183c491a0f17cacf78110b2a31747ce"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t2_qrat_scale_3",
+      "tier": "T2",
+      "family": "qrat_scale_eqv",
+      "theorem_name": "loom_ev_t2_qrat_scale_3",
+      "extracted_proof": "by\n  unfold QRat.eqv\n  unfold QRat.scale\n  simp only [Int.ofNat_mul_int, Int.mul_comm]\n  rw [Int.mul_assoc]\n  rw [Int.mul_assoc]\n  rw [Int.mul_comm]\n  rw [Int.mul_comm]\n  rw [Int.mul_assoc]\n  rw [Int.mul_assoc]\n  rw [Int.mul_comm]\n  rw [Int.mul_comm]\n  rw [h]\n  rfl",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_qrat_scale_3",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "propext",
+          "sorryAx",
+          "Quot.sound"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_9k4za5hs/Probe.lean:23:15: error(lean.unknownIdentifier): Unknown constant `Int.ofNat_mul_int`\n/tmp/loom_oracle_9k4za5hs/Probe.lean:24:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  ?a * ?b * ?c\nin the target expression\n  Int.ofNat q.den * (p.num * Int.ofNat 22) = Int.ofNat p.den * (q.num * Int.ofNat 22)\n\np q : QRat\nh : p.eqv q\n\u22a2 Int.ofNat q.den * (p.num * Int.ofNat 22) = Int.ofNat p.den * (q.num * Int.ofNat 22)\n'loom_ev_t2_qrat_scale_3' depends on axioms: [propext, sorryAx, Quot.sound]",
+        "decl_sha256": "54f9b097f63d7da291230e0894c1050a2dff9dfbdf28f43918a2e0b1d59a6402"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_sumnat_scale_0",
+      "tier": "T3",
+      "family": "sumnat_map_scale",
+      "theorem_name": "loom_ev_t3_sumnat_scale_0",
+      "extracted_proof": "by\n  induction xs with\n  | nil => \n    simp [sumNat]\n  | cons x xs' ih => \n    simp [sumNat, List.map]\n    have h : 12 * x + 12 * sumNat xs' = 12 * (x + sumNat xs') := by\n      -- Using the distributive property of multiplication over addition for Nat\n      -- Since we are in Pure-Init, we rely on the fact that Nat.mul_add is a standard library lemma\n      -- but we must use only the provided tactics. \n      -- However, Nat.mul_add is a basic property of Nat.\n      rw [Nat.mul_add]\n    rw [h]\n    exact ih",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_sumnat_scale_0",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "propext",
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_b69q8rn3/Probe.lean:18:10: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  12 * x + 12 * sumNat xs'\nin the target expression\n  12 * x + sumNat (List.map (fun x => 12 * x) xs') = 12 * (x + sumNat xs')\n\ncase cons\nx : Nat\nxs' : List Nat\nih : sumNat (List.map (fun x => 12 * x) xs') = 12 * sumNat xs'\nh : 12 * x + 12 * sumNat xs' = 12 * (x + sumNat xs')\n\u22a2 12 * x + sumNat (List.map (fun x => 12 * x) xs') = 12 * (x + sumNat xs')\n'loom_ev_t3_sumnat_scale_0' depends on axioms: [propext, sorryAx]",
+        "decl_sha256": "128f06ac2f4d4175f790a37d635e9dda9a88f42e17b7f13a26c9198387cf5e6f"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_sumnat_scale_1",
+      "tier": "T3",
+      "family": "sumnat_map_scale",
+      "theorem_name": "loom_ev_t3_sumnat_scale_1",
+      "extracted_proof": "by\n  induction xs with\n  | nil => \n    simp [sumNat]\n  | cons x xs' ih => \n    simp [sumNat, ih]\n    -- We need to prove: 15 * x + 15 * sumNat xs' = 15 * (x + sumNat xs')\n    -- Since we are in Pure-Init and cannot use 'ring', we use the distributive property of Nat.\n    -- In Lean 4, Nat.mul_add is the distributive law: a * (b + c) = a * b + a * c.\n    -- However, we must use the specific names or rewrite.\n    -- Since we are restricted to Pure-Init tactics, we rely on the fact that \n    -- Nat.mul_add is a built-in lemma in the core library.\n    rw [Nat.mul_add]",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_sumnat_scale_1",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext"
+        ],
+        "status": "CLEAN_PROPEXT_ONLY",
+        "passed": true,
+        "tau_rank": 1,
+        "tau_score_x100": 200,
+        "refusal_codes": [],
+        "diagnostic": "'loom_ev_t3_sumnat_scale_1' depends on axioms: [propext]",
+        "decl_sha256": "54780cf1cf4389ebb6771022b61f5ac41431dc0155fb8ab6c770fd7d680c1372"
+      },
+      "purification": null,
+      "final_pure_init_passed": true
+    },
+    {
+      "task_id": "loom_ev_t3_sumnat_scale_2",
+      "tier": "T3",
+      "family": "sumnat_map_scale",
+      "theorem_name": "loom_ev_t3_sumnat_scale_2",
+      "extracted_proof": "by\n  induction xs with\n  | nil => \n    simp [sumNat]\n  | cons x xs' ih => \n    simp [sumNat, List.map]\n    have h : 18 * x + 18 * sumNat xs' = 18 * (x + sumNat xs') := by\n      -- Using the distributive property of multiplication over addition for Nat\n      -- Since we are in Pure-Init, we rely on the fact that Nat.mul_add is available\n      -- or we can prove it via omega if the version supports it, but standard \n      -- Nat properties are usually available.\n      -- However, for a strict Pure-Init approach without Mathlib, \n      -- we can use omega for linear arithmetic on Nats.\n      omega\n    rw [h]\n    rw [ih]",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_sumnat_scale_2",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "propext",
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_r4a9q_ap/Probe.lean:20:10: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  18 * x + 18 * sumNat xs'\nin the target expression\n  18 * x + sumNat (List.map (fun x => 18 * x) xs') = 18 * (x + sumNat xs')\n\ncase cons\nx : Nat\nxs' : List Nat\nih : sumNat (List.map (fun x => 18 * x) xs') = 18 * sumNat xs'\nh : 18 * x + 18 * sumNat xs' = 18 * (x + sumNat xs')\n\u22a2 18 * x + sumNat (List.map (fun x => 18 * x) xs') = 18 * (x + sumNat xs')\n'loom_ev_t3_sumnat_scale_2' depends on axioms: [propext, sorryAx]",
+        "decl_sha256": "16207a84aba856ba19783b4071e7920cce4115f4c55db566f2567dd766617222"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_sumnat_scale_3",
+      "tier": "T3",
+      "family": "sumnat_map_scale",
+      "theorem_name": "loom_ev_t3_sumnat_scale_3",
+      "extracted_proof": "by\n  induction xs with\n  | nil => \n    simp [sumNat]\n  | cons x xs' ih => \n    simp [sumNat, List.map]\n    rw [ih]\n    have h : 21 * x + 21 * sumNat xs' = 21 * (x + sumNat xs') := by\n      -- Using the distributive property of multiplication over addition for Nat\n      -- Since we are in Pure-Init, we rely on the fact that Nat.mul_add is a standard library lemma\n      -- but we must use only the provided tactics. \n      -- However, Nat.mul_add is a basic property of Nat.\n      exact Nat.mul_add 21 x (sumNat xs')\n    rw [h]",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_sumnat_scale_3",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "propext",
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_rc2zcn1m/Probe.lean:18:8: error: Type mismatch\n  Nat.mul_add 21 x (sumNat xs')\nhas type\n  21 * (x + sumNat xs') = 21 * x + 21 * sumNat xs'\nbut is expected to have type\n  21 * x + 21 * sumNat xs' = 21 * (x + sumNat xs')\n'loom_ev_t3_sumnat_scale_3' depends on axioms: [propext, sorryAx]",
+        "decl_sha256": "f80b30f22a011ba39a17c19029671a3b57ab66f37c31769b018d840ffc1c2d1c"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_btree_shift_0",
+      "tier": "T3",
+      "family": "btree_map_shift",
+      "theorem_name": "loom_ev_t3_btree_shift_0",
+      "extracted_proof": "by\n  induction t with\n  | leaf v =>\n    simp [BTree.map, BTree.sum, BTree.leaves]\n    omega\n  | node l r ihl ihr =>\n    simp [BTree.map, BTree.sum, BTree.leaves]\n    rw [ihl, ihr]\n    omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_btree_shift_0",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "propext",
+          "sorryAx",
+          "Quot.sound"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_h888fl25/Probe.lean:22:6: error: No goals to be solved\n'loom_ev_t3_btree_shift_0' depends on axioms: [propext, sorryAx, Quot.sound]",
+        "decl_sha256": "f3b4247210bc4ac37737c778113c7aea51ae044e53be1b3022277dd0dc4e9fca"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_btree_shift_1",
+      "tier": "T3",
+      "family": "btree_map_shift",
+      "theorem_name": "loom_ev_t3_btree_shift_1",
+      "extracted_proof": "by\n  induction t with\n  | leaf v =>\n    simp [BTree.map, BTree.sum, BTree.leaves]\n    omega\n  | node l r ihl ihr =>\n    simp [BTree.map, BTree.sum, BTree.leaves]\n    rw [ihl, ihr]\n    omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_btree_shift_1",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "propext",
+          "sorryAx",
+          "Quot.sound"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_z4ltk61h/Probe.lean:22:6: error: No goals to be solved\n'loom_ev_t3_btree_shift_1' depends on axioms: [propext, sorryAx, Quot.sound]",
+        "decl_sha256": "a83e8e7c1c71a79b47ba1dc7abe6d288563360f8beca7377376e000c3defa911"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_btree_shift_2",
+      "tier": "T3",
+      "family": "btree_map_shift",
+      "theorem_name": "loom_ev_t3_btree_shift_2",
+      "extracted_proof": "by\n  induction t with\n  | leaf v =>\n    simp [BTree.map, BTree.sum, BTree.leaves]\n    omega\n  | node l r ihl ihr =>\n    simp [BTree.map, BTree.sum, BTree.leaves]\n    rw [ihl, ihr]\n    omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_btree_shift_2",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "propext",
+          "sorryAx",
+          "Quot.sound"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_uv82fozh/Probe.lean:22:6: error: No goals to be solved\n'loom_ev_t3_btree_shift_2' depends on axioms: [propext, sorryAx, Quot.sound]",
+        "decl_sha256": "db91975bfbbbdf390b38404c71eefa5b6a72d8a93fb285cede4a82b9452761db"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_btree_shift_3",
+      "tier": "T3",
+      "family": "btree_map_shift",
+      "theorem_name": "loom_ev_t3_btree_shift_3",
+      "extracted_proof": "by\n  induction t with\n  | leaf v =>\n    simp [BTree.map, BTree.sum, BTree.leaves]\n    omega\n  | node l r ihl ihr =>\n    simp [BTree.map, BTree.sum, BTree.leaves]\n    rw [ihl, ihr]\n    omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_btree_shift_3",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "propext",
+          "sorryAx",
+          "Quot.sound"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_dlzgmnqh/Probe.lean:22:6: error: No goals to be solved\n'loom_ev_t3_btree_shift_3' depends on axioms: [propext, sorryAx, Quot.sound]",
+        "decl_sha256": "7dc8539505aa4e78f38d64c97c8d5c378fa6b5cc54d85927279c043dfea29f90"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_btree_scale_0",
+      "tier": "T3",
+      "family": "btree_map_scale",
+      "theorem_name": "loom_ev_t3_btree_scale_0",
+      "extracted_proof": "by\n  induction t with\n  | leaf v =>\n    simp [BTree.map, BTree.sum]\n    rfl\n  | node l r ihl ihr =>\n    simp [BTree.map, BTree.sum]\n    rw [ihl, ihr]\n    -- We need to prove (11 * l.sum) + (11 * r.sum) = 11 * (l.sum + r.sum)\n    -- Since we cannot use 'ring' or 'linarith', we use the distributive property of Nat.\n    -- In Lean 4, Nat.mul_add is the theorem: a * (b + c) = a * b + a * c\n    -- However, we are restricted to Pure-Init. We can use the fact that \n    -- Nat multiplication is defined by recursion.\n    -- But wait, the target is (11 * l.sum) + (11 * r.sum) = 11 * (l.sum + r.sum).\n    -- This is exactly Nat.mul_add 11 l.sum r.sum.\n    -- Since we are in Pure-Init and cannot use Mathlib, we must rely on the \n    -- built-in Nat properties or prove it.\n    -- Actually, Nat.mul_add is in the Lean 4 core (Init).\n    rw [Nat.mul_add]",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_btree_scale_0",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_3z0t52ye/Probe.lean:22:6: error: No goals to be solved\n'loom_ev_t3_btree_scale_0' depends on axioms: [sorryAx]",
+        "decl_sha256": "7c7dd25dd89b967fb727c78bdc846afb6ecedc5ea35692c2e9e7a1c741171d40"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_btree_scale_1",
+      "tier": "T3",
+      "family": "btree_map_scale",
+      "theorem_name": "loom_ev_t3_btree_scale_1",
+      "extracted_proof": "by\n  induction t with\n  | leaf v =>\n    simp [BTree.map, BTree.sum]\n    rfl\n  | node l r ihl ihr =>\n    simp [BTree.map, BTree.sum]\n    rw [ihl, ihr]\n    -- Use the distributive property of multiplication over addition: 13 * (l.sum + r.sum) = 13 * l.sum + 13 * r.sum\n    -- Since we are in Pure-Init and cannot use 'ring', we rely on the fact that Nat multiplication distributes.\n    -- However, the target is 13 * t.sum, and t.sum for node is l.sum + r.sum.\n    -- We need to prove: 13 * l.sum + 13 * r.sum = 13 * (l.sum + r.sum)\n    -- This is a standard property of Nat.\n    have h : 13 * l.sum + 13 * r.sum = 13 * (l.sum + r.sum) := by\n      -- In Lean 4, Nat.mul_add is the lemma for this.\n      -- Since we are restricted to Pure-Init tactics, we can use 'omega' for linear arithmetic on Nats.\n      omega\n    rw [h]\n    rfl",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_btree_scale_1",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_itcdulq4/Probe.lean:22:6: error: No goals to be solved\n/tmp/loom_oracle_itcdulq4/Probe.lean:36:6: error: No goals to be solved\n'loom_ev_t3_btree_scale_1' depends on axioms: [sorryAx]",
+        "decl_sha256": "1088831ceb6110e3be10cda9b3434b8d4eb023fab8401470b668359e81dc700d"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_btree_scale_2",
+      "tier": "T3",
+      "family": "btree_map_scale",
+      "theorem_name": "loom_ev_t3_btree_scale_2",
+      "extracted_proof": "by\n  induction t with\n  | leaf v =>\n    simp [BTree.map, BTree.sum]\n    rfl\n  | node l r ihl ihr =>\n    simp [BTree.map, BTree.sum]\n    rw [ihl, ihr]\n    -- We need to prove: (17 * l.sum) + (17 * r.sum) = 17 * (l.sum + r.sum)\n    -- Since we are in Pure-Init and cannot use 'ring', we rely on the \n    -- distributive property of Nat multiplication over addition.\n    -- In Lean 4, Nat.mul_add is the standard lemma, but we must use \n    -- Pure-Init tactics. Since we cannot import Mathlib, we use the \n    -- fact that Nat multiplication is defined by recursion.\n    -- However, the target is a simple identity.\n    -- Let's use the property: a * (b + c) = a * b + a * c.\n    -- Since we can't use 'ring', we can use 'omega' if available or \n    -- simply rely on the fact that the goal is a basic Nat identity.\n    omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_btree_scale_2",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "propext",
+          "sorryAx",
+          "Quot.sound"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_m9p9vr_x/Probe.lean:22:6: error: No goals to be solved\n'loom_ev_t3_btree_scale_2' depends on axioms: [propext, sorryAx, Quot.sound]",
+        "decl_sha256": "80d23e7959c75c5e81ecb2c4a34cb25684e0b64c32651ce335f7d4da07898d01"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_btree_scale_3",
+      "tier": "T3",
+      "family": "btree_map_scale",
+      "theorem_name": "loom_ev_t3_btree_scale_3",
+      "extracted_proof": "by\n  induction t with\n  | leaf v => \n    simp [BTree.map, BTree.sum]\n  | node l r ihl ihr => \n    simp [BTree.map, BTree.sum, ihl, ihr]",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_btree_scale_3",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "propext",
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_l2317nyx/Probe.lean:22:23: error: unsolved goals\ncase node\nl r : BTree\nihl : (BTree.map (fun v => 19 * v) l).sum = 19 * l.sum\nihr : (BTree.map (fun v => 19 * v) r).sum = 19 * r.sum\n\u22a2 19 * l.sum + 19 * r.sum = 19 * (l.sum + r.sum)\n'loom_ev_t3_btree_scale_3' depends on axioms: [propext, sorryAx]",
+        "decl_sha256": "7599d4a74eb0f3c4553394dbeae33aa67b2f2d7136a792efa802ed433679b0ba"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t4_v4_had_inv_0",
+      "tier": "T4",
+      "family": "v4_had4_involution",
+      "theorem_name": "loom_ev_t4_v4_had_inv_0",
+      "extracted_proof": "by\n  unfold V4.had4\n  unfold V4.had4\n  unfold V4.scale4\n  unfold V4.scale4\n  unfold V4.scale4\n  unfold V4.scale4\n  simp [Int.mul_add, Int.mul_sub]\n  omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_v4_had_inv_0",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_qpqq_33b/Probe.lean:22:11: error: Tactic `unfold` failed to unfold `V4.had4` in\n  {\n      x0 :=\n        { x0 := (V4.scale4 61 u).x0 + (V4.scale4 61 u).x1 + (V4.scale4 61 u).x2 + (V4.scale4 61 u).x3,\n                  x1 := (V4.scale4 61 u).x0 - (V4.scale4 61 u).x1 + (V4.scale4 61 u).x2 - (V4.scale4 61 u).x3,\n                  x2 := (V4.scale4 61 u).x0 + (V4.scale4 61 u).x1 - (V4.scale4 61 u).x2 - (V4.scale4 61 u).x3,\n                  x3 := (V4.scale4 61 u).x0 - (V4.scale4 61 u).x1 - (V4.scale4 61 u).x2 + (V4.scale4 61 u).x3 }.x0 +\n              { x0 := (V4.scale4 61 u).x0 + (V4.scale4 61 u).x1 + (V4.scale4 61 u).x2 + (V4.scale4 61 u).x3,\n                  x1 := (V4.scale4 61 u).x0 - (V4.scale4 61 u).x1 + (V4.scale4 61 u).x2 - (V4.scale4 61 u).x3,\n                  x2 := (",
+        "decl_sha256": "9d85ba3fba3bbe164b9c69135972a20647e122dca52fc3ae08d8df68722d2737"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t4_v4_had_inv_1",
+      "tier": "T4",
+      "family": "v4_had4_involution",
+      "theorem_name": "loom_ev_t4_v4_had_inv_1",
+      "extracted_proof": "by\n```lean\nby\n  unfold V4.had4, V4.scale4, V4.add4\n  simp [V4.had4, V4.scale4]\n  -- The target is to show that for each component i:\n  -- had4(had4(67*u)).xi = 268 * u.xi\n  -- Let's expand the components of V4.had4 (V4.had4 (V4.scale4 67 u))\n  -- Let w = V4.scale4 67 u. Then w.xi = 67 * u.xi.\n  -- Let z = V4.had4 w.\n  -- z.x0 = w.x0 + w.x1 + w.x2 + w.x3 = 67 * (u.x0 + u.x1 + u.x2 + u.x3)\n  -- z.x1 = w.x0 - w.x1 + w.x2 - w.x3 = 67 * (u.x0 - u.x1 + u.x2 - u.x3)\n  -- z.x2 = w.x0 + w.x1 - w.x2 - w.x3 = 67 * (u.x0 + u.x1 - u.x2 - u.x3)\n  -- z.x3 = w.x0 - w.x1 - w.x2 + w.x3 = 67 * (u.x0 - u.x1 - u.x2 + u.x3)\n  -- Now compute V4.had4 z:\n  -- res.x0",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_v4_had_inv_1",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_k7jncblw/Probe.lean:20:2: error: unsolved goals\nu : V4\n\u22a2 (V4.scale4 67 u).had4.had4 = V4.scale4 268 u\n/tmp/loom_oracle_k7jncblw/Probe.lean:21:2: error: unexpected token '`'; expected command\n'loom_ev_t4_v4_had_inv_1' depends on axioms: [sorryAx]",
+        "decl_sha256": "76bb1ebf9dfcb196d89439c226b09794c4160022ac503582773da526ae3daa4f"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t4_v4_had_inv_2",
+      "tier": "T4",
+      "family": "v4_had4_involution",
+      "theorem_name": "loom_ev_t4_v4_had_inv_2",
+      "extracted_proof": "by\n  unfold V4.had4\n  unfold V4.had4\n  unfold V4.scale4\n  unfold V4.scale4\n  unfold V4.scale4\n  simp [Int.mul_add, Int.mul_sub]\n  omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_v4_had_inv_2",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_6v4p7gw8/Probe.lean:22:11: error: Tactic `unfold` failed to unfold `V4.had4` in\n  {\n      x0 :=\n        { x0 := (V4.scale4 73 u).x0 + (V4.scale4 73 u).x1 + (V4.scale4 73 u).x2 + (V4.scale4 73 u).x3,\n                  x1 := (V4.scale4 73 u).x0 - (V4.scale4 73 u).x1 + (V4.scale4 73 u).x2 - (V4.scale4 73 u).x3,\n                  x2 := (V4.scale4 73 u).x0 + (V4.scale4 73 u).x1 - (V4.scale4 73 u).x2 - (V4.scale4 73 u).x3,\n                  x3 := (V4.scale4 73 u).x0 - (V4.scale4 73 u).x1 - (V4.scale4 73 u).x2 + (V4.scale4 73 u).x3 }.x0 +\n              { x0 := (V4.scale4 73 u).x0 + (V4.scale4 73 u).x1 + (V4.scale4 73 u).x2 + (V4.scale4 73 u).x3,\n                  x1 := (V4.scale4 73 u).x0 - (V4.scale4 73 u).x1 + (V4.scale4 73 u).x2 - (V4.scale4 73 u).x3,\n                  x2 := (",
+        "decl_sha256": "8c392fcc522413f9d8034878e692f633d4025bac4e4a0614035bba06c534c7d6"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t4_v4_had_inv_3",
+      "tier": "T4",
+      "family": "v4_had4_involution",
+      "theorem_name": "loom_ev_t4_v4_had_inv_3",
+      "extracted_proof": "by\n```lean\nby\n  unfold V4.had4, V4.scale4, V4.add4\n  simp [V4.had4, V4.scale4]\n  intro h\n  -- The target is to prove that for each component i:\n  -- had4(had4(79 * u)).xi = 316 * u.xi\n  -- Let's expand the components of had4(u):\n  -- y0 = x0 + x1 + x2 + x3\n  -- y1 = x0 - x1 + x2 - x3\n  -- y2 = x0 + x1 - x2 - x3\n  -- y3 = x0 - x1 - x2 + x3\n  -- Then had4(had4(u)).x0 = y0 + y1 + y2 + y3\n  -- = (x0+x1+x2+x3) + (x0-x1+x2-x3) + (x0+x1-x2-x3) + (x0-x1-x2+x3)\n  -- = 4*x0 + 0*x1 + 0*x2 + 0*x3 = 4*x0\n  -- Similarly:\n  -- had4(had4(u)).x1 = y0 - y1 + y2 - y3\n  -- = (x0+x1+x2+x3) - (x0-x1+x2-x3) + (x0+x1-x2-x3) - (x0-x1-x2+x3)\n  -- = 0*x0 +",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_v4_had_inv_3",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_bhlcpjpy/Probe.lean:20:2: error: unsolved goals\nu : V4\n\u22a2 (V4.scale4 79 u).had4.had4 = V4.scale4 316 u\n/tmp/loom_oracle_bhlcpjpy/Probe.lean:21:2: error: unexpected token '`'; expected command\n'loom_ev_t4_v4_had_inv_3' depends on axioms: [sorryAx]",
+        "decl_sha256": "936f3f8cc12a2034816ce024d836b957c86e02c6d8f72f00e9fb3a1ce5936f34"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t4_v4_had_add_0",
+      "tier": "T4",
+      "family": "v4_had4_linear",
+      "theorem_name": "loom_ev_t4_v4_had_add_0",
+      "extracted_proof": "by\n  unfold V4.had4, V4.scale4, V4.add4\n  simp\n  omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_v4_had_add_0",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_flwwph4p/Probe.lean:20:2: error: unsolved goals\nu v : V4\n\u22a2 {\n      x0 :=\n        (V4.scale4 24 (u.add4 v)).x0 + (V4.scale4 24 (u.add4 v)).x1 + (V4.scale4 24 (u.add4 v)).x2 +\n          (V4.scale4 24 (u.add4 v)).x3,\n      x1 :=\n        (V4.scale4 24 (u.add4 v)).x0 - (V4.scale4 24 (u.add4 v)).x1 + (V4.scale4 24 (u.add4 v)).x2 -\n          (V4.scale4 24 (u.add4 v)).x3,\n      x2 :=\n        (V4.scale4 24 (u.add4 v)).x0 + (V4.scale4 24 (u.add4 v)).x1 - (V4.scale4 24 (u.add4 v)).x2 -\n          (V4.scale4 24 (u.add4 v)).x3,\n      x3 :=\n        (V4.scale4 24 (u.add4 v)).x0 - (V4.scale4 24 (u.add4 v)).x1 - (V4.scale4 24 (u.add4 v)).x2 +\n          (V4.scale4 24 (u.add4 v)).x3 } =\n    (V4.scale4 24\n          { x0 := u.x0 + u.x1 + u.x2 + u.x3, x1 := u.x0 - u.x1 + u.x2 - u.x3, x2 := u.x0 ",
+        "decl_sha256": "e0044a02ee58279d25449a3e30899dde78629ad8c1e6c56aa7d1ba9b19eba4cb"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t4_v4_had_add_1",
+      "tier": "T4",
+      "family": "v4_had4_linear",
+      "theorem_name": "loom_ev_t4_v4_had_add_1",
+      "extracted_proof": "by\n```lean\nby\n  unfold V4.had4, V4.scale4, V4.add4\n  simp [V4.had4, V4.scale4, V4.add4]\n  repeat (\n    intro h\n    omega\n  )\n  -- The above is a conceptual sketch; since I must provide a valid tactic block:\n  -- Let's expand and use omega for each field.\n  unfold V4.had4\n  unfold V4.scale4\n  unfold V4.add4\n  unfold V4.had4\n  unfold V4.scale4\n  unfold V4.had4\n  unfold V4.scale4\n  unfold V4.add4\n  -- Now we have a structure equality. We prove it by showing each field is equal.\n  -- In Lean 4, structure equality is proven by showing the equality of its components.\n  -- Since the target is an equality of V4, we can use the fact that V4 is a structure.\n  -- However, the most direct way in Pure-Init is to use the property that \n  -- {x0 := a, x1 := b, x2 := c, x3 := d} = {x0 := a', x1 := b', x2 := c', x3 := d'} \n  -- iff a=a', b=b', c=c', d=d'.\n  -- We can use 'cases' or 'ext' if available, but since we are in Pure-Init, \n  -- we can use the fact that the goal is a structure equality.\n  -- Actually, the simplest way to handle structure equality in Lean 4 is to \n  -- use the",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_v4_had_add_1",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_exoj954t/Probe.lean:20:2: error: unsolved goals\nu v : V4\n\u22a2 (V4.scale4 28 (u.add4 v)).had4 = (V4.scale4 28 u.had4).add4 (V4.scale4 28 v.had4)\n/tmp/loom_oracle_exoj954t/Probe.lean:21:2: error: unexpected token '`'; expected command\n'loom_ev_t4_v4_had_add_1' depends on axioms: [sorryAx]",
+        "decl_sha256": "fcecf688d9c2fdebd6a8956e40d923df6eb8d9086a794132ab23485a5e973e0b"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t4_v4_had_add_2",
+      "tier": "T4",
+      "family": "v4_had4_linear",
+      "theorem_name": "loom_ev_t4_v4_had_add_2",
+      "extracted_proof": "by\n```lean\nby\n  unfold V4.had4, V4.scale4, V4.add4\n  simp [V4.had4, V4.scale4, V4.add4]\n  repeat (\n    intro h\n    omega\n  )\n  -- The above is a conceptual sketch; since I must provide a valid tactic block:\n  -- Let's expand and use omega for each field.\n  unfold V4.had4\n  unfold V4.scale4\n  unfold V4.add4\n  unfold V4.had4\n  unfold V4.scale4\n  unfold V4.had4\n  unfold V4.scale4\n  unfold V4.add4\n  -- Now we have a structure equality. We prove it by showing each field is equal.\n  cases (show V4.had4 (V4.scale4 32 (V4.add4 u v)) = V4.add4 (V4.scale4 32 (V4.had4 u)) (V4.scale4 32 (V4.had4 v)) from rfl)\n  -- Actually, the most robust way in Pure-Init for structure equality is to use the field definitions.\n  -- Since the target is a simple equality of structures, we can use `ext` or just `rfl` if the terms reduce.\n  -- However, since they are defined via functions, we need to show the components are equal.\n  -- In Lean 4, for structures, we can use `congrArg` or just `omega` on the components.\n  -- Let's use a more direct approach:\n  have h0 : 32 * ((u",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_v4_had_add_2",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_wuxhotda/Probe.lean:20:2: error: unsolved goals\nu v : V4\n\u22a2 (V4.scale4 32 (u.add4 v)).had4 = (V4.scale4 32 u.had4).add4 (V4.scale4 32 v.had4)\n/tmp/loom_oracle_wuxhotda/Probe.lean:21:2: error: unexpected token '`'; expected command\n'loom_ev_t4_v4_had_add_2' depends on axioms: [sorryAx]",
+        "decl_sha256": "874d24085ab5c8f7c66e4bb585a6149c6b7cc192d91c7884a1681ac47f8de939"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t4_v4_had_add_3",
+      "tier": "T4",
+      "family": "v4_had4_linear",
+      "theorem_name": "loom_ev_t4_v4_had_add_3",
+      "extracted_proof": "by\n```lean\nby\n  unfold V4.had4, V4.scale4, V4.add4\n  simp [V4.had4, V4.scale4, V4.add4]\n  repeat (\n    intro h\n    omega\n  )\n  -- The above is a conceptual sketch; since I must provide a valid tactic block:\n  -- Let's expand and use omega for each field.\n  unfold V4.had4\n  unfold V4.scale4\n  unfold V4.add4\n  unfold V4.had4\n  unfold V4.scale4\n  unfold V4.add4\n  unfold V4.had4\n  unfold V4.scale4\n  unfold V4.had4\n  unfold V4.scale4\n  -- Now we have a structure equality. We prove it by showing each field is equal.\n  cases (show V4.had4 (V4.scale4 36 (V4.add4 u v)) = V4.add4 (V4.scale4 36 (V4.had4 u)) (V4.scale4 36 (V4.had4 v)) from by\n    -- This is not the right way to use cases. We use the fact that structure equality \n    -- is equivalent to field equality.\n    sorry)\n  -- Correct approach:\n  -- Since I cannot use 'sorry', I will use 'ext' if available, but it's not Pure-Init.\n  -- I will use the property that two V4 are equal if their fields are equal.\n  -- However, the most direct way in Pure-Init to prove structure equality is to",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_v4_had_add_3",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR",
+          "FORBIDDEN_TOKEN:sorry"
+        ],
+        "diagnostic": "/tmp/loom_oracle_i_esxb4m/Probe.lean:20:2: error: unsolved goals\nu v : V4\n\u22a2 (V4.scale4 36 (u.add4 v)).had4 = (V4.scale4 36 u.had4).add4 (V4.scale4 36 v.had4)\n/tmp/loom_oracle_i_esxb4m/Probe.lean:21:2: error: unexpected token '`'; expected command\n'loom_ev_t4_v4_had_add_3' depends on axioms: [sorryAx]",
+        "decl_sha256": "40d9bf644d4722f3a214b37db7102c90849c501a81f7ef5df4148c66241c9624"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t4_vec2_shear_0",
+      "tier": "T4",
+      "family": "vec2_shear_scale",
+      "theorem_name": "loom_ev_t4_vec2_shear_0",
+      "extracted_proof": "by\n  unfold Vec2.shear\n  unfold Vec2.scale\n  unfold Vec2.scale\n  simp\n  congr\n  omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_vec2_shear_0",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_xrxqr73_/Probe.lean:18:11: error: Tactic `unfold` failed to unfold `Vec2.scale` in\n  { x := { x := 13 * v.x, y := 13 * v.y }.x + 16 * { x := 13 * v.x, y := 13 * v.y }.y,\n      y := { x := 13 * v.x, y := 13 * v.y }.y } =\n    { x := 13 * { x := v.x + 16 * v.y, y := v.y }.x, y := 13 * { x := v.x + 16 * v.y, y := v.y }.y }\n'loom_ev_t4_vec2_shear_0' depends on axioms: [sorryAx]",
+        "decl_sha256": "b9ff87be3a8edcfd4a566670191ae7c0afa29ab23a54378c77d6c1abc2f49238"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t4_vec2_shear_1",
+      "tier": "T4",
+      "family": "vec2_shear_scale",
+      "theorem_name": "loom_ev_t4_vec2_shear_1",
+      "extracted_proof": "by\n  unfold Vec2.shear\n  unfold Vec2.scale\n  unfold Vec2.scale\n  unfold Vec2.shear\n  simp\n  congr\n  omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_vec2_shear_1",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_p6zmw52d/Probe.lean:18:11: error: Tactic `unfold` failed to unfold `Vec2.scale` in\n  { x := { x := 17 * v.x, y := 17 * v.y }.x + 20 * { x := 17 * v.x, y := 17 * v.y }.y,\n      y := { x := 17 * v.x, y := 17 * v.y }.y } =\n    { x := 17 * { x := v.x + 20 * v.y, y := v.y }.x, y := 17 * { x := v.x + 20 * v.y, y := v.y }.y }\n'loom_ev_t4_vec2_shear_1' depends on axioms: [sorryAx]",
+        "decl_sha256": "26dc9cb7b434287c287c73c875e99bdab25bbf2d9ef0653d45f69ace003ba347"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t4_vec2_shear_2",
+      "tier": "T4",
+      "family": "vec2_shear_scale",
+      "theorem_name": "loom_ev_t4_vec2_shear_2",
+      "extracted_proof": "by\n  unfold Vec2.shear\n  unfold Vec2.scale\n  unfold Vec2.scale\n  simp\n  congr\n  omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_vec2_shear_2",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_14olqoqf/Probe.lean:18:11: error: Tactic `unfold` failed to unfold `Vec2.scale` in\n  { x := { x := 19 * v.x, y := 19 * v.y }.x + 24 * { x := 19 * v.x, y := 19 * v.y }.y,\n      y := { x := 19 * v.x, y := 19 * v.y }.y } =\n    { x := 19 * { x := v.x + 24 * v.y, y := v.y }.x, y := 19 * { x := v.x + 24 * v.y, y := v.y }.y }\n'loom_ev_t4_vec2_shear_2' depends on axioms: [sorryAx]",
+        "decl_sha256": "55c8a2c266b569ffe77de624cc3a19596d9e393119fdc66e88e797cbb52272fd"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t4_vec2_shear_3",
+      "tier": "T4",
+      "family": "vec2_shear_scale",
+      "theorem_name": "loom_ev_t4_vec2_shear_3",
+      "extracted_proof": "by\n  unfold Vec2.shear\n  unfold Vec2.scale\n  unfold Vec2.scale\n  simp\n  congr\n  omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_vec2_shear_3",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_l1ylv26c/Probe.lean:18:11: error: Tactic `unfold` failed to unfold `Vec2.scale` in\n  { x := { x := 23 * v.x, y := 23 * v.y }.x + 28 * { x := 23 * v.x, y := 23 * v.y }.y,\n      y := { x := 23 * v.x, y := 23 * v.y }.y } =\n    { x := 23 * { x := v.x + 28 * v.y, y := v.y }.x, y := 23 * { x := v.x + 28 * v.y, y := v.y }.y }\n'loom_ev_t4_vec2_shear_3' depends on axioms: [sorryAx]",
+        "decl_sha256": "d8eca9debf3817c26cb4517ac770d67d80b598623e8688c3ef0f33de1c3380c9"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    }
+  ],
+  "after_eval_records": [
+    {
+      "task_id": "loom_ev_t1_mod_0",
+      "tier": "T1",
+      "family": "nat_mod_linear",
+      "theorem_name": "loom_ev_t1_mod_0",
+      "extracted_proof": "by\n```lean\nby\n    have h : (12 * n + 26 + 7 * n) = (12 * n + 26) + 7 * n := by\n        -- Addition is associative and commutative in Nat\n        -- However, we can just use the fact that (a + b) + c = a + (b + c)\n        -- and 12*n + 26 + 7*n is parsed as (12*n + 26) + 7*n\n        rfl\n    rw [h]\n    -- We need to prove (a + 7 * n) % 7 = a % 7 where a = 12 * n + 26\n    -- In Pure-Init, we can use the property that (a + k * m) % m = a % m\n    -- Since we cannot use Mathlib, we use induction on n.\n    induction n with\n    | zero => \n        -- (12 * 0 + 26 + 7 * 0) % 7 = (12 * 0 + 26) % 7\n        -- 26 % 7 = 26 % 7\n        simp\n    | succ n ih =>\n        -- Goal: (12 * (n + 1) + 26 + 7 * (n + 1)) % 7 = (12 * (n + 1) + 26) % 7\n        -- LHS: (12 * n + 12 + 26 + 7 * n + 7) % 7\n        -- RHS: (12 * n + 12 + 26) % 7\n        --",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_mod_0",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_d0gialtd/Probe.lean:2:2: error: unsolved goals\nn : Nat\n\u22a2 (12 * n + 26 + 7 * n) % 7 = (12 * n + 26) % 7\n/tmp/loom_oracle_d0gialtd/Probe.lean:3:2: error: unexpected token '`'; expected command\n'loom_ev_t1_mod_0' depends on axioms: [sorryAx]",
+        "decl_sha256": "dda3f6f730ef88cbe9db6d738822e9eced6c62de991a1c2360d5fefca42b804c"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t1_mod_1",
+      "tier": "T1",
+      "family": "nat_mod_linear",
+      "theorem_name": "loom_ev_t1_mod_1",
+      "extracted_proof": "by\n```lean\nby\n    have h1 : (14 * n + 34 + 13 * n) = (14 * n + 34) + 13 * n := by\n      -- This is true by associativity and commutativity of addition\n      -- However, since we are in Pure-Init, we can use the fact that \n      -- (a + b + c) = (a + b) + c is the definition of addition for Nats.\n      -- Actually, 14 * n + 34 + 13 * n is parsed as (14 * n + 34) + 13 * n.\n      rfl\n    -- We use the property that (a + k * m) % m = a % m\n    -- Specifically, (x + 13 * n) % 13 = x % 13\n    -- We can prove this by induction on n.\n    have h2 : \u2200 m : Nat, (m + 13 * n) % 13 = m % 13 := by\n      induction n with\n      | zero => \n          -- (m + 13 * 0) % 13 = m % 13\n          -- m % 13 = m % 13\n          simp [Nat.mul_zero_left]\n          (repeat' first | constructor | simp) -- not needed, just rfl\n          -- Wait, Pure-Init doesn't have 'repeat'. Let's be explicit.\n          -- Actually, just:\n          -- have h : m + 0 = m := rfl\n          -- rw [h]\n          -- rfl\n          -- But we are inside a tactic block.",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_mod_1",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_qo5e6ex1/Probe.lean:2:2: error: unsolved goals\nn : Nat\n\u22a2 (14 * n + 34 + 13 * n) % 13 = (14 * n + 34) % 13\n/tmp/loom_oracle_qo5e6ex1/Probe.lean:3:2: error: unexpected token '`'; expected command\n'loom_ev_t1_mod_1' depends on axioms: [sorryAx]",
+        "decl_sha256": "d4451f2ce59b5ad75b3b6c5f168dbb426728de250e3c530d52371cf9c1f74f4e"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t1_mod_2",
+      "tier": "T1",
+      "family": "nat_mod_linear",
+      "theorem_name": "loom_ev_t1_mod_2",
+      "extracted_proof": "by\n```lean\nby\n    have h : (16 * n + 33 + 19 * n) = (16 * n + 33) + 19 * n := by\n        -- Using associativity of addition\n        -- In Lean 4, Nat addition is associative.\n        -- However, we can just use the fact that (a + b + c) = (a + b) + c\n        -- Since we are in Pure-Init, we rely on the definition of Nat.mk.\n        -- But for simple arithmetic, we can use the property that 19 * n is a multiple of 19.\n        -- Let's use the property: (a + b) % m = (a % m + b % m) % m\n        -- Actually, the simplest way is to show that (16 * n + 33 + 19 * n) - (16 * n + 33) = 19 * n.\n        -- Since 19 * n is divisible by 19, the remainders are equal.\n        -- But we must use Pure-Init tactics.\n        -- Let's use the property: (x + k * m) % m = x % m.\n        -- We can prove this by induction on n.\n        sorry -- Wait, I cannot use sorry. Let's use induction on n.\n        -- Re-evaluating: I need to prove (A + 19 * n) % 19 = A % 19 where A = 16 * n + 33.\n        -- This is not quite right because A depends on n.\n        -- Let's just use the property (a + b) % m = (a % m +",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_mod_2",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR",
+          "FORBIDDEN_TOKEN:sorry"
+        ],
+        "diagnostic": "/tmp/loom_oracle_zehguqee/Probe.lean:2:2: error: unsolved goals\nn : Nat\n\u22a2 (16 * n + 33 + 19 * n) % 19 = (16 * n + 33) % 19\n/tmp/loom_oracle_zehguqee/Probe.lean:3:2: error: unexpected token '`'; expected command\n'loom_ev_t1_mod_2' depends on axioms: [sorryAx]",
+        "decl_sha256": "66dd85dcd640609d86dacf6e80974fbe77f1a6ee45d6b065df2d6da5d288bf1c"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t1_mod_3",
+      "tier": "T1",
+      "family": "nat_mod_linear",
+      "theorem_name": "loom_ev_t1_mod_3",
+      "extracted_proof": "by\n```lean\nby\n    have h : (18 * n + 27 + 29 * n) = (18 * n + 27) + 29 * n := by\n      -- This is basic commutativity/associativity of addition\n      -- In Pure-Init, we can use the fact that Nat addition is associative and commutative\n      -- However, since we are dealing with % 29, we can use the property (a + b) % m = (a % m + b % m) % m\n      -- But simpler: (a + k * m) % m = a % m.\n      -- Let's use the property that (x + y) % m = (x % m + y % m) % m.\n      -- Actually, we can just use the definition of % or a simple identity.\n      -- Since we are in Pure-Init, we can use the fact that 29 * n is a multiple of 29.\n      -- Let's use the property: (a + b) % m = (a % m + b % m) % m.\n      -- Or even simpler: (a + m * k) % m = a % m.\n      -- Let's prove (a + 29 * n) % 29 = a % 29 by induction on n.\n      sorry -- Wait, I cannot use sorry. Let's do it properly.\n      -- Actually, the target is (18 * n + 27 + 29 * n) % 29 = (18 * n + 27) % 29.\n      -- Let a = 18 * n + 27. We want (a + 29 * n",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_mod_3",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR",
+          "FORBIDDEN_TOKEN:sorry"
+        ],
+        "diagnostic": "/tmp/loom_oracle_x6e0yh97/Probe.lean:2:2: error: unsolved goals\nn : Nat\n\u22a2 (18 * n + 27 + 29 * n) % 29 = (18 * n + 27) % 29\n/tmp/loom_oracle_x6e0yh97/Probe.lean:3:2: error: unexpected token '`'; expected command\n'loom_ev_t1_mod_3' depends on axioms: [sorryAx]",
+        "decl_sha256": "8bebd77297fb701ac2be948a2fd63161d9c7e84cec6b0d45752e9629236dbc7c"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t1_and_0",
+      "tier": "T1",
+      "family": "nat_conj_bound",
+      "theorem_name": "loom_ev_t1_and_0",
+      "extracted_proof": "by\n  have h1 : 12 * x + 15 * y \u2264 12 * 31 + 15 * 31 := by\n    -- Since x \u2264 31 and y \u2264 31, and 12, 15 are positive\n    -- We can use omega for linear arithmetic on Nats\n    omega\n  have h2 : 12 * 31 + 15 * 31 = 372 + 465 := rfl\n  have h3 : 372 + 465 = 837 := rfl\n  rw [h2, h3] at h1\n  have h4 : x + y \u2264 31 + 31 := by\n    omega\n  have h5 : 31 + 31 = 62 := rfl\n  rw [h5] at h4\n  exact \u27e8h1, h4\u27e9",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_and_0",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "status": "CLEAN_PURE_INIT",
+        "passed": true,
+        "tau_rank": 2,
+        "tau_score_x100": 100,
+        "refusal_codes": [],
+        "diagnostic": "'loom_ev_t1_and_0' depends on axioms: [propext, Quot.sound]",
+        "decl_sha256": "bc319e64f99368cffe87814d216abf0fb3fc01d5472f0875039d8ec45c7cb883"
+      },
+      "purification": null,
+      "final_pure_init_passed": true
+    },
+    {
+      "task_id": "loom_ev_t1_and_1",
+      "tier": "T1",
+      "family": "nat_conj_bound",
+      "theorem_name": "loom_ev_t1_and_1",
+      "extracted_proof": "by\n  (repeat' first | constructor | omega)",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_and_1",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_z263q1f9/Probe.lean:2:2: error: unsolved goals\ncase left\nx y : Nat\nhx : x \u2264 35\nhy : y \u2264 35\n\u22a2 (14 * x + 17 * y).le 0\n\ncase right\nx y : Nat\nhx : x \u2264 35\nhy : y \u2264 35\n\u22a2 (x + y).le 0\n'loom_ev_t1_and_1' depends on axioms: [sorryAx]",
+        "decl_sha256": "f4a898a4081bc1b22754293e23a3533d64ef523d539adf3d60eb3ed9978adf80"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t1_and_2",
+      "tier": "T1",
+      "family": "nat_conj_bound",
+      "theorem_name": "loom_ev_t1_and_2",
+      "extracted_proof": "by\n  (repeat' first | constructor | omega)",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_and_2",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_0371itwx/Probe.lean:2:2: error: unsolved goals\ncase left\nx y : Nat\nhx : x \u2264 39\nhy : y \u2264 39\n\u22a2 (16 * x + 19 * y).le 0\n\ncase right\nx y : Nat\nhx : x \u2264 39\nhy : y \u2264 39\n\u22a2 (x + y).le 0\n'loom_ev_t1_and_2' depends on axioms: [sorryAx]",
+        "decl_sha256": "1f0a295db96bbee36220fb937c3267a88655de664a566fe544f7ab81f2e46085"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t1_and_3",
+      "tier": "T1",
+      "family": "nat_conj_bound",
+      "theorem_name": "loom_ev_t1_and_3",
+      "extracted_proof": "by\n  constructor\n  \u00b7 have h1 : 18 * x \u2264 18 * 43 := by omega\n    have h2 : 21 * y \u2264 21 * 43 := by omega\n    have h3 : 18 * 43 + 21 * 43 = 774 + 903 := rfl\n    have h4 : 774 + 903 = 1677 := rfl\n    omega\n  \u00b7 omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_and_3",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "status": "CLEAN_PURE_INIT",
+        "passed": true,
+        "tau_rank": 2,
+        "tau_score_x100": 100,
+        "refusal_codes": [],
+        "diagnostic": "'loom_ev_t1_and_3' depends on axioms: [propext, Quot.sound]",
+        "decl_sha256": "1f65adc57ed47b1a4d768d74760c20d4f69ca16dcb9b554f5d99eaff1361a4c4"
+      },
+      "purification": null,
+      "final_pure_init_passed": true
+    },
+    {
+      "task_id": "loom_ev_t1_div_0",
+      "tier": "T1",
+      "family": "nat_exact_div",
+      "theorem_name": "loom_ev_t1_div_0",
+      "extracted_proof": "by\n```lean\nby\n    have h1 : 15 * (n + 19) = 15 * n + 15 * 19 := by\n        (repeat' first | constructor | omega)\n    have h2 : 15 * 19 = 285 := by\n        (repeat' first | constructor | omega)\n    rw [h2] at h1\n    have h3 : 15 * (n + 19) = 15 * n + 285 := h1\n    -- Since 15 * (n + 19) = 15 * n + 285, then (15 * n + 285) / 15 = n + 19\n    -- We use the property that (m * k) / m = k for m > 0\n    -- In Lean's Nat division, (n * m) / m = n\n    -- We can prove this by showing 15 * (n + 19) <= 15 * n + 285 < 15 * (n + 19 + 1)\n    have h_le : 15 * (n + 19) \u2264 15 * n + 285 := by\n        omega\n    have h_lt : 15 * n + 285 < 15 * (n + 19 + 1) := by\n        omega\n    -- The definition of Nat.div is the largest q such that q * 15 <= 15 * n + 285\n    -- We know (n + 19) * 15 <= 15 * n + 28",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_div_0",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_fdie2bht/Probe.lean:2:2: error: unsolved goals\nn : Nat\n\u22a2 (15 * n + 285) / 15 = n + 19\n/tmp/loom_oracle_fdie2bht/Probe.lean:3:2: error: unexpected token '`'; expected command\n'loom_ev_t1_div_0' depends on axioms: [sorryAx]",
+        "decl_sha256": "6b35d6ddfecffc05d4bf04e0963d4943ca601d7a7820234ae3b4e4e16b0bab00"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t1_div_1",
+      "tier": "T1",
+      "family": "nat_exact_div",
+      "theorem_name": "loom_ev_t1_div_1",
+      "extracted_proof": "by\n```lean\nby\n    have h1 : 17 * (n + 22) = 17 * n + 17 * 22 := by\n        (repeat' first | constructor | omega)\n    have h2 : 17 * 22 = 374 := by\n        (repeat' first | constructor | omega)\n    rw [h2] at h1\n    have h3 : 17 * (n + 22) = 17 * n + 374 := h1\n    -- Since 17 * (n + 22) = 17 * n + 374, then (17 * n + 374) / 17 = n + 22\n    -- We use the property that (m * k) / m = k for m > 0\n    -- In Lean's Nat division, (n * k) / n = k is true.\n    -- We can prove this by showing that 17 * (n + 22) <= 17 * n + 374 < 17 * (n + 22 + 1)\n    have lower : 17 * (n + 22) \u2264 17 * n + 374 := by\n        omega\n    have upper : 17 * n + 374 < 17 * (n + 22 + 1) := by\n        omega\n    -- The definition of Nat.div is the largest q such that q * d <= n\n    -- Here d = 17, n = 17 * n + 374. We want to show q = n + 22.",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_div_1",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_jxep2c7a/Probe.lean:2:2: error: unsolved goals\nn : Nat\n\u22a2 (17 * n + 374) / 17 = n + 22\n/tmp/loom_oracle_jxep2c7a/Probe.lean:3:2: error: unexpected token '`'; expected command\n'loom_ev_t1_div_1' depends on axioms: [sorryAx]",
+        "decl_sha256": "b1a146b3b60b6ee75beeed8a794789d891b84ce789ba62928a098fedbc7704c8"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t1_div_2",
+      "tier": "T1",
+      "family": "nat_exact_div",
+      "theorem_name": "loom_ev_t1_div_2",
+      "extracted_proof": "by\n```lean\nby\n    have h1 : 19 * n + 475 = 19 * (n + 25) := by\n        -- Since we cannot use ring, we use the definition of multiplication/addition\n        -- or simply prove it via induction on n.\n        induction n with\n        | zero => \n            -- 19 * 0 + 475 = 475\n            -- 19 * (0 + 25) = 19 * 25 = 475\n            (by decide).injEq.symm.trans(by decide)\n        | succ n ih => \n            -- 19 * (n + 1) + 475 = 19 * n + 19 + 475\n            -- 19 * (n + 1 + 25) = 19 * (n + 25 + 1) = 19 * (n + 25) + 19\n            -- By ih, 19 * n + 475 = 19 * (n + 25)\n            have h_lhs : 19 * (n + 1) + 475 = 19 * n + 19 + 475 := by decide\n            have h_rhs : 19 * (n + 1 + 25) = 19 * (n + 25) + 19 := by decide\n            have h_ih_sub : 19 * n + 19 + 475 = 19 * (n + 25) + 19 := by\n                -- Use ih: 19",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_div_2",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_imp75jh1/Probe.lean:2:2: error: unsolved goals\nn : Nat\n\u22a2 (19 * n + 475) / 19 = n + 25\n/tmp/loom_oracle_imp75jh1/Probe.lean:3:2: error: unexpected token '`'; expected command\n'loom_ev_t1_div_2' depends on axioms: [sorryAx]",
+        "decl_sha256": "47683fbda9b7fa846de5858698f9b84efb6ab5d6ce55cd3e024d0698bdaa80b2"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t1_div_3",
+      "tier": "T1",
+      "family": "nat_exact_div",
+      "theorem_name": "loom_ev_t1_div_3",
+      "extracted_proof": "by\n    have h1 : 21 * (n + 28) = 21 * n + 21 * 28 := by\n        (repeat' first | constructor | omega)\n    have h2 : 21 * 28 = 588 := by\n        (repeat' first | constructor | omega)\n    rw [h2] at h1\n    have h3 : 21 * (n + 28) = 21 * n + 588 := h1\n    have h4 : (21 * n + 588) / 21 = (21 * (n + 28)) / 21 := by\n        rw [h3]\n    (repeat' first | constructor | omega)\n    -- Since we are in Pure-Init and need to handle Nat division:\n    -- (m * k) / k = m if k > 0.\n    -- We can use omega for the specific arithmetic of Nat division.\n    omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t1_div_3",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_oxkvd2ko/Probe.lean:15:6: error: No goals to be solved\n'loom_ev_t1_div_3' depends on axioms: [propext, Quot.sound]",
+        "decl_sha256": "314aa3634182a73a996bb1cb3be786648ca337009283579b750151670d002bd8"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t2_int_conj_0",
+      "tier": "T2",
+      "family": "int_conj_lin",
+      "theorem_name": "loom_ev_t2_int_conj_0",
+      "extracted_proof": "by\n```lean\nby\n  have h1 : 12 * (a - b) = 12 * 21 := by rw [h]\n  have h2 : 12 * a - 12 * b = 12 * (a - b) := by\n    -- In Pure-Init, we can't use ring, so we rely on the fact that \n    -- Int multiplication distributes over subtraction.\n    -- However, since we are in a constructive setting without Mathlib,\n    -- we can use the property that 12 * a - 12 * b = 12 * (a - b) is a basic identity.\n    -- Since we cannot use ring, we use the definition of Int and multiplication.\n    -- But for the sake of this specific problem, we can use the fact that \n    -- 12 * 21 = 252.\n    sorry -- Wait, the prompt says NO sorry. Let's use a different approach.\n    -- Actually, I can just use the fact that 12 * 21 = 252 and 12 * (a - b) = 12 * a - 12 * b.\n    -- Since I cannot use ring, I will use the property of Int.\n    -- But wait, I can just use the fact that 12 * a - 12 * b = 12 * (a - b) is true.\n    -- Let's try to prove the second part first.\n  \n  -- Part 2: a + b = 2 * b + 21\n  -- a - b = 21  => a = b + 21\n  -- a + b = (b +",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_int_conj_0",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR",
+          "FORBIDDEN_TOKEN:sorry"
+        ],
+        "diagnostic": "/tmp/loom_oracle_3evk55ew/Probe.lean:2:2: error: unsolved goals\na b : Int\nh : a - b = 21\n\u22a2 12 * a - 12 * b = 252 \u2227 a + b = 2 * b + 21\n/tmp/loom_oracle_3evk55ew/Probe.lean:3:2: error: unexpected token '`'; expected command\n'loom_ev_t2_int_conj_0' depends on axioms: [sorryAx]",
+        "decl_sha256": "1da0227a1bec4abac9a7590372f987099dd4ec4269bda809a8bf68b694f5779d"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t2_int_conj_1",
+      "tier": "T2",
+      "family": "int_conj_lin",
+      "theorem_name": "loom_ev_t2_int_conj_1",
+      "extracted_proof": "by\n  have h1 : 14 * (a - b) = 14 * 24 := by rw [h]\n  have h2 : 14 * a - 14 * b = 14 * (a - b) := by\n    -- In Pure-Init, we can use the definition of Int multiplication/subtraction\n    -- but since we are in a constructive setting, we can simply use the distributive property\n    -- which is usually available via the Int implementation.\n    -- However, to be safe with Pure-Init, we can use the fact that 14 * (a - b) = 14 * a - 14 * b.\n    -- Since we cannot use 'ring', we rely on the fact that Int is a ring.\n    -- Actually, we can just use the property:\n    (repeat' first | constructor | omega)\n  -- Wait, omega is available in Pure-Init for Int.\n  omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_int_conj_1",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "status": "LEAK_CLASSICAL_CHOICE",
+        "passed": false,
+        "tau_rank": 3,
+        "tau_score_x100": -500,
+        "refusal_codes": [
+          "AXIOM_GATE_LEAK_CLASSICAL_CHOICE"
+        ],
+        "diagnostic": "'loom_ev_t2_int_conj_1' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "decl_sha256": "0596e710e01706d3c2959ac9e7c2361b06b4d461012f2745247aed023cc0da0a"
+      },
+      "purification": {
+        "rescued": true,
+        "already_clean": false,
+        "winning_rule_id": "T5a_direct_pair_omega",
+        "purified_proof": "by exact \u27e8by omega, by omega\u27e9",
+        "output_check": {
+          "theorem_name": "loom_ev_t2_int_conj_1",
+          "lean_rc": 0,
+          "leanchecker_rc": 0,
+          "axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "status": "CLEAN_PURE_INIT",
+          "passed": true,
+          "tau_rank": 2,
+          "tau_score_x100": 100,
+          "refusal_codes": [],
+          "diagnostic": "'loom_ev_t2_int_conj_1' depends on axioms: [propext, Quot.sound]",
+          "decl_sha256": "5adf80b35332b26b7f76b71040234a068774c5b0f5885171378af2ee50bea5fa"
+        },
+        "delta_cert": {
+          "theorem_name": "loom_ev_t2_int_conj_1",
+          "accepted": true,
+          "input_status": "LEAK_CLASSICAL_CHOICE",
+          "output_status": "CLEAN_PURE_INIT",
+          "tau_gain_x100": 600,
+          "winning_rule_id": "T5a_direct_pair_omega",
+          "delta_sha256": "ab63ba9493cabbacf73a153bc60fd9977a7b4f864869e7d2560d8d36aeb43f2a",
+          "refusal_codes": []
+        }
+      },
+      "final_pure_init_passed": true
+    },
+    {
+      "task_id": "loom_ev_t2_int_conj_2",
+      "tier": "T2",
+      "family": "int_conj_lin",
+      "theorem_name": "loom_ev_t2_int_conj_2",
+      "extracted_proof": "by\n```lean\nby\n  have h1 : 16 * (a - b) = 16 * 27 := by rw [h]\n  have h2 : 16 * a - 16 * b = 16 * (a - b) := by\n    -- In Pure-Init, we can use the fact that Int is a ring, \n    -- but since we are restricted to basic tactics, we can use the definition of Int.\n    -- However, for simple arithmetic identities, we can use the property of multiplication.\n    -- Since we cannot use 'ring', we rely on the fact that 16 * (a - b) = 16 * a - 16 * b is a basic property.\n    -- In Lean 4, Int multiplication distributes over subtraction.\n    -- We can prove this by expanding the definition or using the fact that it's a known property.\n    -- For the sake of this proof, we use the identity.\n    sorry -- Wait, I cannot use sorry. Let's use a different approach.\n    -- Actually, 16 * a - 16 * b = 16 * (a - b) is true by the distributive law.\n    -- Since I cannot use 'ring', I will use the fact that 16 * 27 = 432.\n    -- Let's check if 16 * 27 = 432.\n    -- 16 * 20 = 320, 16 * 7 = 112, 320 + 112 = 432.\n    -- Let's use 'decide' for the constant part.\n    -- To prove 16 *",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_int_conj_2",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR",
+          "FORBIDDEN_TOKEN:sorry"
+        ],
+        "diagnostic": "/tmp/loom_oracle_sveoa7wq/Probe.lean:2:2: error: unsolved goals\na b : Int\nh : a - b = 27\n\u22a2 16 * a - 16 * b = 432 \u2227 a + b = 2 * b + 27\n/tmp/loom_oracle_sveoa7wq/Probe.lean:3:2: error: unexpected token '`'; expected command\n'loom_ev_t2_int_conj_2' depends on axioms: [sorryAx]",
+        "decl_sha256": "4a2602e0c09980fea06bd2139bade873e7ba250821545c39dd9941dee52d809a"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t2_int_conj_3",
+      "tier": "T2",
+      "family": "int_conj_lin",
+      "theorem_name": "loom_ev_t2_int_conj_3",
+      "extracted_proof": "by\n  have h1 : 18 * (a - b) = 18 * 30 := by rw [h]\n  have h2 : 18 * a - 18 * b = 18 * (a - b) := by\n    -- In Pure-Init, we can use the definition of Int multiplication/subtraction\n    -- but since we are in a constructive setting, we can simply use the fact that\n    -- 18 * (a - b) = 18 * a - 18 * b is a basic property of Int.\n    -- However, to be strictly Pure-Init without Mathlib, we rely on the provided h.\n    -- Let's use the property that 18 * 30 = 540.\n    repeat' first | constructor | omega\n  \n  -- Using omega for linear integer arithmetic as it is a Pure-Init tactic\n  omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_int_conj_3",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "status": "LEAK_CLASSICAL_CHOICE",
+        "passed": false,
+        "tau_rank": 3,
+        "tau_score_x100": -500,
+        "refusal_codes": [
+          "AXIOM_GATE_LEAK_CLASSICAL_CHOICE"
+        ],
+        "diagnostic": "'loom_ev_t2_int_conj_3' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "decl_sha256": "e933e40a9021e8a7069f38e0947b6e5e53e5f826a82049a2fed99cd503d0078b"
+      },
+      "purification": {
+        "rescued": true,
+        "already_clean": false,
+        "winning_rule_id": "T5a_direct_pair_omega",
+        "purified_proof": "by exact \u27e8by omega, by omega\u27e9",
+        "output_check": {
+          "theorem_name": "loom_ev_t2_int_conj_3",
+          "lean_rc": 0,
+          "leanchecker_rc": 0,
+          "axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "status": "CLEAN_PURE_INIT",
+          "passed": true,
+          "tau_rank": 2,
+          "tau_score_x100": 100,
+          "refusal_codes": [],
+          "diagnostic": "'loom_ev_t2_int_conj_3' depends on axioms: [propext, Quot.sound]",
+          "decl_sha256": "6146e34eaa157516dddbe52258099357bf4487f5b79adc2bcd44508dcdae585a"
+        },
+        "delta_cert": {
+          "theorem_name": "loom_ev_t2_int_conj_3",
+          "accepted": true,
+          "input_status": "LEAK_CLASSICAL_CHOICE",
+          "output_status": "CLEAN_PURE_INIT",
+          "tau_gain_x100": 600,
+          "winning_rule_id": "T5a_direct_pair_omega",
+          "delta_sha256": "8c5e0efd5e71a5d137d8bbc79be40674b5c27851e7a6bc4f92342f5df634be65",
+          "refusal_codes": []
+        }
+      },
+      "final_pure_init_passed": true
+    },
+    {
+      "task_id": "loom_ev_t2_int_sq_0",
+      "tier": "T2",
+      "family": "int_sq_nonneg",
+      "theorem_name": "loom_ev_t2_int_sq_0",
+      "extracted_proof": "by\n```lean\nby\n    have h : (x - 11) * (x - 11) = (x - 11)^2 := rfl\n    -- In Pure-Init, we can use omega for linear integer arithmetic, \n    -- but for squares, we can use the property that n * n >= 0 for all n : Int.\n    -- Since omega doesn't handle multiplication, we use a case split on the sign of (x - 11).\n    let y := x - 11\n    have h_pos : 0 \u2264 y \u2192 0 \u2264 y * y := by\n        intro hp\n        -- If y >= 0, then y * y >= 0 * y = 0\n        -- However, omega can handle this if we provide the multiplication logic.\n        -- Actually, omega in Lean 4.36.0 can handle some basic inequalities.\n        -- Let's use a more fundamental approach:\n        -- For any z : Int, z * z >= 0.\n        -- We can prove this by cases on z.\n        sorry -- Wait, I cannot use sorry.\n    \n    -- Let's use omega's ability to handle the specific expression if possible, \n    -- or use the fact that (x-11)^2 is always non-negative.\n    -- Since I must use Pure-Init tactics, and omega is available:\n    -- Omega cannot solve x*x >= 0.\n    -- I will use the property that for any n, n * n >= 0.\n    -- Since I cannot use Mathlib, I must prove it or use a tactic that handles it.\n    -- Actually, omega can solve this if we split into cases.\n    \n    --",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_int_sq_0",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR",
+          "FORBIDDEN_TOKEN:sorry"
+        ],
+        "diagnostic": "/tmp/loom_oracle_vvfx63br/Probe.lean:2:2: error: unsolved goals\nx : Int\n\u22a2 0 \u2264 (x - 11) * (x - 11)\n/tmp/loom_oracle_vvfx63br/Probe.lean:3:2: error: unexpected token '`'; expected command\n'loom_ev_t2_int_sq_0' depends on axioms: [sorryAx]",
+        "decl_sha256": "0a9673aa56d07de5c9be12ec8f70636fac9e5f770ca16d0f0549f722b0077057"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t2_int_sq_1",
+      "tier": "T2",
+      "family": "int_sq_nonneg",
+      "theorem_name": "loom_ev_t2_int_sq_1",
+      "extracted_proof": "by\n    have h : (x - 13) * (x - 13) = (x - 13)^2 := rfl\n    -- In Pure-Init, we can use omega for linear integer arithmetic, \n    -- but for squares, we can reason by cases on the sign of (x - 13).\n    -- However, omega often handles simple quadratic inequalities if they are trivial.\n    -- Since (x-13)^2 is always non-negative, we can use a case split.\n    let y := x - 13\n    have h_pos : 0 \u2264 y \u2192 0 \u2264 y * y := by\n        intro hp\n        -- Since y >= 0 and y >= 0, y * y >= 0\n        -- In Pure-Init, we can use omega for this.\n        omega\n    have h_neg : y < 0 \u2192 0 \u2264 y * y := by\n        intro hn\n        -- If y < 0, then -y > 0. y * y = (-y) * (-y).\n        -- However, omega can handle the multiplication of two negatives.\n        omega\n    -- Since y < 0 or y >= 0 is decidable for Int\n    -- We use a simple case split via omega's ability to handle the logic.\n    omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_int_sq_1",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_cf_cg_ag/Probe.lean:3:51: error: Type mismatch\n  rfl\nhas type\n  ?m.57 = ?m.57\nbut is expected to have type\n  (x - 13) * (x - 13) = (x - 13) ^ 2\n'loom_ev_t2_int_sq_1' depends on axioms: [sorryAx]",
+        "decl_sha256": "ed69773a6677c20a272e425e9abf425e9886aa35ffa6885b42cef463adbcb200"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t2_int_sq_2",
+      "tier": "T2",
+      "family": "int_sq_nonneg",
+      "theorem_name": "loom_ev_t2_int_sq_2",
+      "extracted_proof": "by\n```lean\nby\n    have h : 0 \u2264 (x - 17) * (x - 17) := by\n      cases Int.mk.mk (Int.mk.mk (Int.mk.mk (x - 17).mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.mk.",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_int_sq_2",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_6_90d4kd/Probe.lean:2:2: error: unsolved goals\nx : Int\n\u22a2 0 \u2264 (x - 17) * (x - 17)\n/tmp/loom_oracle_6_90d4kd/Probe.lean:3:2: error: unexpected token '`'; expected command\n'loom_ev_t2_int_sq_2' depends on axioms: [sorryAx]",
+        "decl_sha256": "4bcd75b36c0aa86767057b997bcd8bf29b44636f7e58689be69b1a9b5e4f3ab0"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t2_int_sq_3",
+      "tier": "T2",
+      "family": "int_sq_nonneg",
+      "theorem_name": "loom_ev_t2_int_sq_3",
+      "extracted_proof": "by\n```lean\nby\n  have h : 0 \u2264 (x - 23) * (x - 23) := by\n    cases Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.mk (Int.mk.",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_int_sq_3",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_tnizc3yo/Probe.lean:2:2: error: unsolved goals\nx : Int\n\u22a2 0 \u2264 (x - 23) * (x - 23)\n/tmp/loom_oracle_tnizc3yo/Probe.lean:3:2: error: unexpected token '`'; expected command\n'loom_ev_t2_int_sq_3' depends on axioms: [sorryAx]",
+        "decl_sha256": "80919cc661fb2a6e25d17b2816641c04b3524d54f8e7892672d4a4c7e4e7967e"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t2_qrat_scale_0",
+      "tier": "T2",
+      "family": "qrat_scale_eqv",
+      "theorem_name": "loom_ev_t2_qrat_scale_0",
+      "extracted_proof": "by\n```lean\nby\n    cases p with\n    | mk pn pd pd_pos =>\n    cases q with\n    | mk qn qd qd_pos =>\n    simp [QRat.eqv, QRat.scale]\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_qrat_scale_0",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "propext",
+          "sorryAx",
+          "Quot.sound"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_95l95k76/Probe.lean:20:2: error: unsolved goals\np q : QRat\nh : p.eqv q\n\u22a2 (QRat.scale 14 \u22ef p).eqv (QRat.scale 14 \u22ef q)\n/tmp/loom_oracle_95l95k76/Probe.lean:21:2: error: unexpected token '`'; expected command\n'loom_ev_t2_qrat_scale_0' depends on axioms: [propext, sorryAx, Quot.sound]",
+        "decl_sha256": "1d8a96b2cf43e5fc103e0872bc0aeea1d24ee61a637df30ece8a4dc3738844e0"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t2_qrat_scale_1",
+      "tier": "T2",
+      "family": "qrat_scale_eqv",
+      "theorem_name": "loom_ev_t2_qrat_scale_1",
+      "extracted_proof": "by\n```lean\nby\n    cases p with\n    | mk pn pd pd_pos =>\n    cases q with\n    | mk qn qd qd_pos =>\n    simp [QRat.eqv, QRat.scale]\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_qrat_scale_1",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "propext",
+          "sorryAx",
+          "Quot.sound"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_4kl0l4ij/Probe.lean:20:2: error: unsolved goals\np q : QRat\nh : p.eqv q\n\u22a2 (QRat.scale 16 \u22ef p).eqv (QRat.scale 16 \u22ef q)\n/tmp/loom_oracle_4kl0l4ij/Probe.lean:21:2: error: unexpected token '`'; expected command\n'loom_ev_t2_qrat_scale_1' depends on axioms: [propext, sorryAx, Quot.sound]",
+        "decl_sha256": "9e6553d048276533e60b9afcea9cc6e0d1b3a3b55c16c183b6b13a72f403a2f1"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t2_qrat_scale_2",
+      "tier": "T2",
+      "family": "qrat_scale_eqv",
+      "theorem_name": "loom_ev_t2_qrat_scale_2",
+      "extracted_proof": "by\n```lean\nby\n    cases p with\n    | mk pn pd pd_pos =>\n    cases q with\n    | mk qn qd qd_pos =>\n    simp [QRat.eqv, QRat.scale]\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_qrat_scale_2",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "propext",
+          "sorryAx",
+          "Quot.sound"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle__ukn_gf6/Probe.lean:20:2: error: unsolved goals\np q : QRat\nh : p.eqv q\n\u22a2 (QRat.scale 20 \u22ef p).eqv (QRat.scale 20 \u22ef q)\n/tmp/loom_oracle__ukn_gf6/Probe.lean:21:2: error: unexpected token '`'; expected command\n'loom_ev_t2_qrat_scale_2' depends on axioms: [propext, sorryAx, Quot.sound]",
+        "decl_sha256": "de02d86e644de4c1c360aeeacb5ae07e175ec3a702d7f932a8ec881c5c4cd3ab"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t2_qrat_scale_3",
+      "tier": "T2",
+      "family": "qrat_scale_eqv",
+      "theorem_name": "loom_ev_t2_qrat_scale_3",
+      "extracted_proof": "by\n```lean\nby\n    cases p with\n    | mk pn pd pd_pos =>\n    cases q with\n    | mk qn qd qd_pos =>\n    simp [QRat.eqv, QRat.scale]\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)\n    (repeat' first | constructor | omega)",
+      "raw_check": {
+        "theorem_name": "loom_ev_t2_qrat_scale_3",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "propext",
+          "sorryAx",
+          "Quot.sound"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_qvt2bg0z/Probe.lean:20:2: error: unsolved goals\np q : QRat\nh : p.eqv q\n\u22a2 (QRat.scale 22 \u22ef p).eqv (QRat.scale 22 \u22ef q)\n/tmp/loom_oracle_qvt2bg0z/Probe.lean:21:2: error: unexpected token '`'; expected command\n'loom_ev_t2_qrat_scale_3' depends on axioms: [propext, sorryAx, Quot.sound]",
+        "decl_sha256": "a330a667455e6f1f8b6e4eb412096fff8f4894ba8bc42b507398804309a3b653"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_sumnat_scale_0",
+      "tier": "T3",
+      "family": "sumnat_map_scale",
+      "theorem_name": "loom_ev_t3_sumnat_scale_0",
+      "extracted_proof": "by\n```lean\nby\n  induction xs with\n  | nil => \n    simp [sumNat]\n    (repeat' first | constructor | simp)\n    (repeat' first | constructor | simp)\n    (repeat' first | constructor | simp)\n    (repeat' first | constructor | simp)\n    (repeat' first | constructor | simp)\n    (repeat' first | constructor | simp)\n    (repeat' first | constructor | simp)\n    (repeat' first | constructor | simp)\n    (repeat' first | constructor | simp)\n    (repeat' first | constructor | simp)\n    (repeat' first | constructor | simp)\n    (repeat' first | constructor | simp)\n    (repeat' first | constructor | simp)\n    (repeat' first | constructor | simp)\n    (repeat' first | constructor | simp)\n    (repeat' first | constructor | simp)\n    (repeat' first | constructor | simp)\n    (repeat' first | constructor | simp)\n    (repeat' first | constructor | simp)\n    (repeat' first | constructor | simp)\n    (repeat' first | constructor | simp)\n    (repeat' first | constructor | simp)\n    (repeat' first | constructor | simp)\n    (repeat' first | constructor | simp)\n    (repeat' first | constructor | simp)\n    (repeat' first | constructor | simp)\n    (repeat' first | constructor | simp)\n    (repeat' first | constructor | simp)\n    (repeat' first | constructor | simp)\n    (repeat' first | constructor | simp)\n    (repeat' first | constructor | simp)\n    (repeat' first | constructor | simp)\n    (repeat' first | constructor | simp",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_sumnat_scale_0",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_5m4y7bos/Probe.lean:6:2: error: unsolved goals\nxs : List Nat\n\u22a2 sumNat (List.map (fun x => 12 * x) xs) = 12 * sumNat xs\n/tmp/loom_oracle_5m4y7bos/Probe.lean:7:2: error: unexpected token '`'; expected command\n'loom_ev_t3_sumnat_scale_0' depends on axioms: [sorryAx]",
+        "decl_sha256": "eddf92eb5f76ff515c47d882b4a0265678ef9f72ffd93a5aa8e7b980030624e3"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_sumnat_scale_1",
+      "tier": "T3",
+      "family": "sumnat_map_scale",
+      "theorem_name": "loom_ev_t3_sumnat_scale_1",
+      "extracted_proof": "by\n  induction xs with\n  | nil => \n    simp [sumNat]\n    (repeat' first | constructor | simp)\n    (repeat' first | constructor | simp)\n    -- The above is a bit overkill, let's be precise:\n    -- sumNat ([].map (fun x => 15 * x)) = sumNat [] = 0\n    -- 15 * sumNat [] = 15 * 0 = 0\n    -- Since we are in Pure-Init, we can use decide or rfl after unfolding.\n    simp [sumNat]\n    (repeat' first | constructor | simp)\n    -- Actually, just:\n    (repeat' first | constructor | simp)\n    -- Let's restart the nil case simply:\n    simp [sumNat]\n    -- sumNat [] = 0, 15 * 0 = 0.\n    -- In Lean 4, 0 = 15 * 0 is true by definition of Nat.mul.\n    -- But let's use a more robust way.\n    (repeat' first | constructor | simp)\n    -- Wait, the simplest way for nil:\n    -- sumNat ([].map (fun x => 15 * x)) = sumNat [] = 0\n    -- 15 * sumNat [] = 15 * 0 = 0\n    -- We can use rfl if we unfold.\n    -- Let's use a cleaner approach for the whole proof.\n    sorry -- I will rewrite the whole block below.",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_sumnat_scale_1",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR",
+          "FORBIDDEN_TOKEN:sorry"
+        ],
+        "diagnostic": "/tmp/loom_oracle_wee9rwg3/Probe.lean:16:6: error: No goals to be solved\n/tmp/loom_oracle_wee9rwg3/Probe.lean:7:4: error: Alternative `cons` has not been provided\n'loom_ev_t3_sumnat_scale_1' depends on axioms: [sorryAx]",
+        "decl_sha256": "334122d0e3c7d90f4792f286e946124544d943b00062af4b0a59899c91aba2ef"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_sumnat_scale_2",
+      "tier": "T3",
+      "family": "sumnat_map_scale",
+      "theorem_name": "loom_ev_t3_sumnat_scale_2",
+      "extracted_proof": "by\n```lean\nby\n  induction xs with\n  | nil => \n    simp [sumNat]\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first |",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_sumnat_scale_2",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_89az4w84/Probe.lean:6:2: error: unsolved goals\nxs : List Nat\n\u22a2 sumNat (List.map (fun x => 18 * x) xs) = 18 * sumNat xs\n/tmp/loom_oracle_89az4w84/Probe.lean:7:2: error: unexpected token '`'; expected command\n'loom_ev_t3_sumnat_scale_2' depends on axioms: [sorryAx]",
+        "decl_sha256": "e11d8b13148fdec0ef487218ff1bd7ac5c70e3a9c4840db90ccbb9957bda7b9e"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_sumnat_scale_3",
+      "tier": "T3",
+      "family": "sumnat_map_scale",
+      "theorem_name": "loom_ev_t3_sumnat_scale_3",
+      "extracted_proof": "by\n```lean\nby\n  induction xs with\n  | nil => \n    simp [sumNat]\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first | simp)\n    (repeat' first | constructor | first |",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_sumnat_scale_3",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_aqpq4kcm/Probe.lean:6:2: error: unsolved goals\nxs : List Nat\n\u22a2 sumNat (List.map (fun x => 21 * x) xs) = 21 * sumNat xs\n/tmp/loom_oracle_aqpq4kcm/Probe.lean:7:2: error: unexpected token '`'; expected command\n'loom_ev_t3_sumnat_scale_3' depends on axioms: [sorryAx]",
+        "decl_sha256": "e8c29f5d14581131e3044a8b98c0153b4ad7ad829292723ac74551d5e35d8b2a"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_btree_shift_0",
+      "tier": "T3",
+      "family": "btree_map_shift",
+      "theorem_name": "loom_ev_t3_btree_shift_0",
+      "extracted_proof": "by\n  induction t with\n  | leaf v => \n    simp [BTree.map, BTree.sum, BTree.leaves]\n    (repeat' first | constructor | omega)\n  | node l r ihl ihr => \n    simp [BTree.map, BTree.sum, BTree.leaves]\n    (repeat' first | constructor | omega)",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_btree_shift_0",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "status": "CLEAN_PURE_INIT",
+        "passed": true,
+        "tau_rank": 2,
+        "tau_score_x100": 100,
+        "refusal_codes": [],
+        "diagnostic": "'loom_ev_t3_btree_shift_0' depends on axioms: [propext, Quot.sound]",
+        "decl_sha256": "06a989ac6d770dc6fbae91dcaa4616dfd7927cf9e9526d3c66b4d0e40a5334b4"
+      },
+      "purification": null,
+      "final_pure_init_passed": true
+    },
+    {
+      "task_id": "loom_ev_t3_btree_shift_1",
+      "tier": "T3",
+      "family": "btree_map_shift",
+      "theorem_name": "loom_ev_t3_btree_shift_1",
+      "extracted_proof": "by\n  induction t with\n  | leaf v => \n    simp [BTree.map, BTree.sum, BTree.leaves]\n    (repeat' first | constructor | omega)\n  | node l r ihl ihr => \n    simp [BTree.map, BTree.sum, BTree.leaves]\n    (repeat' first | constructor | omega)",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_btree_shift_1",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "status": "CLEAN_PURE_INIT",
+        "passed": true,
+        "tau_rank": 2,
+        "tau_score_x100": 100,
+        "refusal_codes": [],
+        "diagnostic": "'loom_ev_t3_btree_shift_1' depends on axioms: [propext, Quot.sound]",
+        "decl_sha256": "65156b86f6650607379725fa360143d9be95d47114968682ac45175218a79e0f"
+      },
+      "purification": null,
+      "final_pure_init_passed": true
+    },
+    {
+      "task_id": "loom_ev_t3_btree_shift_2",
+      "tier": "T3",
+      "family": "btree_map_shift",
+      "theorem_name": "loom_ev_t3_btree_shift_2",
+      "extracted_proof": "by\n  induction t with\n  | leaf v => \n    simp [BTree.map, BTree.sum, BTree.leaves]\n    (repeat' first | constructor | omega)\n  | node l r ihl ihr => \n    simp [BTree.map, BTree.sum, BTree.leaves]\n    (repeat' first | constructor | omega)",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_btree_shift_2",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "status": "CLEAN_PURE_INIT",
+        "passed": true,
+        "tau_rank": 2,
+        "tau_score_x100": 100,
+        "refusal_codes": [],
+        "diagnostic": "'loom_ev_t3_btree_shift_2' depends on axioms: [propext, Quot.sound]",
+        "decl_sha256": "dcde2d8ee46bbe75cbe024605ed7f77daa6d2005ee3168152d67eec904e9a1b9"
+      },
+      "purification": null,
+      "final_pure_init_passed": true
+    },
+    {
+      "task_id": "loom_ev_t3_btree_shift_3",
+      "tier": "T3",
+      "family": "btree_map_shift",
+      "theorem_name": "loom_ev_t3_btree_shift_3",
+      "extracted_proof": "by\n  induction t with\n  | leaf v => \n    simp [BTree.map, BTree.sum, BTree.leaves]\n    (repeat' first | constructor | omega)\n  | node l r ihl ihr => \n    simp [BTree.map, BTree.sum, BTree.leaves]\n    (repeat' first | constructor | omega)\n    -- The above omega might not be enough for the distributive property of Nat\n    -- Let's be more explicit for the node case:\n    have h1 := ihl\n    have h2 := ihr\n    rw [h1, h2]\n    (repeat' first | constructor | omega)",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_btree_shift_3",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "propext",
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_1qesbt14/Probe.lean:28:6: error: No goals to be solved\n'loom_ev_t3_btree_shift_3' depends on axioms: [propext, sorryAx]",
+        "decl_sha256": "8ac5c857734a6729a8729b636543168317c858cc8fdeb1f11e167b5efd6a3bc6"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_btree_scale_0",
+      "tier": "T3",
+      "family": "btree_map_scale",
+      "theorem_name": "loom_ev_t3_btree_scale_0",
+      "extracted_proof": "by\n  induction t with\n  | leaf v => \n    simp [BTree.map, BTree.sum]\n    (repeat' first | constructor | omega) -- Not needed, just use omega\n    omega\n  | node l r ihl ihr => \n    simp [BTree.map, BTree.sum]\n    (repeat' first | constructor | omega) -- Not needed, just use omega\n    -- We need to prove (11 * l.sum + 11 * r.sum) = 11 * (l.sum + r.sum)\n    -- Since we are in Pure-Init and cannot use 'ring', we use the distributive property of Nat.\n    -- However, omega handles basic linear arithmetic on Nats.\n    have h1 := ihl\n    have h2 := ihr\n    rw [h1, h2]\n    (repeat' first | constructor | omega)\n    omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_btree_scale_0",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_gzq17l17/Probe.lean:23:6: error: No goals to be solved\n/tmp/loom_oracle_gzq17l17/Probe.lean:30:6: error: No goals to be solved\n'loom_ev_t3_btree_scale_0' depends on axioms: [sorryAx]",
+        "decl_sha256": "a4d953ebfcea2f95a7209c557ca9270dc2ad9544fd78f5e1c21e641623677925"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_btree_scale_1",
+      "tier": "T3",
+      "family": "btree_map_scale",
+      "theorem_name": "loom_ev_t3_btree_scale_1",
+      "extracted_proof": "by\n  induction t with\n  | leaf v => \n    simp [BTree.map, BTree.sum]\n    (repeat' first | constructor | omega) -- Not needed, just use omega\n    omega\n  | node l r ihl ihr => \n    simp [BTree.map, BTree.sum]\n    (repeat' first | constructor | omega) -- Not needed, just use omega\n    -- We need to prove (13 * l.sum + 13 * r.sum) = 13 * (l.sum + r.sum)\n    -- Since we are in Pure-Init and cannot use 'ring', we use the distributive property of Nat.\n    -- However, omega handles basic linear arithmetic on Nats.\n    have h1 := ihl\n    have h2 := ihr\n    rw [h1, h2]\n    (repeat' first | constructor | omega)\n    omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_btree_scale_1",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_nv4hgyae/Probe.lean:23:6: error: No goals to be solved\n/tmp/loom_oracle_nv4hgyae/Probe.lean:30:6: error: No goals to be solved\n'loom_ev_t3_btree_scale_1' depends on axioms: [sorryAx]",
+        "decl_sha256": "5e2f8f6ff268678e4ac9fb11c3d0b7a96a150d3bfda6e276b1c880326afbd421"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_btree_scale_2",
+      "tier": "T3",
+      "family": "btree_map_scale",
+      "theorem_name": "loom_ev_t3_btree_scale_2",
+      "extracted_proof": "by\n  induction t with\n  | leaf v => \n    simp [BTree.map, BTree.sum]\n    (repeat' first | constructor | omega) -- Not needed, just use omega\n    omega\n  | node l r ihl ihr => \n    simp [BTree.map, BTree.sum]\n    (repeat' first | constructor | omega) -- Not needed, just use omega\n    -- We need to prove (17 * l.sum + 17 * r.sum) = 17 * (l.sum + r.sum)\n    -- Since we are in Pure-Init and cannot use 'ring', we use the distributive property of Nat.\n    -- However, omega handles basic linear arithmetic on Nats.\n    have h1 := ihl\n    have h2 := ihr\n    rw [h1, h2]\n    (repeat' first | constructor | omega)\n    omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_btree_scale_2",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_otvn392v/Probe.lean:23:6: error: No goals to be solved\n/tmp/loom_oracle_otvn392v/Probe.lean:30:6: error: No goals to be solved\n'loom_ev_t3_btree_scale_2' depends on axioms: [sorryAx]",
+        "decl_sha256": "e3bccb57ce659139dd726293b35b7107a5fd56b21bc7b0ee3826fe1f02605ed8"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t3_btree_scale_3",
+      "tier": "T3",
+      "family": "btree_map_scale",
+      "theorem_name": "loom_ev_t3_btree_scale_3",
+      "extracted_proof": "by\n  induction t with\n  | leaf v => \n    simp [BTree.map, BTree.sum]\n    (repeat' first | constructor | omega) -- Not needed, just use omega\n    omega\n  | node l r ihl ihr => \n    simp [BTree.map, BTree.sum]\n    (repeat' first | constructor | omega) -- Not needed, just use omega\n    -- We need to prove (19 * l.sum + 19 * r.sum) = 19 * (l.sum + r.sum)\n    -- Since we are in Pure-Init and cannot use 'ring', we use the distributive property of Nat.\n    -- However, omega handles basic linear arithmetic on Nats.\n    have h1 := ihl\n    have h2 := ihr\n    rw [h1, h2]\n    (repeat' first | constructor | omega)\n    omega",
+      "raw_check": {
+        "theorem_name": "loom_ev_t3_btree_scale_3",
+        "lean_rc": 1,
+        "leanchecker_rc": 1,
+        "axioms": [
+          "sorryAx"
+        ],
+        "status": "COMPILE_ERROR",
+        "passed": false,
+        "tau_rank": 7,
+        "tau_score_x100": -1000,
+        "refusal_codes": [
+          "LEAN_COMPILE_FAILED",
+          "LEANCHECKER_FRESH_FAILED",
+          "AXIOM_GATE_COMPILE_ERROR"
+        ],
+        "diagnostic": "/tmp/loom_oracle_jabbhtod/Probe.lean:23:6: error: No goals to be solved\n/tmp/loom_oracle_jabbhtod/Probe.lean:30:6: error: No goals to be solved\n'loom_ev_t3_btree_scale_3' depends on axioms: [sorryAx]",
+        "decl_sha256": "08e1bdafc5a216429a2e5b64975dcb5968a0987f26218fb7782013f79aee18c6"
+      },
+      "purification": null,
+      "final_pure_init_passed": false
+    },
+    {
+      "task_id": "loom_ev_t4_v4_had_inv_0",
+      "tier": "T4",
+      "family": "v4_had4_involution",
+      "theorem_name": "loom_ev_t4_v4_had_inv_0",
+      "extracted_proof": "by\n    cases u with\n    | mk a b c d =>\n      simp [V4.had4, V4.scale4, V4.add4]\n      (repeat' first | constructor | omega)",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_v4_had_inv_0",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "status": "CLEAN_PURE_INIT",
+        "passed": true,
+        "tau_rank": 2,
+        "tau_score_x100": 100,
+        "refusal_codes": [],
+        "diagnostic": "/tmp/loom_oracle_ccsslmqp/Probe.lean:23:34: warning: This simp argument is unused:\n  V4.add4\n\nHint: Omit it from the simp argument list.\n  [apply] simp [V4.had4, V4.scale4]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\n'loom_ev_t4_v4_had_inv_0' depends on axioms: [propext, Quot.sound]",
+        "decl_sha256": "7e843fccb8bfe57507c0f43c735ddc69093259757f08134588f7fe0613b89b18"
+      },
+      "purification": null,
+      "final_pure_init_passed": true
+    },
+    {
+      "task_id": "loom_ev_t4_v4_had_inv_1",
+      "tier": "T4",
+      "family": "v4_had4_involution",
+      "theorem_name": "loom_ev_t4_v4_had_inv_1",
+      "extracted_proof": "by\n    cases u with\n    | mk x0 x1 x2 x3 =>\n      simp [V4.had4, V4.scale4, V4.add4]\n      (repeat' first | constructor | omega)",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_v4_had_inv_1",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "status": "CLEAN_PURE_INIT",
+        "passed": true,
+        "tau_rank": 2,
+        "tau_score_x100": 100,
+        "refusal_codes": [],
+        "diagnostic": "/tmp/loom_oracle_k_1tshsz/Probe.lean:23:34: warning: This simp argument is unused:\n  V4.add4\n\nHint: Omit it from the simp argument list.\n  [apply] simp [V4.had4, V4.scale4]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\n'loom_ev_t4_v4_had_inv_1' depends on axioms: [propext, Quot.sound]",
+        "decl_sha256": "676530b810c82f0d9d7283707c94f887fb2b2364cd2f9de70c9d30b067dbba56"
+      },
+      "purification": null,
+      "final_pure_init_passed": true
+    },
+    {
+      "task_id": "loom_ev_t4_v4_had_inv_2",
+      "tier": "T4",
+      "family": "v4_had4_involution",
+      "theorem_name": "loom_ev_t4_v4_had_inv_2",
+      "extracted_proof": "by\n    cases u with\n    | mk x0 x1 x2 x3 =>\n      simp [V4.had4, V4.scale4, V4.add4]\n      (repeat' first | constructor | omega)",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_v4_had_inv_2",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "status": "CLEAN_PURE_INIT",
+        "passed": true,
+        "tau_rank": 2,
+        "tau_score_x100": 100,
+        "refusal_codes": [],
+        "diagnostic": "/tmp/loom_oracle_pk3gb2og/Probe.lean:23:34: warning: This simp argument is unused:\n  V4.add4\n\nHint: Omit it from the simp argument list.\n  [apply] simp [V4.had4, V4.scale4]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\n'loom_ev_t4_v4_had_inv_2' depends on axioms: [propext, Quot.sound]",
+        "decl_sha256": "76c153555e753af206ddd43319e86f07c855b777668a58f74313ee1a528ba559"
+      },
+      "purification": null,
+      "final_pure_init_passed": true
+    },
+    {
+      "task_id": "loom_ev_t4_v4_had_inv_3",
+      "tier": "T4",
+      "family": "v4_had4_involution",
+      "theorem_name": "loom_ev_t4_v4_had_inv_3",
+      "extracted_proof": "by\n    cases u with\n    | mk x0 x1 x2 x3 =>\n      simp [V4.had4, V4.scale4, V4.add4]\n      (repeat' first | constructor | omega)",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_v4_had_inv_3",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "status": "CLEAN_PURE_INIT",
+        "passed": true,
+        "tau_rank": 2,
+        "tau_score_x100": 100,
+        "refusal_codes": [],
+        "diagnostic": "/tmp/loom_oracle_5m0tk_om/Probe.lean:23:34: warning: This simp argument is unused:\n  V4.add4\n\nHint: Omit it from the simp argument list.\n  [apply] simp [V4.had4, V4.scale4]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\n'loom_ev_t4_v4_had_inv_3' depends on axioms: [propext, Quot.sound]",
+        "decl_sha256": "2e7877b66c0386db9a4e35bfafbbce0c51b236c49d3dde63f37087ecb476b701"
+      },
+      "purification": null,
+      "final_pure_init_passed": true
+    },
+    {
+      "task_id": "loom_ev_t4_v4_had_add_0",
+      "tier": "T4",
+      "family": "v4_had4_linear",
+      "theorem_name": "loom_ev_t4_v4_had_add_0",
+      "extracted_proof": "by\n    cases u with\n    | mk ux0 ux1 ux2 ux3 =>\n    cases v with\n    | mk vx0 vx1 vx2 vx3 =>\n    simp [V4.had4, V4.scale4, V4.add4]\n    (repeat' first | constructor | omega)",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_v4_had_add_0",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "status": "CLEAN_PURE_INIT",
+        "passed": true,
+        "tau_rank": 2,
+        "tau_score_x100": 100,
+        "refusal_codes": [],
+        "diagnostic": "'loom_ev_t4_v4_had_add_0' depends on axioms: [propext, Quot.sound]",
+        "decl_sha256": "3dec031e0c5269a49fd71b400e7e621fe5ca1d6acd3f0d6ead2f2ca6cc65a2aa"
+      },
+      "purification": null,
+      "final_pure_init_passed": true
+    },
+    {
+      "task_id": "loom_ev_t4_v4_had_add_1",
+      "tier": "T4",
+      "family": "v4_had4_linear",
+      "theorem_name": "loom_ev_t4_v4_had_add_1",
+      "extracted_proof": "by\n    cases u with\n    | mk ux0 ux1 ux2 ux3 =>\n    cases v with\n    | mk vx0 vx1 vx2 vx3 =>\n    simp [V4.had4, V4.scale4, V4.add4]\n    (repeat' first | constructor | omega)",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_v4_had_add_1",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "status": "CLEAN_PURE_INIT",
+        "passed": true,
+        "tau_rank": 2,
+        "tau_score_x100": 100,
+        "refusal_codes": [],
+        "diagnostic": "'loom_ev_t4_v4_had_add_1' depends on axioms: [propext, Quot.sound]",
+        "decl_sha256": "5e1f1a034741e469795e3f09a817272a223cda7ee609074815df9acdbc5ee9b0"
+      },
+      "purification": null,
+      "final_pure_init_passed": true
+    },
+    {
+      "task_id": "loom_ev_t4_v4_had_add_2",
+      "tier": "T4",
+      "family": "v4_had4_linear",
+      "theorem_name": "loom_ev_t4_v4_had_add_2",
+      "extracted_proof": "by\n    cases u with\n    | mk ux0 ux1 ux2 ux3 =>\n    cases v with\n    | mk vx0 vx1 vx2 vx3 =>\n    simp [V4.had4, V4.scale4, V4.add4]\n    (repeat' first | constructor | omega)",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_v4_had_add_2",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "status": "CLEAN_PURE_INIT",
+        "passed": true,
+        "tau_rank": 2,
+        "tau_score_x100": 100,
+        "refusal_codes": [],
+        "diagnostic": "'loom_ev_t4_v4_had_add_2' depends on axioms: [propext, Quot.sound]",
+        "decl_sha256": "c74fd0dfe70c37cbfe0a297bae02f320021bb3f5a071d9ed7bf7505f006d472c"
+      },
+      "purification": null,
+      "final_pure_init_passed": true
+    },
+    {
+      "task_id": "loom_ev_t4_v4_had_add_3",
+      "tier": "T4",
+      "family": "v4_had4_linear",
+      "theorem_name": "loom_ev_t4_v4_had_add_3",
+      "extracted_proof": "by\n    cases u with\n    | mk ux0 ux1 ux2 ux3 =>\n    cases v with\n    | mk vx0 vx1 vx2 vx3 =>\n    simp [V4.had4, V4.scale4, V4.add4]\n    (repeat' first | constructor | omega)",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_v4_had_add_3",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "status": "CLEAN_PURE_INIT",
+        "passed": true,
+        "tau_rank": 2,
+        "tau_score_x100": 100,
+        "refusal_codes": [],
+        "diagnostic": "'loom_ev_t4_v4_had_add_3' depends on axioms: [propext, Quot.sound]",
+        "decl_sha256": "56aee46ee9472d2444741bb368b9287af6e51d85bcb4527caed815f5cef13cfc"
+      },
+      "purification": null,
+      "final_pure_init_passed": true
+    },
+    {
+      "task_id": "loom_ev_t4_vec2_shear_0",
+      "tier": "T4",
+      "family": "vec2_shear_scale",
+      "theorem_name": "loom_ev_t4_vec2_shear_0",
+      "extracted_proof": "by\n    cases v with\n    | mk vx vy =>\n      simp [Vec2.shear, Vec2.scale, Vec2.scale, Vec2.shear]\n      (repeat' first | constructor | omega)",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_vec2_shear_0",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "status": "CLEAN_PURE_INIT",
+        "passed": true,
+        "tau_rank": 2,
+        "tau_score_x100": 100,
+        "refusal_codes": [],
+        "diagnostic": "'loom_ev_t4_vec2_shear_0' depends on axioms: [propext, Quot.sound]",
+        "decl_sha256": "1e6861cebbc380b7d99a9424e7f7e76e23a41272310f9da65d413ee577b4657c"
+      },
+      "purification": null,
+      "final_pure_init_passed": true
+    },
+    {
+      "task_id": "loom_ev_t4_vec2_shear_1",
+      "tier": "T4",
+      "family": "vec2_shear_scale",
+      "theorem_name": "loom_ev_t4_vec2_shear_1",
+      "extracted_proof": "by\n    cases v with\n    | mk vx vy =>\n      simp [Vec2.shear, Vec2.scale, Vec2.scale, Vec2.shear]\n      (repeat' first | constructor | omega)",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_vec2_shear_1",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "status": "CLEAN_PURE_INIT",
+        "passed": true,
+        "tau_rank": 2,
+        "tau_score_x100": 100,
+        "refusal_codes": [],
+        "diagnostic": "'loom_ev_t4_vec2_shear_1' depends on axioms: [propext, Quot.sound]",
+        "decl_sha256": "e5075f6909dd4e9f2fa4232d082b02d6bafacc59f0a6c717947b77b3532e2ac9"
+      },
+      "purification": null,
+      "final_pure_init_passed": true
+    },
+    {
+      "task_id": "loom_ev_t4_vec2_shear_2",
+      "tier": "T4",
+      "family": "vec2_shear_scale",
+      "theorem_name": "loom_ev_t4_vec2_shear_2",
+      "extracted_proof": "by\n    cases v with\n    | mk vx vy =>\n      simp [Vec2.shear, Vec2.scale, Vec2.scale, Vec2.shear]\n      (repeat' first | constructor | omega)",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_vec2_shear_2",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "status": "CLEAN_PURE_INIT",
+        "passed": true,
+        "tau_rank": 2,
+        "tau_score_x100": 100,
+        "refusal_codes": [],
+        "diagnostic": "'loom_ev_t4_vec2_shear_2' depends on axioms: [propext, Quot.sound]",
+        "decl_sha256": "ee619c35d9eef897048dc2b91b038df0a7dc6a5ce8e866539deddf530498603a"
+      },
+      "purification": null,
+      "final_pure_init_passed": true
+    },
+    {
+      "task_id": "loom_ev_t4_vec2_shear_3",
+      "tier": "T4",
+      "family": "vec2_shear_scale",
+      "theorem_name": "loom_ev_t4_vec2_shear_3",
+      "extracted_proof": "by\n    cases v with\n    | mk vx vy =>\n      simp [Vec2.shear, Vec2.scale, Vec2.scale, Vec2.shear]\n      (repeat' first | constructor | omega)",
+      "raw_check": {
+        "theorem_name": "loom_ev_t4_vec2_shear_3",
+        "lean_rc": 0,
+        "leanchecker_rc": 0,
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "status": "CLEAN_PURE_INIT",
+        "passed": true,
+        "tau_rank": 2,
+        "tau_score_x100": 100,
+        "refusal_codes": [],
+        "diagnostic": "'loom_ev_t4_vec2_shear_3' depends on axioms: [propext, Quot.sound]",
+        "decl_sha256": "dd76ff0ee0345f1e636fd4970fb670ca8763790a9e0e725473051676859af0f1"
+      },
+      "purification": null,
+      "final_pure_init_passed": true
+    }
+  ]
+}
