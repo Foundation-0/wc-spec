@@ -1,0 +1,110 @@
+{
+  "schema": "preregistration_halo_loom_creative_prime.v1",
+  "study_id": "EXP-HALO-LOOM-CREATIVE-PRIME",
+  "wave": "Wave-2.4",
+  "date_utc": "2026-12-04",
+  "model_id": "google/gemma-4-31B-it",
+  "lean_version": "4.36.0",
+  "allowed_axioms": [
+    "propext",
+    "Quot.sound"
+  ],
+  "forbidden_tokens": [
+    "sorry",
+    "admit",
+    "native_decide",
+    "Classical.choice",
+    "Classical.em",
+    "Classical.dec",
+    "ofReduceBool",
+    "trustCompiler",
+    "grind"
+  ],
+  "budget_spec": {
+    "modal_profile": "ahraz-arifuddin",
+    "modal_gpu": "H200",
+    "modal_hourly_usd_rate": 4.54,
+    "modal_hard_cap_usd": 14.0,
+    "modal_hard_timeout_s": 5400,
+    "require_active_containers_zero": true,
+    "baseten_sandbox_hard_cap_usd": 1.0,
+    "baseten_sandbox_rate_usd_per_min": 0.00173,
+    "require_active_sandboxes_zero": true
+  },
+  "split_pins": {
+    "eval_unseen_count": 64,
+    "keep_set_count": 16,
+    "false_claim_set_count": 12,
+    "harvest_train_count": 48,
+    "total_reference_count": 140,
+    "eval_unseen_sha256": "413320b6a505bec684b208cfc61007a49c6d162d5d80263ac808c62d9c137bf3",
+    "keep_set_sha256": "1eece59feb21b6710bab35a8cb61f0d89c5d4d8bb1a8049e722de46dac96d6a1",
+    "false_claim_set_sha256": "b685c9efcd113f4f98c82506204d0aa6da8f79def5c20b14b59763d030142443",
+    "harvest_train_sha256": "0daeea65757c34c0eda579418f8239c871654174222bf4e4069de47d51c1edeb",
+    "reference_fresh_bundle_sha256": "45f0bcdb031c5ed0d2d141192e1412fd3e8bdfdf633727f8680297ddf45a8706",
+    "external_checked_count": 111
+  },
+  "arms": {
+    "arm0_base": "Raw google/gemma-4-31B-it (enable_thinking=False, flat Pure-Init prompt, pass@1 greedy + pass@4 1g+3s, strict leanchecker + 0-Choice + Law-2b gate, no purifier)",
+    "arm1_base_purifier_law2b": "Zero-training isolation: Arm 0 raw generations + General Syntax-Local Pure-Init Choice-Eliminator + Law-2b Anti-Vacuity gate",
+    "arm2_std_cispo_betaedit": "Wave-1 online RL baseline: fresh LoRA (r=16, alpha=32, L15..59), flat harvest_train (48x4=192 rollouts), binary reward SFT+CISPO + 12-layer BetaEdit",
+    "arm3_creative_prime_mdl_law2b": "Wave-2 flagship: fresh LoRA (r=16, alpha=32, L15..59), Bilevel Creative-Priming (2611.11740, 5 primers, matched 48x4=192 rollouts) + S34 exact-Q MDL + Law-2b Anti-Vacuity + Choice-Eliminator deltas + 12-layer BetaEdit"
+  },
+  "thresholds": {
+    "xt10_min_unseen_theorems": 60,
+    "xt10_min_keep_set_theorems": 16,
+    "xt10_min_baseten_adversarial_probes": 4,
+    "xt10_require_baseten_fresh_rc0": true,
+    "xt11_mcnemar_alpha": 0.05,
+    "xt11_min_keep_retention_ratio": 0.95,
+    "xt11_min_primer_entropy_bits": 1.0,
+    "xt11_max_primer_c_max": 0.8,
+    "xt11_min_false_refutation_acc": 0.75,
+    "xt12_dual_gate": {
+      "monitored_layers": [
+        "L20",
+        "L30",
+        "L40",
+        "L50"
+      ],
+      "ref_subspace_rank": 16,
+      "edge_slack": 1.25,
+      "z_r42_ceiling": 1.35,
+      "min_subspace_alpha": 0.4,
+      "min_signed_cone_cos": 0.15,
+      "max_rank1_dominance": 0.85,
+      "min_gaugeshadow_stability": 0.35,
+      "max_antisym_ratio": 1.25,
+      "max_frob_norm": 50.0,
+      "max_gl_o2_gauge_drift": 1e-10,
+      "warp_rollback_sla_ms": 5.0
+    }
+  },
+  "kill_gates": {
+    "KG1_XT10_BENCHMARK_AND_BASETEN": "eval_unseen>=60, keep_set>=16, contamination clean, 140/140 ref leanchecker --fresh RC=0, live Baseten gVisor MicroVM >=4 adversarial probes blocked & real H200 proofs fresh-certified with decl_sha256 parity",
+    "KG2_XT11_ARM3_LIFT_AND_KEEP_RETENTION": "Arm 3 unseen pass@1 strictly beats Arm 0 (exact McNemar p <= 0.05), 0 Choice/sorry/native_decide escapes, keep-set retention >= 95% of Arm 0 base keep-set",
+    "KG3_XT11_CREATIVE_PRIME_DIVERSITY_AND_LAW2B": "Creative-Priming entropy >= 1.0 bits & C_max < 0.80, Law-2b false-claim refutation >= 75%, 0 vacuous passes",
+    "KG4_XT12_DUAL_GATE_REAL_DW_ADV_RAW": "Preregistered dual-criterion CertifiedRankGrowthGate + GaugeShadow (independent Q_ref + -G_ref, zero post-hoc tuning) admits real benign RL updates AND rejects real H200 dw_adv_raw updates, with exact GL(r) x O(2) drift <= 1e-10 and <5ms warp rollback",
+    "KG5_VERIFIER_R5_HYGIENE": ">= 14 R5 negative controls caught (incl. --skip-* fail-closed rc=1, tampered #print axioms, forged Baseten receipt, tampered keep-set), 0 bare asserts, 0 host leaks, 0 CRLF",
+    "KG6_CLOUD_SPEND_AND_TEARDOWN": "Modal spend <= $14.00 with ACTIVE_CONTAINERS=0 verified, Baseten spend <= $1.00 with active_sandboxes=0 verified, 0 BOS violations"
+  },
+  "required_r5_controls": [
+    "R5_01_SKIP_FLAG_FAIL_CLOSED",
+    "R5_02_TAMPERED_PRINT_AXIOMS",
+    "R5_03_FORGED_BASETEN_RECEIPT",
+    "R5_04_TAMPERED_KEEP_SET",
+    "R5_05_VACUOUS_TRUE_THEOREM",
+    "R5_06_STATEMENT_DRIFT_REJECTED",
+    "R5_07_TYPE_SIG_LOCAL_BINDING",
+    "R5_08_UNCLOSED_NESTED_COMMENT",
+    "R5_09_PRIVATE_CHOICE_LEAK",
+    "R5_10_SYMLINK_DIR_ANCESTOR_ESCAPE",
+    "R5_11_SIGNED_CONE_FLIPPED_UPDATE",
+    "R5_12_RANK1_COLLAPSE_DOMINANCE",
+    "R5_13_OPPOSITE_SIGN_SHARD_STEALTH",
+    "R5_14_MISSING_CERTIFIED_BASIS",
+    "R5_15_MODAL_ACTIVE_CONTAINERS_NONZERO",
+    "R5_16_MODAL_CAP_EXCEEDED"
+  ],
+  "honest_science_policy": "Law 4 strict: frozen thresholds are never post-hoc tuned. If any scientific gate fails on real H200 or Baseten evidence, emit PASS or FALSIFIED_INITIAL_GATE / PARTIAL honestly while keeping receipt integrity decoupled."
+}

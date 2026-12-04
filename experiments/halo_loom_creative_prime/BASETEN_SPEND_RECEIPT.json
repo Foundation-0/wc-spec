@@ -1,0 +1,11 @@
+{
+  "active_sandboxes_after_teardown": 0,
+  "estimated_baseten_usd": 0.002149,
+  "hard_cap_usd": 1.0,
+  "runtime_isolation": "gVisor_MicroVM",
+  "sandbox_name": "halo-loom-w2-fa9ef66b7a",
+  "schema": "baseten_spend_receipt.v1",
+  "total_wall_s": 74.515,
+  "verification_sha256": "62bcb4242e40a51fcc0f348b5be27851ff3f0a5fbf9f370c1823b8bd94175d62",
+  "within_cap": true
+}

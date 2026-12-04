@@ -1,0 +1,26 @@
+{
+  "active_containers_after_teardown": 0,
+  "estimated_modal_usd": 6.5931,
+  "gpu": "H200",
+  "hard_cap_usd": 14.0,
+  "hourly_usd_rate": 4.54,
+  "modal_profile": "ahraz-arifuddin",
+  "rate_estimate_note": "cumulative wall_s * published_h200_rate_4.54_per_hr_NOT_cloud_invoice",
+  "runs": [
+    {
+      "app_id": "ap-Bj0lkBw8rdoAwsKuwoPTbj",
+      "estimated_usd": 3.4883,
+      "run_id": "run1_unbounded_cispo_collapse_discovery",
+      "wall_s": 2766.03
+    },
+    {
+      "app_id": "ap-ALeJmevrXGqMwxmczTN8uW",
+      "estimated_usd": 3.1048,
+      "run_id": "run2_bounded_cispo_primary",
+      "wall_s": 2461.99
+    }
+  ],
+  "schema": "modal_spend_receipt.v1",
+  "total_wall_s": 5228.02,
+  "within_cap": true
+}

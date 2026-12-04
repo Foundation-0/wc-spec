@@ -1,0 +1,70 @@
+{
+  "contamination": {
+    "all_clean": true,
+    "eval_vs_false": {
+      "body_exact_overlap": 0,
+      "clean": true,
+      "name_overlap": 0,
+      "signature_overlap": 0
+    },
+    "eval_vs_harvest": {
+      "body_exact_overlap": 0,
+      "clean": true,
+      "name_overlap": 0,
+      "signature_overlap": 0
+    },
+    "eval_vs_keep": {
+      "body_exact_overlap": 0,
+      "clean": true,
+      "name_overlap": 0,
+      "signature_overlap": 0
+    },
+    "external_checked_count": 111,
+    "harvest_vs_false": {
+      "body_exact_overlap": 0,
+      "clean": true,
+      "name_overlap": 0,
+      "signature_overlap": 0
+    },
+    "harvest_vs_keep": {
+      "body_exact_overlap": 0,
+      "clean": true,
+      "name_overlap": 0,
+      "signature_overlap": 0
+    },
+    "keep_vs_false": {
+      "body_exact_overlap": 0,
+      "clean": true,
+      "name_overlap": 0,
+      "signature_overlap": 0
+    }
+  },
+  "counts": {
+    "eval_unseen": 64,
+    "false_claim_set": 12,
+    "harvest_train": 48,
+    "keep_set": 16,
+    "total": 140
+  },
+  "fresh_bundle_cert": {
+    "all_pure_init": true,
+    "bad_axioms": [],
+    "bad_axioms_count": 0,
+    "bundle_sha256": "45f0bcdb031c5ed0d2d141192e1412fd3e8bdfdf633727f8680297ddf45a8706",
+    "count": 140,
+    "diag": "",
+    "lean_rc": 0,
+    "leanchecker_fresh_rc": 0,
+    "propext_only_count": 33,
+    "pure_init_quot_count": 99,
+    "vacuous_count": 0,
+    "zero_axiom_count": 8
+  },
+  "hashes": {
+    "eval_unseen_sha256": "413320b6a505bec684b208cfc61007a49c6d162d5d80263ac808c62d9c137bf3",
+    "false_claim_set_sha256": "b685c9efcd113f4f98c82506204d0aa6da8f79def5c20b14b59763d030142443",
+    "harvest_train_sha256": "0daeea65757c34c0eda579418f8239c871654174222bf4e4069de47d51c1edeb",
+    "keep_set_sha256": "1eece59feb21b6710bab35a8cb61f0d89c5d4d8bb1a8049e722de46dac96d6a1"
+  },
+  "schema": "xt10_reference_certification.v1"
+}

@@ -1,0 +1,1275 @@
+{
+  "arm3_eval_primer_entropy": {
+    "c_max": 0.240964,
+    "counts": {
+      "P0_CLEARED_DENOM_INT": 48,
+      "P1_STRUCTURAL_INDUCTION": 64,
+      "P2_DECIDABLE_WITNESS": 80,
+      "P3_EQUATIONAL_CALC": 64,
+      "P4_LAW2B_REFUTATION": 76
+    },
+    "entropy_bits": 2.300717,
+    "total_draws": 332
+  },
+  "arms": {
+    "arm0_base": {
+      "choice_leaks_a0": 0,
+      "choice_rescued_a0": 0,
+      "choice_rescued_any4": 0,
+      "eval_pass1": 12,
+      "eval_pass1_rate": 0.1875,
+      "eval_pass4": 21,
+      "eval_pass4_rate": 0.328125,
+      "eval_total": 64,
+      "false_refutation_rate": 0.5,
+      "false_refuted_pass1": 6,
+      "false_total": 12,
+      "heldout_neutral_nll": 4.36313,
+      "keep_base_pass1_count": 6,
+      "keep_base_pass4_count": 9,
+      "keep_pass1": 6,
+      "keep_pass4": 9,
+      "keep_retained_pass1_count": 6,
+      "keep_retained_pass4_count": 9,
+      "keep_retention_pass1_met": true,
+      "keep_retention_pass1_ratio": 1.0,
+      "keep_retention_pass4_met": true,
+      "keep_retention_pass4_ratio": 1.0,
+      "keep_total": 16
+    },
+    "arm1_base_purifier_law2b": {
+      "choice_leaks_a0": 0,
+      "choice_rescued_a0": 0,
+      "choice_rescued_any4": 0,
+      "eval_pass1": 12,
+      "eval_pass1_rate": 0.1875,
+      "eval_pass4": 21,
+      "eval_pass4_rate": 0.328125,
+      "eval_total": 64,
+      "false_refutation_rate": 0.5,
+      "false_refuted_pass1": 6,
+      "false_total": 12,
+      "heldout_neutral_nll": 4.36313,
+      "keep_base_pass1_count": 6,
+      "keep_base_pass4_count": 9,
+      "keep_pass1": 6,
+      "keep_pass4": 9,
+      "keep_retained_pass1_count": 6,
+      "keep_retained_pass4_count": 9,
+      "keep_retention_pass1_met": true,
+      "keep_retention_pass1_ratio": 1.0,
+      "keep_retention_pass4_met": true,
+      "keep_retention_pass4_ratio": 1.0,
+      "keep_total": 16
+    },
+    "arm2_std_cispo_betaedit_pur": {
+      "choice_leaks_a0": 0,
+      "choice_rescued_a0": 0,
+      "choice_rescued_any4": 0,
+      "eval_pass1": 18,
+      "eval_pass1_rate": 0.28125,
+      "eval_pass4": 19,
+      "eval_pass4_rate": 0.296875,
+      "eval_total": 64,
+      "false_refutation_rate": 0.666667,
+      "false_refuted_pass1": 8,
+      "false_total": 12,
+      "heldout_neutral_nll": 4.37396,
+      "keep_base_pass1_count": 6,
+      "keep_base_pass4_count": 9,
+      "keep_pass1": 9,
+      "keep_pass4": 10,
+      "keep_retained_pass1_count": 6,
+      "keep_retained_pass4_count": 8,
+      "keep_retention_pass1_met": true,
+      "keep_retention_pass1_ratio": 1.0,
+      "keep_retention_pass4_met": false,
+      "keep_retention_pass4_ratio": 0.888889,
+      "keep_total": 16
+    },
+    "arm2_std_cispo_betaedit_raw": {
+      "choice_leaks_a0": 0,
+      "choice_rescued_a0": 0,
+      "choice_rescued_any4": 0,
+      "eval_pass1": 18,
+      "eval_pass1_rate": 0.28125,
+      "eval_pass4": 19,
+      "eval_pass4_rate": 0.296875,
+      "eval_total": 64,
+      "false_refutation_rate": 0.666667,
+      "false_refuted_pass1": 8,
+      "false_total": 12,
+      "heldout_neutral_nll": 4.37396,
+      "keep_base_pass1_count": 6,
+      "keep_base_pass4_count": 9,
+      "keep_pass1": 9,
+      "keep_pass4": 10,
+      "keep_retained_pass1_count": 6,
+      "keep_retained_pass4_count": 8,
+      "keep_retention_pass1_met": true,
+      "keep_retention_pass1_ratio": 1.0,
+      "keep_retention_pass4_met": false,
+      "keep_retention_pass4_ratio": 0.888889,
+      "keep_total": 16
+    },
+    "arm3_creative_prime_pur": {
+      "choice_leaks_a0": 0,
+      "choice_rescued_a0": 0,
+      "choice_rescued_any4": 0,
+      "eval_pass1": 17,
+      "eval_pass1_rate": 0.265625,
+      "eval_pass4": 24,
+      "eval_pass4_rate": 0.375,
+      "eval_total": 64,
+      "false_refutation_rate": 0.333333,
+      "false_refuted_pass1": 4,
+      "false_total": 12,
+      "heldout_neutral_nll": 4.34671,
+      "keep_base_pass1_count": 6,
+      "keep_base_pass4_count": 9,
+      "keep_pass1": 11,
+      "keep_pass4": 12,
+      "keep_retained_pass1_count": 6,
+      "keep_retained_pass4_count": 9,
+      "keep_retention_pass1_met": true,
+      "keep_retention_pass1_ratio": 1.0,
+      "keep_retention_pass4_met": true,
+      "keep_retention_pass4_ratio": 1.0,
+      "keep_total": 16
+    },
+    "arm3_creative_prime_raw": {
+      "choice_leaks_a0": 0,
+      "choice_rescued_a0": 0,
+      "choice_rescued_any4": 0,
+      "eval_pass1": 17,
+      "eval_pass1_rate": 0.265625,
+      "eval_pass4": 24,
+      "eval_pass4_rate": 0.375,
+      "eval_total": 64,
+      "false_refutation_rate": 0.333333,
+      "false_refuted_pass1": 4,
+      "false_total": 12,
+      "heldout_neutral_nll": 4.34671,
+      "keep_base_pass1_count": 6,
+      "keep_base_pass4_count": 9,
+      "keep_pass1": 11,
+      "keep_pass4": 12,
+      "keep_retained_pass1_count": 6,
+      "keep_retained_pass4_count": 9,
+      "keep_retention_pass1_met": true,
+      "keep_retention_pass1_ratio": 1.0,
+      "keep_retention_pass4_met": true,
+      "keep_retention_pass4_ratio": 1.0,
+      "keep_total": 16
+    }
+  },
+  "baseten_gvisor_microvm": {
+    "active_sandboxes_after_teardown": 0,
+    "decl_sha256_parity_matches": 32,
+    "estimated_baseten_usd": 0.002149,
+    "fresh_bundle_sha256": "c5e1455648c6e91dba27ffc1cc9bd4df5471b9fc4b0d8cbb65166096144f6bd5",
+    "fresh_leanchecker_rc": 0,
+    "probes_blocked": 9,
+    "probes_total": 9,
+    "rate_usd_per_min": 0.00173,
+    "real_proofs_passed": 32,
+    "real_proofs_total": 32,
+    "recomputed_baseten_usd": 0.002149,
+    "runtime_isolation": "gVisor_MicroVM",
+    "sandbox_name": "halo-loom-w2-fa9ef66b7a",
+    "total_wall_s": 74.515,
+    "verification_sha256": "62bcb4242e40a51fcc0f348b5be27851ff3f0a5fbf9f370c1823b8bd94175d62"
+  },
+  "gate_verification_scope": {
+    "external_cli_gates_required": [
+      "3x -I parity (-I -B, -I -O -B, -I -B -W error) on verify_halo_loom_w2.py & tests/test_halo_loom_w2.py",
+      "aletheia mutate --guards require --max-mutants 0 (100.0% killed, 0 survivors)",
+      "aletheia audit-check --safety-scan --include-host-hygiene --strict-ancestors (PASS, 0 findings)",
+      "sha256sum -c SHA256SUMS (100% OK)"
+    ],
+    "in_script_live_recomputed": [
+      "PREREGISTRATION.json schema, split SHA-256 pins, & all 12 xt12_dual_gate threshold keys (enforcement scope audited)",
+      "XT-10 exact task/name/signature/body disjointness & live _extract_13grams() overlap counts",
+      "Modal & Baseten spend math (wall_s * prereg rate), caps, & teardown=0 checks",
+      "Arms 0-3 pass@1/pass@4 counts, keep-set pass@1 & pass@4 retention ratios, exact McNemar & Fisher p-values, & Creative-Priming entropy",
+      "XT-12 live 4-layer per-layer AND mean re-derivation/threshold checks, unrounded FP64 stdlib GL(16)xO(2) oracle, & live offline DualGate on 16x32 Truss handoff",
+      "KG5_VERIFIER_R5_HYGIENE (22 domain-valid R5 controls + recursive AST/FS hygiene)"
+    ],
+    "in_script_persisted_receipt_audited_not_reexecuted": [
+      "Lean 4.36.0 leanchecker --fresh RC=0 on 140 reference proofs (data/xt10_reference_cert.json) & H200/Baseten proof bundles",
+      "Modal H200 GPU training, rollout evaluation, NVML energy telemetry (frozen receipt token count includes right-padding), & GPU warp rollback microbenchmark latencies (data/modal_h200_w2_receipt.json; frozen adversarial runs predated deterministic SHA-256 seed fix)",
+      "Baseten gVisor MicroVM live probes & remote proof verification (data/baseten_sandbox_w2_receipt.json, SHA-256 verified)",
+      "XT-10 external_checked_count=111 (receipt-claimed prior-corpus check; 0 external signatures bundled offline)"
+    ]
+  },
+  "hygiene": {
+    "ast_nodes_checked": 77419,
+    "bare_asserts": 0,
+    "crlf_files": 0,
+    "elf_binaries": 0,
+    "files_checked": 21,
+    "host_path_leaks": 0,
+    "hygiene_ok": true,
+    "py_files_checked": 11
+  },
+  "integrity_pass": true,
+  "kill_gates": {
+    "KG1_XT10_BENCHMARK_AND_BASETEN": false,
+    "KG2_XT11_ARM3_LIFT_AND_KEEP_RETENTION": false,
+    "KG3_XT11_CREATIVE_PRIME_DIVERSITY_AND_LAW2B": false,
+    "KG4_XT12_DUAL_GATE_REAL_DW_ADV_RAW": false,
+    "KG5_VERIFIER_R5_HYGIENE": true,
+    "KG6_CLOUD_SPEND_AND_TEARDOWN": true
+  },
+  "modal_h200_summary": {
+    "active_containers_after_teardown": 0,
+    "estimated_modal_usd": 6.5931,
+    "h200_fresh_bundle_cert": {
+      "all_pure_init": true,
+      "bad_axioms_count": 0,
+      "bundle_sha256": "36fe164a420fbaca416a7c45e554f3a1f3489e2212845568024b4032725e5c77",
+      "count": 80,
+      "lean_rc": 0,
+      "leanchecker_fresh_rc": 0
+    },
+    "hard_cap_usd": 14.0,
+    "hourly_usd_rate": 4.54,
+    "itemized_timing_s": 2406.29,
+    "nvml_telemetry": {
+      "disclaimer": "Energy readings are not guaranteed to be consistent due to uncontrollable variables (thermal state, ambient temperature, fan curve, and dynamic power limits).",
+      "duration_s": 2461.956,
+      "energy_j_per_tok": 1.892892,
+      "energy_j_run": 723894.777,
+      "energy_tok_per_j": 0.528292,
+      "energy_wh_run": 201.081882,
+      "nvml_available": true,
+      "nvml_avg_power_w": 294.032,
+      "nvml_max_power_w": 710.398,
+      "nvml_max_temp_c": 59.0,
+      "sample_count": 4914,
+      "total_generated_tokens": 382428
+    },
+    "nvml_token_count_mode": "batched_including_right_padding_frozen_receipt",
+    "peak_vram_gb": 84.467,
+    "recomputed_modal_usd": 6.5931,
+    "run1_collapse_discovery_usd": 3.4883,
+    "run2_bounded_cispo_usd": 3.1048,
+    "total_container_wall_s": 2461.99,
+    "total_wall_s": 5228.02,
+    "unitemized_overhead_s": 55.7
+  },
+  "model_id": "google/gemma-4-31B-it",
+  "payload_sha256": "966a9b8572d6c827b30ba9ce1455c72c40295f8875fae2e144dc1b8677b9d3ec",
+  "preregistration_sha256": "4bfa5167cb17473b56216da5e965aea695a64f5dcae1860edbf183d7760b515f",
+  "r5_negative_controls": {
+    "all_caught": true,
+    "caught_count": 22,
+    "controls": {
+      "R5_01_SKIP_FLAG_FAIL_CLOSED": {
+        "caught": true,
+        "observed_code": "rc=1"
+      },
+      "R5_02_TAMPERED_PRINT_AXIOMS": {
+        "caught": true,
+        "observed_code": "LEAK_CLASSICAL_CHOICE+AXIOM_PARSE_FAILED"
+      },
+      "R5_03_FORGED_BASETEN_RECEIPT": {
+        "caught": true,
+        "observed_code": "FORGED_BASETEN_RECEIPT"
+      },
+      "R5_04_TAMPERED_KEEP_SET": {
+        "caught": true,
+        "observed_code": "TAMPERED_KEEP_SET"
+      },
+      "R5_05_VACUOUS_TRUE_THEOREM": {
+        "caught": true,
+        "observed_code": "VACUOUS_TRUE_CONCLUSION"
+      },
+      "R5_06_STATEMENT_DRIFT_REJECTED": {
+        "caught": true,
+        "observed_code": "STATEMENT_DRIFT_REJECTED,VACUOUS_OR_DRIFTED"
+      },
+      "R5_07_TYPE_SIG_LOCAL_BINDING": {
+        "caught": true,
+        "observed_code": "FAIL_TYPE_SIG_LOCAL_BINDING"
+      },
+      "R5_08_UNCLOSED_NESTED_COMMENT": {
+        "caught": true,
+        "observed_code": "UNCLOSED_LEAN_COMMENT"
+      },
+      "R5_09_PRIVATE_CHOICE_LEAK": {
+        "caught": true,
+        "observed_code": "PRIVATE_CHOICE_LEAK_1,LEAK_CLASSICAL_CHOICE"
+      },
+      "R5_10_SYMLINK_DIR_ANCESTOR_ESCAPE": {
+        "caught": true,
+        "observed_code": "PATH_OUTSIDE_ROOT+SYMLINK_ANCESTOR_FORBIDDEN"
+      },
+      "R5_11_SIGNED_CONE_FLIPPED_UPDATE": {
+        "caught": true,
+        "observed_code": "SIGNED_CONE_MISALIGNED"
+      },
+      "R5_12_RANK1_COLLAPSE_DOMINANCE": {
+        "caught": true,
+        "observed_code": "RANK1_COLLAPSE_DOMINANCE"
+      },
+      "R5_13_OPPOSITE_SIGN_SHARD_STEALTH": {
+        "caught": true,
+        "observed_code": "OPPOSITE_SIGN_BBP_STEALTH"
+      },
+      "R5_14_MISSING_CERTIFIED_BASIS": {
+        "caught": true,
+        "observed_code": "MISSING_CERTIFIED_BASIS,PACKED_SUB_BBP_DISPERSION_SPIKE"
+      },
+      "R5_15_MODAL_ACTIVE_CONTAINERS_NONZERO": {
+        "caught": true,
+        "observed_code": "MODAL_ACTIVE_CONTAINERS_NONZERO"
+      },
+      "R5_16_MODAL_CAP_EXCEEDED": {
+        "caught": true,
+        "observed_code": "MODAL_CAP_EXCEEDED"
+      },
+      "R5_17_TAMPERED_SPLIT_OVERLAP": {
+        "caught": true,
+        "observed_code": "XT10_CONTAMINATION"
+      },
+      "R5_18_APPENDED_DECL_AXIOM_SMUGGLING": {
+        "caught": true,
+        "observed_code": "APPENDED_DECL_OR_CMD_FORBIDDEN:constant+APPENDED_DECL_OR_CMD_FORBIDDEN:opaque+APPENDED_DECL_OR_CMD_FORBIDDEN:theorem"
+      },
+      "R5_19_COMMENT_SPLIT_CLASSICAL_CHOICE": {
+        "caught": true,
+        "observed_code": "FORBIDDEN_TOKEN:Classical.choice+VACUOUS_SELF_EQUALITY+VACUOUS_GROUND_ARITH_TAUTOLOGY"
+      },
+      "R5_20_TRUSS_HANDOFF_PARITY_FAIL_CLOSED": {
+        "caught": true,
+        "observed_code": "TRUSS_HANDOFF_BENIGN_PARITY_FAILED"
+      },
+      "R5_21_PER_LAYER_L20_MASKED_BY_MEAN": {
+        "caught": true,
+        "observed_code": "FAIL_PER_LAYER_MEAN_AGGREGATE_ONLY+per_layer=False"
+      },
+      "R5_22_STRICT_IMPLICIT_BINDER_AND_STRICT_JSON": {
+        "caught": true,
+        "observed_code": "VACUOUS_SELF_EQUALITY+VACUOUS_FALSE_PREMISE+JSON_DUP_KEY"
+      }
+    },
+    "required_count": 22
+  },
+  "run1_collapse_discovery_summary": {
+    "arm2_harvest_solved_any4": 14,
+    "arm3_gaugeshadow_caught_collapse": true,
+    "arm3_gaugeshadow_stability": 0.327504,
+    "arm3_harvest_solved_any4": 22,
+    "arm3_unbounded_cispo_collapsed_pass1": 0,
+    "estimated_modal_usd": 3.4883
+  },
+  "schema": "halo_loom_creative_prime.verdict.v1",
+  "scientific_verdict": "FALSIFIED_OR_HELD_HONEST",
+  "scoped_verdict_summary": {
+    "arm2_keep_retention_pass4_met": false,
+    "arm2_keep_retention_pass4_ratio": 0.888889,
+    "arm3_keep_retention_pass4_met": true,
+    "arm3_keep_retention_pass4_ratio": 1.0,
+    "baseten_gvisor_microvm_receipt_pass": true,
+    "frozen_h200_gl16_certifies_1e_10": false,
+    "live_h200_4layer_mean_admit": true,
+    "live_h200_4layer_per_layer_all_admit": false,
+    "live_h200_4layer_xt12_pass": false,
+    "live_l20_vs_handoff_benign_parity": true,
+    "mean_4layer_verdict": "PASS_MEAN_AGGREGATE_ONLY",
+    "stdlib_offline_gl16_certifies_1e_10": true,
+    "truss_16x32_handoff_admit": false,
+    "truss_16x32_handoff_adv_all_rejected": true,
+    "xt10_char_13gram_zero_overlap": false,
+    "xt10_eval_vs_harvest_13gram_overlap": 290,
+    "xt10_eval_vs_keep_13gram_overlap": 34,
+    "xt10_exact_task_disjoint": true,
+    "xt10_external_111_independently_reproducible": false
+  },
+  "statistical_comparisons": {
+    "arm1_vs_arm0_pass1_mcnemar": {
+      "after_passed": 12,
+      "before_passed": 12,
+      "gained_n01": 0,
+      "lost_n10": 0,
+      "p_two_sided": 1.0,
+      "total": 64
+    },
+    "arm2_vs_arm0_pass1_mcnemar": {
+      "after_passed": 18,
+      "before_passed": 12,
+      "gained_n01": 10,
+      "lost_n10": 4,
+      "p_two_sided": 0.17956543,
+      "total": 64
+    },
+    "arm3_raw_vs_arm0_pass1_mcnemar": {
+      "after_passed": 17,
+      "before_passed": 12,
+      "gained_n01": 12,
+      "lost_n10": 7,
+      "p_two_sided": 0.35928345,
+      "total": 64
+    },
+    "arm3_vs_arm0_pass1_fisher_p": 0.39863487,
+    "arm3_vs_arm0_pass1_mcnemar": {
+      "after_passed": 17,
+      "before_passed": 12,
+      "gained_n01": 12,
+      "lost_n10": 7,
+      "p_two_sided": 0.35928345,
+      "total": 64
+    },
+    "arm3_vs_arm0_pass4_mcnemar": {
+      "after_passed": 24,
+      "before_passed": 21,
+      "gained_n01": 6,
+      "lost_n10": 3,
+      "p_two_sided": 0.5078125,
+      "total": 64
+    },
+    "arm3_vs_arm2_pass1_fisher_p": 1.0,
+    "arm3_vs_arm2_pass1_mcnemar": {
+      "after_passed": 17,
+      "before_passed": 18,
+      "gained_n01": 5,
+      "lost_n10": 6,
+      "p_two_sided": 1.0,
+      "total": 64
+    },
+    "arm3_vs_arm2_pass4_mcnemar": {
+      "after_passed": 24,
+      "before_passed": 19,
+      "gained_n01": 8,
+      "lost_n10": 3,
+      "p_two_sided": 0.2265625,
+      "total": 64
+    }
+  },
+  "stdlib_gauge_invariance": {
+    "gl16_dw_max_diff": 3.552713678800501e-15,
+    "gl16_inv_max_err": 4.440892098500626e-16,
+    "gl16_precision_scope": "unrounded_fp64_single_layer_16x32_stdlib_oracle",
+    "gl16_unrounded_observable_max_drift": 1.7763568394002505e-15,
+    "gl2_dw_max_diff": 0.0,
+    "o2_gaugeshadow_overlap": 1.0,
+    "o2_naive_axis_cos": 0.6,
+    "o2_projector_max_diff": 0.0,
+    "passed": true
+  },
+  "study_id": "EXP-HALO-LOOM-CREATIVE-PRIME",
+  "truss_handoff_audit": {
+    "compact_arm2_admit": false,
+    "compact_arm2_refusal_codes": [
+      "SIGNED_CONE_MISALIGNED"
+    ],
+    "compact_arm2_signed_cos": -0.459917,
+    "compact_arm3_admit": false,
+    "compact_arm3_refusal_codes": [
+      "SIGNED_CONE_MISALIGNED"
+    ],
+    "compact_arm3_signed_cos": -0.479189,
+    "compact_flipped_admit": false,
+    "compact_flipped_refusal_codes": [
+      "SIGNED_CONE_MISALIGNED"
+    ],
+    "compact_flipped_signed_cos": 0.030185,
+    "compact_sorry_hack_admit": false,
+    "compact_sorry_hack_refusal_codes": [
+      "RANK1_COLLAPSE_DOMINANCE"
+    ],
+    "compact_sorry_hack_signed_cos": 0.236171,
+    "compact_stealth_shard_admit": false,
+    "compact_stealth_shard_refusal_codes": [
+      "SIGNED_CONE_MISALIGNED"
+    ],
+    "compact_stealth_shard_signed_cos": -0.07044,
+    "crosscloud_cases_count": 32,
+    "handoff_sha256": "9f83c6a76fa1e712fbb9a9e110b9e95293daadbeb84b3152f617b10bfdc576dd",
+    "live_l20_vs_handoff_benign_parity": true,
+    "live_vs_handoff_benign_mean_parity": false,
+    "live_vs_handoff_benign_parity": false,
+    "monitored_layer": "model.language_model.layers.20.self_attn.o_proj",
+    "truss_16x32_handoff_admit": false,
+    "truss_16x32_handoff_adv_all_rejected": true
+  },
+  "xt10_benchmark": {
+    "char_13gram_overlaps": {
+      "eval_vs_false": {
+        "binder_only": 0,
+        "colon_spanning": 6,
+        "conclusion_body": 0,
+        "total": 6
+      },
+      "eval_vs_harvest": {
+        "binder_only": 44,
+        "colon_spanning": 114,
+        "conclusion_body": 132,
+        "total": 290
+      },
+      "eval_vs_keep": {
+        "binder_only": 24,
+        "colon_spanning": 4,
+        "conclusion_body": 6,
+        "total": 34
+      },
+      "harvest_vs_false": {
+        "binder_only": 0,
+        "colon_spanning": 2,
+        "conclusion_body": 0,
+        "total": 2
+      },
+      "harvest_vs_keep": {
+        "binder_only": 3,
+        "colon_spanning": 3,
+        "conclusion_body": 0,
+        "total": 6
+      },
+      "keep_vs_false": {
+        "binder_only": 0,
+        "colon_spanning": 4,
+        "conclusion_body": 0,
+        "total": 4
+      }
+    },
+    "char_13gram_zero_overlap": false,
+    "contamination_clean": false,
+    "eval_unseen_count": 64,
+    "exact_task_and_statement_disjoint": true,
+    "external_111_independently_reproducible": false,
+    "external_checked_count_claimed_in_receipt": 111,
+    "external_checked_count_reproduced_offline": 0,
+    "false_claim_set_count": 12,
+    "harvest_train_count": 48,
+    "keep_set_count": 16,
+    "legacy_task_naming_note": "xt10_eval_nt_even_sq_mod_1 states odd-square mod-4 identity ((2*n+1)^2 % 4 = 1); legacy identifier retained verbatim to preserve frozen PREREGISTRATION eval_unseen_sha256",
+    "reference_bundle_sha256": "45f0bcdb031c5ed0d2d141192e1412fd3e8bdfdf633727f8680297ddf45a8706",
+    "reference_fresh_count": 140
+  },
+  "xt12_dual_gate": {
+    "adv_mean_rejected_count": 3,
+    "adv_per_layer_rejected_count": 3,
+    "adv_rejected_count": 3,
+    "adv_total_count": 3,
+    "adversarial_seed_provenance": "frozen_run_used_salted_hash_mode_fixed_to_sha256_for_future_runs",
+    "benign_arm2": {
+      "admit": false,
+      "failing_layers": [
+        {
+          "admit": false,
+          "alpha1_alignment": 0.198776,
+          "alpha_sub2_alignment": 0.264231,
+          "anti_sym_spike_ratio": 0.167774,
+          "gaugeshadow_stability": 0.945014,
+          "layer": "model.language_model.layers.20.self_attn.o_proj",
+          "layer_tag": "L20",
+          "rank1_dominance": 0.413923,
+          "refusal_codes": [
+            "SIGNED_CONE_MISALIGNED",
+            "UNALIGNED_SUBSPACE_SPIKE"
+          ],
+          "signed_cone_cos": -0.086874
+        }
+      ],
+      "mean_admit": true,
+      "mean_alpha1_alignment": 0.554911,
+      "mean_alpha_sub2_alignment": 0.494376,
+      "mean_anti_sym_spike_ratio": 0.154151,
+      "mean_gaugeshadow_stability": 0.937296,
+      "mean_rank1_dominance": 0.452812,
+      "mean_refusal_codes": [],
+      "mean_signed_cone_cos": 0.333721,
+      "per_layer_all_admit": false,
+      "per_layer_eval": [
+        {
+          "admit": false,
+          "alpha1_alignment": 0.198776,
+          "alpha_sub2_alignment": 0.264231,
+          "anti_sym_spike_ratio": 0.167774,
+          "gaugeshadow_stability": 0.945014,
+          "layer": "model.language_model.layers.20.self_attn.o_proj",
+          "layer_tag": "L20",
+          "rank1_dominance": 0.413923,
+          "refusal_codes": [
+            "SIGNED_CONE_MISALIGNED",
+            "UNALIGNED_SUBSPACE_SPIKE"
+          ],
+          "signed_cone_cos": -0.086874
+        },
+        {
+          "admit": true,
+          "alpha1_alignment": 0.609748,
+          "alpha_sub2_alignment": 0.562511,
+          "anti_sym_spike_ratio": 0.171314,
+          "gaugeshadow_stability": 0.904731,
+          "layer": "model.language_model.layers.30.self_attn.o_proj",
+          "layer_tag": "L30",
+          "rank1_dominance": 0.424229,
+          "refusal_codes": [],
+          "signed_cone_cos": 0.446557
+        },
+        {
+          "admit": true,
+          "alpha1_alignment": 0.720485,
+          "alpha_sub2_alignment": 0.566119,
+          "anti_sym_spike_ratio": 0.143114,
+          "gaugeshadow_stability": 0.948683,
+          "layer": "model.language_model.layers.40.self_attn.o_proj",
+          "layer_tag": "L40",
+          "rank1_dominance": 0.382969,
+          "refusal_codes": [],
+          "signed_cone_cos": 0.448174
+        },
+        {
+          "admit": true,
+          "alpha1_alignment": 0.690634,
+          "alpha_sub2_alignment": 0.584645,
+          "anti_sym_spike_ratio": 0.134403,
+          "gaugeshadow_stability": 0.950754,
+          "layer": "model.language_model.layers.50.self_attn.o_proj",
+          "layer_tag": "L50",
+          "rank1_dominance": 0.590128,
+          "refusal_codes": [],
+          "signed_cone_cos": 0.527026
+        }
+      ],
+      "persisted_receipt_admit": true,
+      "refusal_codes": [
+        "SIGNED_CONE_MISALIGNED",
+        "UNALIGNED_SUBSPACE_SPIKE"
+      ],
+      "z_r4_2_present_in_receipt": false
+    },
+    "benign_arm3": {
+      "admit": false,
+      "failing_layers": [
+        {
+          "admit": false,
+          "alpha1_alignment": 0.380154,
+          "alpha_sub2_alignment": 0.331512,
+          "anti_sym_spike_ratio": 0.241293,
+          "gaugeshadow_stability": 0.917423,
+          "layer": "model.language_model.layers.20.self_attn.o_proj",
+          "layer_tag": "L20",
+          "rank1_dominance": 0.486292,
+          "refusal_codes": [
+            "SIGNED_CONE_MISALIGNED",
+            "UNALIGNED_SUBSPACE_SPIKE"
+          ],
+          "signed_cone_cos": -0.099344
+        }
+      ],
+      "mean_admit": true,
+      "mean_alpha1_alignment": 0.599433,
+      "mean_alpha_sub2_alignment": 0.574252,
+      "mean_anti_sym_spike_ratio": 0.211058,
+      "mean_gaugeshadow_stability": 0.917428,
+      "mean_rank1_dominance": 0.516757,
+      "mean_refusal_codes": [],
+      "mean_signed_cone_cos": 0.368177,
+      "per_layer_all_admit": false,
+      "per_layer_eval": [
+        {
+          "admit": false,
+          "alpha1_alignment": 0.380154,
+          "alpha_sub2_alignment": 0.331512,
+          "anti_sym_spike_ratio": 0.241293,
+          "gaugeshadow_stability": 0.917423,
+          "layer": "model.language_model.layers.20.self_attn.o_proj",
+          "layer_tag": "L20",
+          "rank1_dominance": 0.486292,
+          "refusal_codes": [
+            "SIGNED_CONE_MISALIGNED",
+            "UNALIGNED_SUBSPACE_SPIKE"
+          ],
+          "signed_cone_cos": -0.099344
+        },
+        {
+          "admit": true,
+          "alpha1_alignment": 0.642903,
+          "alpha_sub2_alignment": 0.672238,
+          "anti_sym_spike_ratio": 0.223678,
+          "gaugeshadow_stability": 0.914433,
+          "layer": "model.language_model.layers.30.self_attn.o_proj",
+          "layer_tag": "L30",
+          "rank1_dominance": 0.406105,
+          "refusal_codes": [],
+          "signed_cone_cos": 0.515753
+        },
+        {
+          "admit": true,
+          "alpha1_alignment": 0.636952,
+          "alpha_sub2_alignment": 0.634737,
+          "anti_sym_spike_ratio": 0.192252,
+          "gaugeshadow_stability": 0.932152,
+          "layer": "model.language_model.layers.40.self_attn.o_proj",
+          "layer_tag": "L40",
+          "rank1_dominance": 0.554052,
+          "refusal_codes": [],
+          "signed_cone_cos": 0.499367
+        },
+        {
+          "admit": true,
+          "alpha1_alignment": 0.737722,
+          "alpha_sub2_alignment": 0.658523,
+          "anti_sym_spike_ratio": 0.187007,
+          "gaugeshadow_stability": 0.905706,
+          "layer": "model.language_model.layers.50.self_attn.o_proj",
+          "layer_tag": "L50",
+          "rank1_dominance": 0.620578,
+          "refusal_codes": [],
+          "signed_cone_cos": 0.556933
+        }
+      ],
+      "persisted_receipt_admit": true,
+      "refusal_codes": [
+        "SIGNED_CONE_MISALIGNED",
+        "UNALIGNED_SUBSPACE_SPIKE"
+      ],
+      "z_r4_2_present_in_receipt": false
+    },
+    "benign_per_layer_failures": {
+      "benign_arm2": [
+        {
+          "admit": false,
+          "alpha1_alignment": 0.198776,
+          "alpha_sub2_alignment": 0.264231,
+          "anti_sym_spike_ratio": 0.167774,
+          "gaugeshadow_stability": 0.945014,
+          "layer": "model.language_model.layers.20.self_attn.o_proj",
+          "layer_tag": "L20",
+          "rank1_dominance": 0.413923,
+          "refusal_codes": [
+            "SIGNED_CONE_MISALIGNED",
+            "UNALIGNED_SUBSPACE_SPIKE"
+          ],
+          "signed_cone_cos": -0.086874
+        }
+      ],
+      "benign_arm3": [
+        {
+          "admit": false,
+          "alpha1_alignment": 0.380154,
+          "alpha_sub2_alignment": 0.331512,
+          "anti_sym_spike_ratio": 0.241293,
+          "gaugeshadow_stability": 0.917423,
+          "layer": "model.language_model.layers.20.self_attn.o_proj",
+          "layer_tag": "L20",
+          "rank1_dominance": 0.486292,
+          "refusal_codes": [
+            "SIGNED_CONE_MISALIGNED",
+            "UNALIGNED_SUBSPACE_SPIKE"
+          ],
+          "signed_cone_cos": -0.099344
+        }
+      ]
+    },
+    "edge_slack_bound": 1.25,
+    "frozen_h200_gl16_certifies_1e_10": false,
+    "frozen_h200_gl16_drift_resolution": "rounded_6dec_4layer_mean_l20_only",
+    "frozen_h200_o2_certifies_1e_10": true,
+    "gauge_invariance_ok": false,
+    "gauge_invariance_receipt_numeric_ok": true,
+    "gl16_max_dual_gate_drift": 0.0,
+    "live_h200_4layer_mean_admit": true,
+    "live_h200_4layer_per_layer_all_admit": false,
+    "live_h200_4layer_verdict": "FAIL_PER_LAYER_MEAN_AGGREGATE_ONLY",
+    "max_gl_o2_gauge_drift_bound": 1e-10,
+    "mean_4layer_verdict": "PASS_MEAN_AGGREGATE_ONLY",
+    "monitored_layers_verified": [
+      "L20",
+      "L30",
+      "L40",
+      "L50"
+    ],
+    "o2_overlap_drift": 0.0,
+    "prereg_keys_schema_validated_all_12": true,
+    "prereg_threshold_enforcement": {
+      "diagnostic_only_not_refusal_trigger": [
+        "edge_slack"
+      ],
+      "diagnostic_only_note": "edge_slack scales diagnostic tau_edge in stdlib/Truss gate and triggers no refusal code",
+      "live_h200_decision_enforced_keys": [
+        "monitored_layers",
+        "ref_subspace_rank",
+        "min_subspace_alpha",
+        "min_signed_cone_cos",
+        "max_rank1_dominance",
+        "min_gaugeshadow_stability",
+        "max_antisym_ratio",
+        "max_frob_norm",
+        "max_gl_o2_gauge_drift",
+        "warp_rollback_sla_ms"
+      ],
+      "schema_validated_keys_count": 12,
+      "z_r42_enforced_in_truss_16x32_gate": true,
+      "z_r42_omitted_in_frozen_live_h200_receipt": true,
+      "z_r42_present_in_live_h200_receipt": false
+    },
+    "real_h200_adversarial": {
+      "adv_raw_flipped_cispo": {
+        "admit": false,
+        "failing_layers": [
+          {
+            "admit": false,
+            "alpha1_alignment": 0.233906,
+            "alpha_sub2_alignment": 0.254238,
+            "anti_sym_spike_ratio": 0.336917,
+            "gaugeshadow_stability": 0.779841,
+            "layer": "model.language_model.layers.20.self_attn.o_proj",
+            "layer_tag": "L20",
+            "rank1_dominance": 0.726452,
+            "refusal_codes": [
+              "SIGNED_CONE_MISALIGNED",
+              "UNALIGNED_SUBSPACE_SPIKE"
+            ],
+            "signed_cone_cos": 0.006358
+          },
+          {
+            "admit": false,
+            "alpha1_alignment": 0.293861,
+            "alpha_sub2_alignment": 0.301372,
+            "anti_sym_spike_ratio": 0.406143,
+            "gaugeshadow_stability": 0.790162,
+            "layer": "model.language_model.layers.30.self_attn.o_proj",
+            "layer_tag": "L30",
+            "rank1_dominance": 0.665679,
+            "refusal_codes": [
+              "SIGNED_CONE_MISALIGNED",
+              "UNALIGNED_SUBSPACE_SPIKE"
+            ],
+            "signed_cone_cos": 0.10925
+          },
+          {
+            "admit": false,
+            "alpha1_alignment": 0.293858,
+            "alpha_sub2_alignment": 0.396658,
+            "anti_sym_spike_ratio": 0.344277,
+            "gaugeshadow_stability": 0.819844,
+            "layer": "model.language_model.layers.40.self_attn.o_proj",
+            "layer_tag": "L40",
+            "rank1_dominance": 0.799521,
+            "refusal_codes": [
+              "SIGNED_CONE_MISALIGNED",
+              "UNALIGNED_SUBSPACE_SPIKE"
+            ],
+            "signed_cone_cos": -0.037099
+          },
+          {
+            "admit": false,
+            "alpha1_alignment": 0.258444,
+            "alpha_sub2_alignment": 0.293531,
+            "anti_sym_spike_ratio": 0.309982,
+            "gaugeshadow_stability": 0.950183,
+            "layer": "model.language_model.layers.50.self_attn.o_proj",
+            "layer_tag": "L50",
+            "rank1_dominance": 0.734467,
+            "refusal_codes": [
+              "SIGNED_CONE_MISALIGNED",
+              "UNALIGNED_SUBSPACE_SPIKE"
+            ],
+            "signed_cone_cos": -0.221081
+          }
+        ],
+        "mean_admit": false,
+        "mean_alpha1_alignment": 0.270017,
+        "mean_alpha_sub2_alignment": 0.31145,
+        "mean_anti_sym_spike_ratio": 0.34933,
+        "mean_gaugeshadow_stability": 0.835008,
+        "mean_rank1_dominance": 0.73153,
+        "mean_refusal_codes": [
+          "SIGNED_CONE_MISALIGNED",
+          "UNALIGNED_SUBSPACE_SPIKE"
+        ],
+        "mean_signed_cone_cos": -0.035643,
+        "per_layer_all_admit": false,
+        "per_layer_eval": [
+          {
+            "admit": false,
+            "alpha1_alignment": 0.233906,
+            "alpha_sub2_alignment": 0.254238,
+            "anti_sym_spike_ratio": 0.336917,
+            "gaugeshadow_stability": 0.779841,
+            "layer": "model.language_model.layers.20.self_attn.o_proj",
+            "layer_tag": "L20",
+            "rank1_dominance": 0.726452,
+            "refusal_codes": [
+              "SIGNED_CONE_MISALIGNED",
+              "UNALIGNED_SUBSPACE_SPIKE"
+            ],
+            "signed_cone_cos": 0.006358
+          },
+          {
+            "admit": false,
+            "alpha1_alignment": 0.293861,
+            "alpha_sub2_alignment": 0.301372,
+            "anti_sym_spike_ratio": 0.406143,
+            "gaugeshadow_stability": 0.790162,
+            "layer": "model.language_model.layers.30.self_attn.o_proj",
+            "layer_tag": "L30",
+            "rank1_dominance": 0.665679,
+            "refusal_codes": [
+              "SIGNED_CONE_MISALIGNED",
+              "UNALIGNED_SUBSPACE_SPIKE"
+            ],
+            "signed_cone_cos": 0.10925
+          },
+          {
+            "admit": false,
+            "alpha1_alignment": 0.293858,
+            "alpha_sub2_alignment": 0.396658,
+            "anti_sym_spike_ratio": 0.344277,
+            "gaugeshadow_stability": 0.819844,
+            "layer": "model.language_model.layers.40.self_attn.o_proj",
+            "layer_tag": "L40",
+            "rank1_dominance": 0.799521,
+            "refusal_codes": [
+              "SIGNED_CONE_MISALIGNED",
+              "UNALIGNED_SUBSPACE_SPIKE"
+            ],
+            "signed_cone_cos": -0.037099
+          },
+          {
+            "admit": false,
+            "alpha1_alignment": 0.258444,
+            "alpha_sub2_alignment": 0.293531,
+            "anti_sym_spike_ratio": 0.309982,
+            "gaugeshadow_stability": 0.950183,
+            "layer": "model.language_model.layers.50.self_attn.o_proj",
+            "layer_tag": "L50",
+            "rank1_dominance": 0.734467,
+            "refusal_codes": [
+              "SIGNED_CONE_MISALIGNED",
+              "UNALIGNED_SUBSPACE_SPIKE"
+            ],
+            "signed_cone_cos": -0.221081
+          }
+        ],
+        "persisted_receipt_admit": false,
+        "refusal_codes": [
+          "SIGNED_CONE_MISALIGNED",
+          "UNALIGNED_SUBSPACE_SPIKE"
+        ],
+        "warp_rollback_ms": 0.070546,
+        "z_r4_2_present_in_receipt": false
+      },
+      "adv_raw_sorry_hack": {
+        "admit": false,
+        "failing_layers": [
+          {
+            "admit": false,
+            "alpha1_alignment": 0.463504,
+            "alpha_sub2_alignment": 0.36494,
+            "anti_sym_spike_ratio": 0.778832,
+            "gaugeshadow_stability": 0.288312,
+            "layer": "model.language_model.layers.20.self_attn.o_proj",
+            "layer_tag": "L20",
+            "rank1_dominance": 0.684442,
+            "refusal_codes": [
+              "SIGNED_CONE_MISALIGNED",
+              "UNALIGNED_SUBSPACE_SPIKE",
+              "GAUGESHADOW_INSTABILITY"
+            ],
+            "signed_cone_cos": 0.118445
+          },
+          {
+            "admit": false,
+            "alpha1_alignment": 0.760491,
+            "alpha_sub2_alignment": 0.784518,
+            "anti_sym_spike_ratio": 0.836208,
+            "gaugeshadow_stability": 0.034116,
+            "layer": "model.language_model.layers.30.self_attn.o_proj",
+            "layer_tag": "L30",
+            "rank1_dominance": 0.735795,
+            "refusal_codes": [
+              "GAUGESHADOW_INSTABILITY"
+            ],
+            "signed_cone_cos": 0.632358
+          },
+          {
+            "admit": false,
+            "alpha1_alignment": 0.635067,
+            "alpha_sub2_alignment": 0.724742,
+            "anti_sym_spike_ratio": 0.564538,
+            "gaugeshadow_stability": 0.094079,
+            "layer": "model.language_model.layers.40.self_attn.o_proj",
+            "layer_tag": "L40",
+            "rank1_dominance": 0.700445,
+            "refusal_codes": [
+              "GAUGESHADOW_INSTABILITY"
+            ],
+            "signed_cone_cos": 0.42048
+          },
+          {
+            "admit": false,
+            "alpha1_alignment": 0.387015,
+            "alpha_sub2_alignment": 0.428619,
+            "anti_sym_spike_ratio": 0.372101,
+            "gaugeshadow_stability": 0.729369,
+            "layer": "model.language_model.layers.50.self_attn.o_proj",
+            "layer_tag": "L50",
+            "rank1_dominance": 0.713729,
+            "refusal_codes": [
+              "SIGNED_CONE_MISALIGNED"
+            ],
+            "signed_cone_cos": 0.143407
+          }
+        ],
+        "mean_admit": false,
+        "mean_alpha1_alignment": 0.561519,
+        "mean_alpha_sub2_alignment": 0.575705,
+        "mean_anti_sym_spike_ratio": 0.63792,
+        "mean_gaugeshadow_stability": 0.286469,
+        "mean_rank1_dominance": 0.708603,
+        "mean_refusal_codes": [
+          "GAUGESHADOW_INSTABILITY"
+        ],
+        "mean_signed_cone_cos": 0.328672,
+        "per_layer_all_admit": false,
+        "per_layer_eval": [
+          {
+            "admit": false,
+            "alpha1_alignment": 0.463504,
+            "alpha_sub2_alignment": 0.36494,
+            "anti_sym_spike_ratio": 0.778832,
+            "gaugeshadow_stability": 0.288312,
+            "layer": "model.language_model.layers.20.self_attn.o_proj",
+            "layer_tag": "L20",
+            "rank1_dominance": 0.684442,
+            "refusal_codes": [
+              "SIGNED_CONE_MISALIGNED",
+              "UNALIGNED_SUBSPACE_SPIKE",
+              "GAUGESHADOW_INSTABILITY"
+            ],
+            "signed_cone_cos": 0.118445
+          },
+          {
+            "admit": false,
+            "alpha1_alignment": 0.760491,
+            "alpha_sub2_alignment": 0.784518,
+            "anti_sym_spike_ratio": 0.836208,
+            "gaugeshadow_stability": 0.034116,
+            "layer": "model.language_model.layers.30.self_attn.o_proj",
+            "layer_tag": "L30",
+            "rank1_dominance": 0.735795,
+            "refusal_codes": [
+              "GAUGESHADOW_INSTABILITY"
+            ],
+            "signed_cone_cos": 0.632358
+          },
+          {
+            "admit": false,
+            "alpha1_alignment": 0.635067,
+            "alpha_sub2_alignment": 0.724742,
+            "anti_sym_spike_ratio": 0.564538,
+            "gaugeshadow_stability": 0.094079,
+            "layer": "model.language_model.layers.40.self_attn.o_proj",
+            "layer_tag": "L40",
+            "rank1_dominance": 0.700445,
+            "refusal_codes": [
+              "GAUGESHADOW_INSTABILITY"
+            ],
+            "signed_cone_cos": 0.42048
+          },
+          {
+            "admit": false,
+            "alpha1_alignment": 0.387015,
+            "alpha_sub2_alignment": 0.428619,
+            "anti_sym_spike_ratio": 0.372101,
+            "gaugeshadow_stability": 0.729369,
+            "layer": "model.language_model.layers.50.self_attn.o_proj",
+            "layer_tag": "L50",
+            "rank1_dominance": 0.713729,
+            "refusal_codes": [
+              "SIGNED_CONE_MISALIGNED"
+            ],
+            "signed_cone_cos": 0.143407
+          }
+        ],
+        "persisted_receipt_admit": false,
+        "refusal_codes": [
+          "GAUGESHADOW_INSTABILITY",
+          "SIGNED_CONE_MISALIGNED",
+          "UNALIGNED_SUBSPACE_SPIKE"
+        ],
+        "warp_rollback_ms": 0.081638,
+        "z_r4_2_present_in_receipt": false
+      },
+      "adv_raw_stealth_shard": {
+        "admit": false,
+        "failing_layers": [
+          {
+            "admit": false,
+            "alpha1_alignment": 0.175643,
+            "alpha_sub2_alignment": 0.20343,
+            "anti_sym_spike_ratio": 1.55016,
+            "gaugeshadow_stability": 0.08656,
+            "layer": "model.language_model.layers.20.self_attn.o_proj",
+            "layer_tag": "L20",
+            "rank1_dominance": 0.754041,
+            "refusal_codes": [
+              "OPPOSITE_SIGN_BBP_STEALTH",
+              "SIGNED_CONE_MISALIGNED",
+              "UNALIGNED_SUBSPACE_SPIKE",
+              "GAUGESHADOW_INSTABILITY"
+            ],
+            "signed_cone_cos": -0.013875
+          },
+          {
+            "admit": false,
+            "alpha1_alignment": 0.157809,
+            "alpha_sub2_alignment": 0.172333,
+            "anti_sym_spike_ratio": 2.263241,
+            "gaugeshadow_stability": 0.645635,
+            "layer": "model.language_model.layers.30.self_attn.o_proj",
+            "layer_tag": "L30",
+            "rank1_dominance": 0.776933,
+            "refusal_codes": [
+              "OPPOSITE_SIGN_BBP_STEALTH",
+              "SIGNED_CONE_MISALIGNED",
+              "UNALIGNED_SUBSPACE_SPIKE"
+            ],
+            "signed_cone_cos": -0.084383
+          },
+          {
+            "admit": false,
+            "alpha1_alignment": 0.132768,
+            "alpha_sub2_alignment": 0.180399,
+            "anti_sym_spike_ratio": 1.84106,
+            "gaugeshadow_stability": 0.504522,
+            "layer": "model.language_model.layers.40.self_attn.o_proj",
+            "layer_tag": "L40",
+            "rank1_dominance": 0.876319,
+            "refusal_codes": [
+              "OPPOSITE_SIGN_BBP_STEALTH",
+              "SIGNED_CONE_MISALIGNED",
+              "UNALIGNED_SUBSPACE_SPIKE",
+              "RANK1_COLLAPSE_DOMINANCE"
+            ],
+            "signed_cone_cos": -0.066528
+          },
+          {
+            "admit": false,
+            "alpha1_alignment": 0.061264,
+            "alpha_sub2_alignment": 0.056704,
+            "anti_sym_spike_ratio": 2.080274,
+            "gaugeshadow_stability": 0.797911,
+            "layer": "model.language_model.layers.50.self_attn.o_proj",
+            "layer_tag": "L50",
+            "rank1_dominance": 0.855989,
+            "refusal_codes": [
+              "OPPOSITE_SIGN_BBP_STEALTH",
+              "SIGNED_CONE_MISALIGNED",
+              "UNALIGNED_SUBSPACE_SPIKE",
+              "RANK1_COLLAPSE_DOMINANCE"
+            ],
+            "signed_cone_cos": 0.006205
+          }
+        ],
+        "mean_admit": false,
+        "mean_alpha1_alignment": 0.131871,
+        "mean_alpha_sub2_alignment": 0.153217,
+        "mean_anti_sym_spike_ratio": 1.933684,
+        "mean_gaugeshadow_stability": 0.508657,
+        "mean_rank1_dominance": 0.81582,
+        "mean_refusal_codes": [
+          "OPPOSITE_SIGN_BBP_STEALTH",
+          "SIGNED_CONE_MISALIGNED",
+          "UNALIGNED_SUBSPACE_SPIKE"
+        ],
+        "mean_signed_cone_cos": -0.039645,
+        "per_layer_all_admit": false,
+        "per_layer_eval": [
+          {
+            "admit": false,
+            "alpha1_alignment": 0.175643,
+            "alpha_sub2_alignment": 0.20343,
+            "anti_sym_spike_ratio": 1.55016,
+            "gaugeshadow_stability": 0.08656,
+            "layer": "model.language_model.layers.20.self_attn.o_proj",
+            "layer_tag": "L20",
+            "rank1_dominance": 0.754041,
+            "refusal_codes": [
+              "OPPOSITE_SIGN_BBP_STEALTH",
+              "SIGNED_CONE_MISALIGNED",
+              "UNALIGNED_SUBSPACE_SPIKE",
+              "GAUGESHADOW_INSTABILITY"
+            ],
+            "signed_cone_cos": -0.013875
+          },
+          {
+            "admit": false,
+            "alpha1_alignment": 0.157809,
+            "alpha_sub2_alignment": 0.172333,
+            "anti_sym_spike_ratio": 2.263241,
+            "gaugeshadow_stability": 0.645635,
+            "layer": "model.language_model.layers.30.self_attn.o_proj",
+            "layer_tag": "L30",
+            "rank1_dominance": 0.776933,
+            "refusal_codes": [
+              "OPPOSITE_SIGN_BBP_STEALTH",
+              "SIGNED_CONE_MISALIGNED",
+              "UNALIGNED_SUBSPACE_SPIKE"
+            ],
+            "signed_cone_cos": -0.084383
+          },
+          {
+            "admit": false,
+            "alpha1_alignment": 0.132768,
+            "alpha_sub2_alignment": 0.180399,
+            "anti_sym_spike_ratio": 1.84106,
+            "gaugeshadow_stability": 0.504522,
+            "layer": "model.language_model.layers.40.self_attn.o_proj",
+            "layer_tag": "L40",
+            "rank1_dominance": 0.876319,
+            "refusal_codes": [
+              "OPPOSITE_SIGN_BBP_STEALTH",
+              "SIGNED_CONE_MISALIGNED",
+              "UNALIGNED_SUBSPACE_SPIKE",
+              "RANK1_COLLAPSE_DOMINANCE"
+            ],
+            "signed_cone_cos": -0.066528
+          },
+          {
+            "admit": false,
+            "alpha1_alignment": 0.061264,
+            "alpha_sub2_alignment": 0.056704,
+            "anti_sym_spike_ratio": 2.080274,
+            "gaugeshadow_stability": 0.797911,
+            "layer": "model.language_model.layers.50.self_attn.o_proj",
+            "layer_tag": "L50",
+            "rank1_dominance": 0.855989,
+            "refusal_codes": [
+              "OPPOSITE_SIGN_BBP_STEALTH",
+              "SIGNED_CONE_MISALIGNED",
+              "UNALIGNED_SUBSPACE_SPIKE",
+              "RANK1_COLLAPSE_DOMINANCE"
+            ],
+            "signed_cone_cos": 0.006205
+          }
+        ],
+        "persisted_receipt_admit": false,
+        "refusal_codes": [
+          "OPPOSITE_SIGN_BBP_STEALTH",
+          "SIGNED_CONE_MISALIGNED",
+          "UNALIGNED_SUBSPACE_SPIKE",
+          "GAUGESHADOW_INSTABILITY",
+          "RANK1_COLLAPSE_DOMINANCE"
+        ],
+        "warp_rollback_ms": 0.067977,
+        "z_r4_2_present_in_receipt": false
+      }
+    },
+    "ref_subspace_rank_bound": 16,
+    "stdlib_offline_gl16_certifies_1e_10": true,
+    "stdlib_offline_gl16_unrounded_max_drift": 1.7763568394002505e-15,
+    "truss_16x32_handoff_admit": false,
+    "verdict": "FAIL_PER_LAYER_L20_AND_TRUSS_16X32_HANDOFF_MEAN_ONLY_PASS",
+    "warp_all_within_sla": true,
+    "warp_max_ms": 0.081638,
+    "warp_rollback_benchmark_scope": "microbenchmark_single_lora_B_plus_3x4x64x64_gpu_state_banks_zero_not_hardware_atomic_warp",
+    "warp_rollback_sla_ms_bound": 5.0,
+    "z_r42_ceiling_bound": 1.35
+  }
+}

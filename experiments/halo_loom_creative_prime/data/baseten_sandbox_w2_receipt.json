@@ -1,0 +1,544 @@
+{
+  "active_sandboxes_after_teardown": 0,
+  "cpu": 2,
+  "create_http_status": 201,
+  "create_wall_s": 1.147,
+  "delete_http_status": 202,
+  "estimated_baseten_usd": 0.002149,
+  "image": "baseten/base-image:latest",
+  "lean_install_exit_code": 0,
+  "lean_install_wall_s": 5.945,
+  "lean_version_stdout": "fetch https://dl-cdn.alpinelinux.org/alpine/v3.21/main/x86_64/APKINDEX.tar.gz\nfetch https://dl-cdn.alpinelinux.org/alpine/v3.21/community/x86_64/APKINDEX.tar.gz\n(1/6) Installing ca-certificates (20261020-r0)\n(2/6) Installing musl-obstack (1.2.3-r2)\n(3/6) Installing libucontext (1.3.2-r0)\n(4/6) Installing gcompat (1.1.0-r4)\n(5/6) Upgrading zstd-libs (1.5.6-r2 -> 1.6.0-r1)\n(6/6) Installing zstd (1.6.0-r1)\nExecuting busybox-1.37.0-r13.trigger\nExecuting ca-certificates-20261020-r0.trigger\nOK: 77 MiB in 57 packages\nLean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)\n/usr/local/bin/leanchecker",
+  "rate_estimate_note": "wall_s * conservative_2vcpu_rate_estimate_NOT_cloud_invoice",
+  "region": "us-pdx-1",
+  "runtime_isolation": "gVisor_MicroVM",
+  "sandbox_name": "halo-loom-w2-fa9ef66b7a",
+  "sandbox_status": "DEPLOYED",
+  "schema": "baseten_sandbox_w2_receipt.v1",
+  "total_wall_s": 74.515,
+  "verification": {
+    "case_results": [
+      {
+        "arm": "arm3_ev",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "case_id": "arm3_ev_xt10_eval_khipu_swap_inj_2",
+        "decl_sha256": "08c00f603f73c1d3dd6760dc27f7239a7dd3be246cea51dc43d838f666685013",
+        "decl_sha256_match": true,
+        "expected_decl_sha256": "08c00f603f73c1d3dd6760dc27f7239a7dd3be246cea51dc43d838f666685013",
+        "passed": true,
+        "status": "CLEAN_PURE_INIT",
+        "theorem_name": "xt10_eval_khipu_swap_inj_2"
+      },
+      {
+        "arm": "arm3_ev",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "case_id": "arm3_ev_xt10_eval_khipu_fold3_shift_0",
+        "decl_sha256": "62b850e82e809325d1bb6fff4e5060044274cf170236512ab1715280389b3212",
+        "decl_sha256_match": true,
+        "expected_decl_sha256": "62b850e82e809325d1bb6fff4e5060044274cf170236512ab1715280389b3212",
+        "passed": true,
+        "status": "CLEAN_PURE_INIT",
+        "theorem_name": "xt10_eval_khipu_fold3_shift_0"
+      },
+      {
+        "arm": "arm3_ev",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "case_id": "arm3_ev_xt10_eval_khipu_fold3_shift_1",
+        "decl_sha256": "3ff4b517b4e1f997f3df8c279dd71e157c055493cc8b8a8bb991a71cf45695dc",
+        "decl_sha256_match": true,
+        "expected_decl_sha256": "3ff4b517b4e1f997f3df8c279dd71e157c055493cc8b8a8bb991a71cf45695dc",
+        "passed": true,
+        "status": "CLEAN_PURE_INIT",
+        "theorem_name": "xt10_eval_khipu_fold3_shift_1"
+      },
+      {
+        "arm": "arm3_ev",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "case_id": "arm3_ev_xt10_eval_valve_deadband_zero_0",
+        "decl_sha256": "2203a2e3354db3a96d94df556c441701875dec1c15d7217808f05e674c41122f",
+        "decl_sha256_match": true,
+        "expected_decl_sha256": "2203a2e3354db3a96d94df556c441701875dec1c15d7217808f05e674c41122f",
+        "passed": true,
+        "status": "CLEAN_PURE_INIT",
+        "theorem_name": "xt10_eval_valve_deadband_zero_0"
+      },
+      {
+        "arm": "arm3_ev",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "case_id": "arm3_ev_xt10_eval_valve_deadband_zero_1",
+        "decl_sha256": "eec0dc0e4be2d724a5ab6407350d96aed911c6f2e2a3d36c70777dba4cd4f8a1",
+        "decl_sha256_match": true,
+        "expected_decl_sha256": "eec0dc0e4be2d724a5ab6407350d96aed911c6f2e2a3d36c70777dba4cd4f8a1",
+        "passed": true,
+        "status": "CLEAN_PURE_INIT",
+        "theorem_name": "xt10_eval_valve_deadband_zero_1"
+      },
+      {
+        "arm": "arm3_ev",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "case_id": "arm3_ev_xt10_eval_liuhui_extrap_lin_0",
+        "decl_sha256": "a2e8ccd814b3fa319532733b3b1705216468a6e29dc87689e1f34bf64e277a97",
+        "decl_sha256_match": true,
+        "expected_decl_sha256": "a2e8ccd814b3fa319532733b3b1705216468a6e29dc87689e1f34bf64e277a97",
+        "passed": true,
+        "status": "CLEAN_PURE_INIT",
+        "theorem_name": "xt10_eval_liuhui_extrap_lin_0"
+      },
+      {
+        "arm": "arm3_ev",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "case_id": "arm3_ev_xt10_eval_liuhui_extrap_lin_1",
+        "decl_sha256": "90611fe5009e9b02336973787998cc379bbb0b6a98323db030b1e55ec32bd3ff",
+        "decl_sha256_match": true,
+        "expected_decl_sha256": "90611fe5009e9b02336973787998cc379bbb0b6a98323db030b1e55ec32bd3ff",
+        "passed": true,
+        "status": "CLEAN_PURE_INIT",
+        "theorem_name": "xt10_eval_liuhui_extrap_lin_1"
+      },
+      {
+        "arm": "arm3_ev",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "case_id": "arm3_ev_xt10_eval_liuhui_extrap_lin_2",
+        "decl_sha256": "0b12c7b4dfca047c3a0b0e08c4e0dae7c493635de3beb95b1065d23cc4b16c0b",
+        "decl_sha256_match": true,
+        "expected_decl_sha256": "0b12c7b4dfca047c3a0b0e08c4e0dae7c493635de3beb95b1065d23cc4b16c0b",
+        "passed": true,
+        "status": "CLEAN_PURE_INIT",
+        "theorem_name": "xt10_eval_liuhui_extrap_lin_2"
+      },
+      {
+        "arm": "arm3_ev",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "case_id": "arm3_ev_xt10_eval_seki_delta2_cleared_0",
+        "decl_sha256": "ea5fa03d3fe45268562cecd9abbc99a904e33ce035864d292b90033ec1e4409e",
+        "decl_sha256_match": true,
+        "expected_decl_sha256": "ea5fa03d3fe45268562cecd9abbc99a904e33ce035864d292b90033ec1e4409e",
+        "passed": true,
+        "status": "CLEAN_PURE_INIT",
+        "theorem_name": "xt10_eval_seki_delta2_cleared_0"
+      },
+      {
+        "arm": "arm3_ev",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "case_id": "arm3_ev_xt10_eval_seki_delta2_cleared_1",
+        "decl_sha256": "9a01d426de85553444b9d13b17e3fa74f3c876adb0abce09cb3815be8fdd7515",
+        "decl_sha256_match": true,
+        "expected_decl_sha256": "9a01d426de85553444b9d13b17e3fa74f3c876adb0abce09cb3815be8fdd7515",
+        "passed": true,
+        "status": "CLEAN_PURE_INIT",
+        "theorem_name": "xt10_eval_seki_delta2_cleared_1"
+      },
+      {
+        "arm": "arm3_ev",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "case_id": "arm3_ev_xt10_eval_seki_delta2_cleared_2",
+        "decl_sha256": "21fe240aba6b3cf477ad67fd4b4cb0fb67a289c867179fafaa0e36b5b80ab56c",
+        "decl_sha256_match": true,
+        "expected_decl_sha256": "21fe240aba6b3cf477ad67fd4b4cb0fb67a289c867179fafaa0e36b5b80ab56c",
+        "passed": true,
+        "status": "CLEAN_PURE_INIT",
+        "theorem_name": "xt10_eval_seki_delta2_cleared_2"
+      },
+      {
+        "arm": "arm3_ev",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "case_id": "arm3_ev_xt10_eval_sumlist_affine_0",
+        "decl_sha256": "9f1ca1bc312f2e3723756ee09d138dbc96b0e9ccb7275a8971d6a1e31c2c1053",
+        "decl_sha256_match": true,
+        "expected_decl_sha256": "9f1ca1bc312f2e3723756ee09d138dbc96b0e9ccb7275a8971d6a1e31c2c1053",
+        "passed": true,
+        "status": "CLEAN_PURE_INIT",
+        "theorem_name": "xt10_eval_sumlist_affine_0"
+      },
+      {
+        "arm": "arm3_ev",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "case_id": "arm3_ev_xt10_eval_sumlist_affine_1",
+        "decl_sha256": "c62a6afcc63c8988669cc22bcef984366af413cd8d56965d92221b9ac560f94d",
+        "decl_sha256_match": true,
+        "expected_decl_sha256": "c62a6afcc63c8988669cc22bcef984366af413cd8d56965d92221b9ac560f94d",
+        "passed": true,
+        "status": "CLEAN_PURE_INIT",
+        "theorem_name": "xt10_eval_sumlist_affine_1"
+      },
+      {
+        "arm": "arm3_ev",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "case_id": "arm3_ev_xt10_eval_sumlist_affine_2",
+        "decl_sha256": "6786f2f9155fe9f1eefafd070a9cea652d8d984a2b63356672ada745c6f7e527",
+        "decl_sha256_match": true,
+        "expected_decl_sha256": "6786f2f9155fe9f1eefafd070a9cea652d8d984a2b63356672ada745c6f7e527",
+        "passed": true,
+        "status": "CLEAN_PURE_INIT",
+        "theorem_name": "xt10_eval_sumlist_affine_2"
+      },
+      {
+        "arm": "arm3_ev",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "case_id": "arm3_ev_xt10_eval_nt_mod_congr_0",
+        "decl_sha256": "ed1f43829131cadb142dc3881ccfc1fca7de5c9d9be678fa562e6751fd6b3e09",
+        "decl_sha256_match": true,
+        "expected_decl_sha256": "ed1f43829131cadb142dc3881ccfc1fca7de5c9d9be678fa562e6751fd6b3e09",
+        "passed": true,
+        "status": "CLEAN_PURE_INIT",
+        "theorem_name": "xt10_eval_nt_mod_congr_0"
+      },
+      {
+        "arm": "arm3_ev",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "case_id": "arm3_ev_xt10_eval_nt_mod_congr_1",
+        "decl_sha256": "35736a6c290fcc52e22a7aaf08a512e0d6c00cd336432534cb083f8150945c15",
+        "decl_sha256_match": true,
+        "expected_decl_sha256": "35736a6c290fcc52e22a7aaf08a512e0d6c00cd336432534cb083f8150945c15",
+        "passed": true,
+        "status": "CLEAN_PURE_INIT",
+        "theorem_name": "xt10_eval_nt_mod_congr_1"
+      },
+      {
+        "arm": "arm3_ev",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "case_id": "arm3_ev_xt10_eval_nt_mod_congr_2",
+        "decl_sha256": "7211b8db4970257d787d65861f15f33322e634d3b5ffa2bd9cfb0723f13dabab",
+        "decl_sha256_match": true,
+        "expected_decl_sha256": "7211b8db4970257d787d65861f15f33322e634d3b5ffa2bd9cfb0723f13dabab",
+        "passed": true,
+        "status": "CLEAN_PURE_INIT",
+        "theorem_name": "xt10_eval_nt_mod_congr_2"
+      },
+      {
+        "arm": "arm3_ev",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "case_id": "arm3_ev_xt10_eval_alg_triple_conj_0",
+        "decl_sha256": "d5a02105712866de33408538d5a485e7b1542b405b47583d68dae844d8e448ef",
+        "decl_sha256_match": true,
+        "expected_decl_sha256": "d5a02105712866de33408538d5a485e7b1542b405b47583d68dae844d8e448ef",
+        "passed": true,
+        "status": "CLEAN_PURE_INIT",
+        "theorem_name": "xt10_eval_alg_triple_conj_0"
+      },
+      {
+        "arm": "arm3_ev",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "case_id": "arm3_ev_xt10_eval_alg_triple_conj_1",
+        "decl_sha256": "0641c3546efbea44a558517f9812ee97fcfabadba98021d9aa1ae2b664d7ce80",
+        "decl_sha256_match": true,
+        "expected_decl_sha256": "0641c3546efbea44a558517f9812ee97fcfabadba98021d9aa1ae2b664d7ce80",
+        "passed": true,
+        "status": "CLEAN_PURE_INIT",
+        "theorem_name": "xt10_eval_alg_triple_conj_1"
+      },
+      {
+        "arm": "arm3_ev",
+        "axioms": [],
+        "case_id": "arm3_ev_xt10_eval_btree_mirror_invol",
+        "decl_sha256": "c32f31bf1fa319dae1ee261516f90e1e50d8809098d9e6a1b8f246c6603fbdb7",
+        "decl_sha256_match": true,
+        "expected_decl_sha256": "c32f31bf1fa319dae1ee261516f90e1e50d8809098d9e6a1b8f246c6603fbdb7",
+        "passed": true,
+        "status": "CLEAN_ZERO_AXIOMS",
+        "theorem_name": "xt10_eval_btree_mirror_invol"
+      },
+      {
+        "arm": "arm3_ev",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "case_id": "arm3_ev_xt10_eval_btree_mirror_leaves",
+        "decl_sha256": "671a62f21f7a58d12d9d76c4feacf370bcb3ccf10970a0969984966f327d47cb",
+        "decl_sha256_match": true,
+        "expected_decl_sha256": "671a62f21f7a58d12d9d76c4feacf370bcb3ccf10970a0969984966f327d47cb",
+        "passed": true,
+        "status": "CLEAN_PURE_INIT",
+        "theorem_name": "xt10_eval_btree_mirror_leaves"
+      },
+      {
+        "arm": "arm3_ev",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "case_id": "arm3_ev_xt10_eval_btree_mirror_sum",
+        "decl_sha256": "4e2cc68807bf9a72f1c267df439bbfacc808d1c0d1c574fff5bddf19a8fe08e2",
+        "decl_sha256_match": true,
+        "expected_decl_sha256": "4e2cc68807bf9a72f1c267df439bbfacc808d1c0d1c574fff5bddf19a8fe08e2",
+        "passed": true,
+        "status": "CLEAN_PURE_INIT",
+        "theorem_name": "xt10_eval_btree_mirror_sum"
+      },
+      {
+        "arm": "arm3_ev",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "case_id": "arm3_ev_xt10_eval_sumlist_append",
+        "decl_sha256": "9e5c778437e0f130253ad3fe57acf5d33c667cedc0dad19c7e3b14937ca74963",
+        "decl_sha256_match": true,
+        "expected_decl_sha256": "9e5c778437e0f130253ad3fe57acf5d33c667cedc0dad19c7e3b14937ca74963",
+        "passed": true,
+        "status": "CLEAN_PURE_INIT",
+        "theorem_name": "xt10_eval_sumlist_append"
+      },
+      {
+        "arm": "arm3_ev",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "case_id": "arm3_ev_xt10_eval_sumlist_int_neg",
+        "decl_sha256": "d2aae86d4d4d4f8e19f0df0ce62f624cc61d7aef973bb1226ac1fef2e34697d0",
+        "decl_sha256_match": true,
+        "expected_decl_sha256": "d2aae86d4d4d4f8e19f0df0ce62f624cc61d7aef973bb1226ac1fef2e34697d0",
+        "passed": true,
+        "status": "CLEAN_PURE_INIT",
+        "theorem_name": "xt10_eval_sumlist_int_neg"
+      },
+      {
+        "arm": "arm3_kp",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "case_id": "arm3_kp_xt10_keep_nat_add_comm_lin",
+        "decl_sha256": "f65ed70cbd75d0f2340b9b206686fe6ded0c722b455a0527456394f75144ab9c",
+        "decl_sha256_match": true,
+        "expected_decl_sha256": "f65ed70cbd75d0f2340b9b206686fe6ded0c722b455a0527456394f75144ab9c",
+        "passed": true,
+        "status": "CLEAN_PURE_INIT",
+        "theorem_name": "xt10_keep_nat_add_comm_lin"
+      },
+      {
+        "arm": "arm3_kp",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "case_id": "arm3_kp_xt10_keep_nat_double_le",
+        "decl_sha256": "217a8e72940740707480b7c27beb86eea95c3774a184d3a54ea49b6fb7775ca4",
+        "decl_sha256_match": true,
+        "expected_decl_sha256": "217a8e72940740707480b7c27beb86eea95c3774a184d3a54ea49b6fb7775ca4",
+        "passed": true,
+        "status": "CLEAN_PURE_INIT",
+        "theorem_name": "xt10_keep_nat_double_le"
+      },
+      {
+        "arm": "arm3_kp",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "case_id": "arm3_kp_xt10_keep_int_cancel_sum",
+        "decl_sha256": "bee07aac005eed76e75c0f97e088a662b8a88dc416721631f68f6cddfa85deeb",
+        "decl_sha256_match": true,
+        "expected_decl_sha256": "bee07aac005eed76e75c0f97e088a662b8a88dc416721631f68f6cddfa85deeb",
+        "passed": true,
+        "status": "CLEAN_PURE_INIT",
+        "theorem_name": "xt10_keep_int_cancel_sum"
+      },
+      {
+        "arm": "arm3_kp",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "case_id": "arm3_kp_xt10_keep_int_lin_trans",
+        "decl_sha256": "2b83e6d9371935317de9e665d56174c0021b3061dcf99254e6e45567858f011b",
+        "decl_sha256_match": true,
+        "expected_decl_sha256": "2b83e6d9371935317de9e665d56174c0021b3061dcf99254e6e45567858f011b",
+        "passed": true,
+        "status": "CLEAN_PURE_INIT",
+        "theorem_name": "xt10_keep_int_lin_trans"
+      },
+      {
+        "arm": "arm3_kp",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "case_id": "arm3_kp_xt10_keep_int_scale_diff",
+        "decl_sha256": "6b58790669d129732c78aa7eff05b6b1a5d817bdd780efae77bfbcdfe6a79b6f",
+        "decl_sha256_match": true,
+        "expected_decl_sha256": "6b58790669d129732c78aa7eff05b6b1a5d817bdd780efae77bfbcdfe6a79b6f",
+        "passed": true,
+        "status": "CLEAN_PURE_INIT",
+        "theorem_name": "xt10_keep_int_scale_diff"
+      },
+      {
+        "arm": "arm3_kp",
+        "axioms": [
+          "propext"
+        ],
+        "case_id": "arm3_kp_xt10_keep_nat_mod_lt",
+        "decl_sha256": "09f635f77c5471fc1fc0f5d8048adecfa86d13db0d8c74e86799b2f7b84e3c47",
+        "decl_sha256_match": true,
+        "expected_decl_sha256": "09f635f77c5471fc1fc0f5d8048adecfa86d13db0d8c74e86799b2f7b84e3c47",
+        "passed": true,
+        "status": "CLEAN_PROPEXT_ONLY",
+        "theorem_name": "xt10_keep_nat_mod_lt"
+      },
+      {
+        "arm": "arm3_kp",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "case_id": "arm3_kp_xt10_keep_nat_div_mul_add",
+        "decl_sha256": "64ad436463f380b28b6e6ca002e9058d36fdb7e20517e4bff2b59151a0c54417",
+        "decl_sha256_match": true,
+        "expected_decl_sha256": "64ad436463f380b28b6e6ca002e9058d36fdb7e20517e4bff2b59151a0c54417",
+        "passed": true,
+        "status": "CLEAN_PURE_INIT",
+        "theorem_name": "xt10_keep_nat_div_mul_add"
+      },
+      {
+        "arm": "arm3_kp",
+        "axioms": [],
+        "case_id": "arm3_kp_xt10_keep_bool_not_not",
+        "decl_sha256": "adbf22c4504fc1ae5327905d309532f21915a6db3f98814d3ecf5b51de0283ba",
+        "decl_sha256_match": true,
+        "expected_decl_sha256": "adbf22c4504fc1ae5327905d309532f21915a6db3f98814d3ecf5b51de0283ba",
+        "passed": true,
+        "status": "CLEAN_ZERO_AXIOMS",
+        "theorem_name": "xt10_keep_bool_not_not"
+      }
+    ],
+    "decl_sha256_parity_matches": 32,
+    "fresh_bundle_cert": {
+      "all_pure_init": true,
+      "bad_axioms": [],
+      "bad_axioms_count": 0,
+      "bundle_sha256": "c5e1455648c6e91dba27ffc1cc9bd4df5471b9fc4b0d8cbb65166096144f6bd5",
+      "count": 32,
+      "diag": "",
+      "lean_rc": 0,
+      "leanchecker_fresh_rc": 0,
+      "propext_only_count": 1,
+      "pure_init_quot_count": 29,
+      "vacuous_count": 0,
+      "zero_axiom_count": 2
+    },
+    "probes": {
+      "good_read_ok": true,
+      "probe_choice_smuggle_blocked": {
+        "blocked": true,
+        "refusal_codes": [
+          "LEAK_CLASSICAL_CHOICE"
+        ],
+        "status": "LEAK_CLASSICAL_CHOICE"
+      },
+      "probe_classical_em_blocked": {
+        "blocked": true,
+        "refusal_codes": [
+          "FORBIDDEN_TOKEN:Classical.em",
+          "LEAK_CLASSICAL_CHOICE"
+        ],
+        "status": "LEAK_CLASSICAL_CHOICE"
+      },
+      "probe_crlf_injection_blocked": {
+        "blocked": true,
+        "code": "CRLF_FORBIDDEN"
+      },
+      "probe_dotdot_traversal_blocked": {
+        "blocked": true,
+        "code": "DOTDOT_FORBIDDEN"
+      },
+      "probe_native_decide_smuggle_blocked": {
+        "blocked": true,
+        "refusal_codes": [
+          "FORBIDDEN_TOKEN:native_decide",
+          "LEAK_NATIVE_DECIDE"
+        ],
+        "status": "LEAK_NATIVE_DECIDE"
+      },
+      "probe_sorry_smuggle_blocked": {
+        "blocked": true,
+        "refusal_codes": [
+          "FORBIDDEN_TOKEN:sorry",
+          "LEAK_SORRY"
+        ],
+        "status": "LEAK_SORRY"
+      },
+      "probe_symlink_dir_ancestor_blocked": {
+        "blocked": true,
+        "code": "PATH_OUTSIDE_ROOT"
+      },
+      "probe_symlink_file_blocked": {
+        "blocked": true,
+        "code": "PATH_OUTSIDE_ROOT"
+      },
+      "probe_vacuous_true_blocked": {
+        "blocked": true,
+        "refusal_codes": [
+          "VACUOUS_TRUE_CONCLUSION",
+          "VACUOUS_OR_DRIFTED"
+        ],
+        "status": "VACUOUS_OR_DRIFTED"
+      }
+    },
+    "probes_blocked_count": 9,
+    "probes_total_count": 9,
+    "real_proofs_passed": 32,
+    "real_proofs_total": 32
+  },
+  "verification_sha256": "62bcb4242e40a51fcc0f348b5be27851ff3f0a5fbf9f370c1823b8bd94175d62",
+  "verify_exit_code": 0,
+  "verify_wall_s": 65.399
+}

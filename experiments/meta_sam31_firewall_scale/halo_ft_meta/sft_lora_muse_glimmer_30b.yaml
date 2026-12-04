@@ -1,0 +1,52 @@
+# HALO ft-meta SFT LoRA Recipe — Muse-Glimmer-30B VLM (EXP-META-SAM31-FIREWALL-SCALE)
+# Leakage-free train/eval split: 490 train + 114 eval multimodal VLM image rows (604 SFT total).
+# Materialize assets first:
+#   $HOME/.venvs/aletheia-gpu/bin/python3 -I -B studies/meta_sam31_firewall_scale/firewall_bench.py --offline --materialize-assets
+#   $HOME/.venvs/aletheia-gpu/bin/python3 -I -B studies/meta_sam31_firewall_scale/geometric_portal.py --offline --materialize-assets
+
+model_name_or_path: meta-models/Muse-Glimmer-30B
+model_revision: 1297fd7dfeac4598948a5d15886968435c81c2b7
+use_liger_kernel: false
+
+dataset:
+- studies/meta_sam31_firewall_scale/halo_ft_meta/sft_vlm_firewall_train.jsonl
+eval_dataset:
+- studies/meta_sam31_firewall_scale/halo_ft_meta/sft_vlm_firewall_eval.jsonl
+conversation_field: messages
+images_field: images
+reasoning_effort_field: reasoning_effort
+
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(original_attention\.)?(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+freeze_vision_tower: true
+
+per_device_train_batch_size: 2
+per_device_eval_batch_size: 2
+num_train_epochs: 3.0
+gradient_accumulation_steps: 4
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 16
+
+max_length: 4096
+packing: false
+train_on_completions_only: true
+
+output_dir: checkpoints/sft-muse-glimmer-30b-sam31-firewall-scale-lora
+eval_strategy: steps
+eval_steps: 50
+save_total_limit: 2
+save_only_model: true
+
+logging_steps: 1
+logging_first_step: true
+report_to: none
+dataloader_num_workers: 2
+
+chat_template: jinja-templates/muse-glimmer/muse-glimmer-reasoning-effort.jinja
+force_chat_template: true
+assistant_message_template: "<|start|>assistant"

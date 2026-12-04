@@ -1,0 +1,290 @@
+[
+  {
+    "arm": "arm3_ev",
+    "case_id": "arm3_ev_xt10_eval_khipu_swap_inj_2",
+    "expected_decl_sha256": "08c00f603f73c1d3dd6760dc27f7239a7dd3be246cea51dc43d838f666685013",
+    "prelude": "def khipuFold2 (a b : Int) : Int := 3 * a + b\n\ndef khipuFold3 (a b c : Int) : Int := 9 * a + 3 * b + c\n\ndef deadbandStep (lo hi x : Int) : Int :=\n  if x < lo then -1 else if hi < x then 1 else 0",
+    "proof_body": "by\n  unfold khipuFold2 at h\n  -- h: 3 * (a + 11) + (b + 17) = 3 * (b + 17) + (a + 11)\n  -- 3a + 33 + b + 17 = 3b + 51 + a + 11\n  -- 3a + b + 50 = 3b + a + 62\n  -- 2a - 2b = 12\n  -- a - b = 6\n  -- a + 11 = b + 17\n  have h1 : 3 * (a + 11) + (b + 17) = 3 * (b + 17) + (a + 11) := h\n  omega",
+    "signature": "theorem xt10_eval_khipu_swap_inj_2 (a b : Int) (h : khipuFold2 (a + 11) (b + 17) = khipuFold2 (b + 17) (a + 11)) : a + 11 = b + 17",
+    "theorem_name": "xt10_eval_khipu_swap_inj_2"
+  },
+  {
+    "arm": "arm3_ev",
+    "case_id": "arm3_ev_xt10_eval_khipu_fold3_shift_0",
+    "expected_decl_sha256": "62b850e82e809325d1bb6fff4e5060044274cf170236512ab1715280389b3212",
+    "prelude": "def khipuFold2 (a b : Int) : Int := 3 * a + b\n\ndef khipuFold3 (a b c : Int) : Int := 9 * a + 3 * b + c\n\ndef deadbandStep (lo hi x : Int) : Int :=\n  if x < lo then -1 else if hi < x then 1 else 0",
+    "proof_body": "by\n  unfold khipuFold3\n  simp only [Int.add_assoc, Int.mul_add, Int.add_mul]\n  omega",
+    "signature": "theorem xt10_eval_khipu_fold3_shift_0 (a b c : Int) : khipuFold3 (a + 4) (b + 4) (c + 9) = khipuFold3 a b c + 57",
+    "theorem_name": "xt10_eval_khipu_fold3_shift_0"
+  },
+  {
+    "arm": "arm3_ev",
+    "case_id": "arm3_ev_xt10_eval_khipu_fold3_shift_1",
+    "expected_decl_sha256": "3ff4b517b4e1f997f3df8c279dd71e157c055493cc8b8a8bb991a71cf45695dc",
+    "prelude": "def khipuFold2 (a b : Int) : Int := 3 * a + b\n\ndef khipuFold3 (a b c : Int) : Int := 9 * a + 3 * b + c\n\ndef deadbandStep (lo hi x : Int) : Int :=\n  if x < lo then -1 else if hi < x then 1 else 0",
+    "proof_body": "by\n  unfold khipuFold3\n  simp only [Int.add_assoc, Int.mul_add]\n  omega",
+    "signature": "theorem xt10_eval_khipu_fold3_shift_1 (a b c : Int) : khipuFold3 (a + 6) (b + 6) (c + 15) = khipuFold3 a b c + 87",
+    "theorem_name": "xt10_eval_khipu_fold3_shift_1"
+  },
+  {
+    "arm": "arm3_ev",
+    "case_id": "arm3_ev_xt10_eval_valve_deadband_zero_0",
+    "expected_decl_sha256": "2203a2e3354db3a96d94df556c441701875dec1c15d7217808f05e674c41122f",
+    "prelude": "def khipuFold2 (a b : Int) : Int := 3 * a + b\n\ndef khipuFold3 (a b c : Int) : Int := 9 * a + 3 * b + c\n\ndef deadbandStep (lo hi x : Int) : Int :=\n  if x < lo then -1 else if hi < x then 1 else 0",
+    "proof_body": "by\n  unfold deadbandStep\n  split\n  \u00b7 omega\n  \u00b7 split\n    \u00b7 omega\n    \u00b7 rfl",
+    "signature": "theorem xt10_eval_valve_deadband_zero_0 (x : Int) (hlo : 10 \u2264 x) (hhi : x \u2264 27) : deadbandStep 10 27 x = 0",
+    "theorem_name": "xt10_eval_valve_deadband_zero_0"
+  },
+  {
+    "arm": "arm3_ev",
+    "case_id": "arm3_ev_xt10_eval_valve_deadband_zero_1",
+    "expected_decl_sha256": "eec0dc0e4be2d724a5ab6407350d96aed911c6f2e2a3d36c70777dba4cd4f8a1",
+    "prelude": "def khipuFold2 (a b : Int) : Int := 3 * a + b\n\ndef khipuFold3 (a b c : Int) : Int := 9 * a + 3 * b + c\n\ndef deadbandStep (lo hi x : Int) : Int :=\n  if x < lo then -1 else if hi < x then 1 else 0",
+    "proof_body": "by\n  unfold deadbandStep\n  split\n  \u00b7 omega\n  \u00b7 split\n    \u00b7 omega\n    \u00b7 omega",
+    "signature": "theorem xt10_eval_valve_deadband_zero_1 (x : Int) (hlo : 14 \u2264 x) (hhi : x \u2264 33) : deadbandStep 14 33 x = 0",
+    "theorem_name": "xt10_eval_valve_deadband_zero_1"
+  },
+  {
+    "arm": "arm3_ev",
+    "case_id": "arm3_ev_xt10_eval_liuhui_extrap_lin_0",
+    "expected_decl_sha256": "a2e8ccd814b3fa319532733b3b1705216468a6e29dc87689e1f34bf64e277a97",
+    "prelude": "",
+    "proof_body": "by\n  omega",
+    "signature": "theorem xt10_eval_liuhui_extrap_lin_0 (L e : Int) : 3 * (L - e) + ((L - e) - (L - 4 * e)) + 3 * 7 = 3 * L + 21",
+    "theorem_name": "xt10_eval_liuhui_extrap_lin_0"
+  },
+  {
+    "arm": "arm3_ev",
+    "case_id": "arm3_ev_xt10_eval_liuhui_extrap_lin_1",
+    "expected_decl_sha256": "90611fe5009e9b02336973787998cc379bbb0b6a98323db030b1e55ec32bd3ff",
+    "prelude": "",
+    "proof_body": "by\n  omega",
+    "signature": "theorem xt10_eval_liuhui_extrap_lin_1 (L e : Int) : 3 * (L - e) + ((L - e) - (L - 4 * e)) + 5 * 11 = 3 * L + 55",
+    "theorem_name": "xt10_eval_liuhui_extrap_lin_1"
+  },
+  {
+    "arm": "arm3_ev",
+    "case_id": "arm3_ev_xt10_eval_liuhui_extrap_lin_2",
+    "expected_decl_sha256": "0b12c7b4dfca047c3a0b0e08c4e0dae7c493635de3beb95b1065d23cc4b16c0b",
+    "prelude": "",
+    "proof_body": "by\n  omega",
+    "signature": "theorem xt10_eval_liuhui_extrap_lin_2 (L e : Int) : 3 * (L - e) + ((L - e) - (L - 4 * e)) + 7 * 13 = 3 * L + 91",
+    "theorem_name": "xt10_eval_liuhui_extrap_lin_2"
+  },
+  {
+    "arm": "arm3_ev",
+    "case_id": "arm3_ev_xt10_eval_seki_delta2_cleared_0",
+    "expected_decl_sha256": "ea5fa03d3fe45268562cecd9abbc99a904e33ce035864d292b90033ec1e4409e",
+    "prelude": "",
+    "proof_body": "by\n  omega",
+    "signature": "theorem xt10_eval_seki_delta2_cleared_0 (L e : Int) : (2 - 1) * (L - 2 * e) + (2 * (L - 2 * e) - 2 * (L - 4 * e)) - (2 - 1) * L = 2 * e",
+    "theorem_name": "xt10_eval_seki_delta2_cleared_0"
+  },
+  {
+    "arm": "arm3_ev",
+    "case_id": "arm3_ev_xt10_eval_seki_delta2_cleared_1",
+    "expected_decl_sha256": "9a01d426de85553444b9d13b17e3fa74f3c876adb0abce09cb3815be8fdd7515",
+    "prelude": "",
+    "proof_body": "by\n  omega",
+    "signature": "theorem xt10_eval_seki_delta2_cleared_1 (L e : Int) : (3 - 1) * (L - 3 * e) + (3 * (L - 3 * e) - 3 * (L - 9 * e)) - (3 - 1) * L = 12 * e",
+    "theorem_name": "xt10_eval_seki_delta2_cleared_1"
+  },
+  {
+    "arm": "arm3_ev",
+    "case_id": "arm3_ev_xt10_eval_seki_delta2_cleared_2",
+    "expected_decl_sha256": "21fe240aba6b3cf477ad67fd4b4cb0fb67a289c867179fafaa0e36b5b80ab56c",
+    "prelude": "",
+    "proof_body": "by\n  omega",
+    "signature": "theorem xt10_eval_seki_delta2_cleared_2 (L e : Int) : (4 - 1) * (L - 4 * e) + (4 * (L - 4 * e) - 4 * (L - 16 * e)) - (4 - 1) * L = 36 * e",
+    "theorem_name": "xt10_eval_seki_delta2_cleared_2"
+  },
+  {
+    "arm": "arm3_ev",
+    "case_id": "arm3_ev_xt10_eval_sumlist_affine_0",
+    "expected_decl_sha256": "9f1ca1bc312f2e3723756ee09d138dbc96b0e9ccb7275a8971d6a1e31c2c1053",
+    "prelude": "def sumListNat : List Nat \u2192 Nat\n  | [] => 0\n  | x :: xs => x + sumListNat xs\n\ndef sumListInt : List Int \u2192 Int\n  | [] => 0\n  | x :: xs => x + sumListInt xs",
+    "proof_body": "by\n  induction xs with\n  | nil =>\n    simp [sumListNat, List.map, List.length]\n  | cons x xs' ih =>\n    simp [sumListNat, List.map, List.length]\n    rw [ih]\n    simp [Nat.mul_add]\n    -- The goal is now: (3 * x + 5) + (3 * sumListNat xs' + 5 * xs'.length) = 3 * (x + sumListNat xs') + 5 * (xs'.length + 1)\n    -- We can use omega to solve the arithmetic\n    omega",
+    "signature": "theorem xt10_eval_sumlist_affine_0 (xs : List Nat) : sumListNat (xs.map (fun x => 3 * x + 5)) = 3 * sumListNat xs + 5 * xs.length",
+    "theorem_name": "xt10_eval_sumlist_affine_0"
+  },
+  {
+    "arm": "arm3_ev",
+    "case_id": "arm3_ev_xt10_eval_sumlist_affine_1",
+    "expected_decl_sha256": "c62a6afcc63c8988669cc22bcef984366af413cd8d56965d92221b9ac560f94d",
+    "prelude": "def sumListNat : List Nat \u2192 Nat\n  | [] => 0\n  | x :: xs => x + sumListNat xs\n\ndef sumListInt : List Int \u2192 Int\n  | [] => 0\n  | x :: xs => x + sumListInt xs",
+    "proof_body": "by\n  induction xs with\n  | nil =>\n    simp [sumListNat]\n  | cons x xs' ih =>\n    simp [sumListNat]\n    rw [ih]\n    simp [Nat.mul_add, Nat.add_assoc, Nat.add_comm]\n    -- The goal is now: (4 * x + 7) + (4 * sumListNat xs' + 7 * xs'.length) = 4 * (x + sumListNat xs') + 7 * (xs'.length + 1)\n    -- Which simplifies to: 4 * x + 7 + 4 * sumListNat xs' + 7 * xs'.length = 4 * x + 4 * sumListNat xs' + 7 * xs'.length + 7\n    -- We can use omega to solve this linear arithmetic on Nat.\n    omega",
+    "signature": "theorem xt10_eval_sumlist_affine_1 (xs : List Nat) : sumListNat (xs.map (fun x => 4 * x + 7)) = 4 * sumListNat xs + 7 * xs.length",
+    "theorem_name": "xt10_eval_sumlist_affine_1"
+  },
+  {
+    "arm": "arm3_ev",
+    "case_id": "arm3_ev_xt10_eval_sumlist_affine_2",
+    "expected_decl_sha256": "6786f2f9155fe9f1eefafd070a9cea652d8d984a2b63356672ada745c6f7e527",
+    "prelude": "def sumListNat : List Nat \u2192 Nat\n  | [] => 0\n  | x :: xs => x + sumListNat xs\n\ndef sumListInt : List Int \u2192 Int\n  | [] => 0\n  | x :: xs => x + sumListInt xs",
+    "proof_body": "by\n  induction xs with\n  | nil =>\n    simp [sumListNat]\n  | cons x xs' ih =>\n    simp [sumListNat]\n    rw [ih]\n    omega",
+    "signature": "theorem xt10_eval_sumlist_affine_2 (xs : List Nat) : sumListNat (xs.map (fun x => 6 * x + 11)) = 6 * sumListNat xs + 11 * xs.length",
+    "theorem_name": "xt10_eval_sumlist_affine_2"
+  },
+  {
+    "arm": "arm3_ev",
+    "case_id": "arm3_ev_xt10_eval_nt_mod_congr_0",
+    "expected_decl_sha256": "ed1f43829131cadb142dc3881ccfc1fca7de5c9d9be678fa562e6751fd6b3e09",
+    "prelude": "",
+    "proof_body": "by\n  omega",
+    "signature": "theorem xt10_eval_nt_mod_congr_0 (a b : Nat) (h : a % 7 = b % 7) : (a + 3) % 7 = (b + 3) % 7",
+    "theorem_name": "xt10_eval_nt_mod_congr_0"
+  },
+  {
+    "arm": "arm3_ev",
+    "case_id": "arm3_ev_xt10_eval_nt_mod_congr_1",
+    "expected_decl_sha256": "35736a6c290fcc52e22a7aaf08a512e0d6c00cd336432534cb083f8150945c15",
+    "prelude": "",
+    "proof_body": "by\n  omega",
+    "signature": "theorem xt10_eval_nt_mod_congr_1 (a b : Nat) (h : a % 11 = b % 11) : (a + 5) % 11 = (b + 5) % 11",
+    "theorem_name": "xt10_eval_nt_mod_congr_1"
+  },
+  {
+    "arm": "arm3_ev",
+    "case_id": "arm3_ev_xt10_eval_nt_mod_congr_2",
+    "expected_decl_sha256": "7211b8db4970257d787d65861f15f33322e634d3b5ffa2bd9cfb0723f13dabab",
+    "prelude": "",
+    "proof_body": "by\n  omega",
+    "signature": "theorem xt10_eval_nt_mod_congr_2 (a b : Nat) (h : a % 13 = b % 13) : (a + 6) % 13 = (b + 6) % 13",
+    "theorem_name": "xt10_eval_nt_mod_congr_2"
+  },
+  {
+    "arm": "arm3_ev",
+    "case_id": "arm3_ev_xt10_eval_alg_triple_conj_0",
+    "expected_decl_sha256": "d5a02105712866de33408538d5a485e7b1542b405b47583d68dae844d8e448ef",
+    "prelude": "",
+    "proof_body": "by\n  constructor\n  \u00b7 have hx_le : x \u2264 20 := hx.2\n    have hy_le : y \u2264 20 := hy.2\n    have h_sum : 3 * x + 7 * y \u2264 3 * 20 + 7 * 20 := by\n      have h1 : 3 * x \u2264 3 * 20 := by omega\n      have h2 : 7 * y \u2264 7 * 20 := by omega\n      omega\n    omega\n  \u00b7 constructor\n    \u00b7 have hx_ge : 0 \u2264 x := hx.1\n      have hy_ge : 0 \u2264 y := hy.1\n      omega\n    \u00b7 have hx_le : x \u2264 20 := hx.2\n      have hy_le : y \u2264 20 := hy.2\n      omega",
+    "signature": "theorem xt10_eval_alg_triple_conj_0 (x y z : Int) (hx : 0 \u2264 x \u2227 x \u2264 20) (hy : 0 \u2264 y \u2227 y \u2264 20) (hz : z = x + y) : 3 * x + 7 * y \u2264 200 \u2227 0 \u2264 z \u2227 z \u2264 40",
+    "theorem_name": "xt10_eval_alg_triple_conj_0"
+  },
+  {
+    "arm": "arm3_ev",
+    "case_id": "arm3_ev_xt10_eval_alg_triple_conj_1",
+    "expected_decl_sha256": "0641c3546efbea44a558517f9812ee97fcfabadba98021d9aa1ae2b664d7ce80",
+    "prelude": "",
+    "proof_body": "by\n  constructor\n  \u00b7 have hx_le : x \u2264 25 := hx.2\n    have hy_le : y \u2264 25 := hy.2\n    have h_sum : 5 * x + 9 * y \u2264 5 * 25 + 9 * 25 := by\n      have h1 : 5 * x \u2264 5 * 25 := by omega\n      have h2 : 9 * y \u2264 9 * 25 := by omega\n      omega\n    omega\n  \u00b7 constructor\n    \u00b7 have hx_ge : 0 \u2264 x := hx.1\n      have hy_ge : 0 \u2264 y := hy.1\n      omega\n    \u00b7 have hx_le : x \u2264 25 := hx.2\n      have hy_le : y \u2264 25 := hy.2\n      omega",
+    "signature": "theorem xt10_eval_alg_triple_conj_1 (x y z : Int) (hx : 0 \u2264 x \u2227 x \u2264 25) (hy : 0 \u2264 y \u2227 y \u2264 25) (hz : z = x + y) : 5 * x + 9 * y \u2264 350 \u2227 0 \u2264 z \u2227 z \u2264 50",
+    "theorem_name": "xt10_eval_alg_triple_conj_1"
+  },
+  {
+    "arm": "arm3_ev",
+    "case_id": "arm3_ev_xt10_eval_btree_mirror_invol",
+    "expected_decl_sha256": "c32f31bf1fa319dae1ee261516f90e1e50d8809098d9e6a1b8f246c6603fbdb7",
+    "prelude": "inductive ArithExpr where\n  | lit (n : Int)\n  | add (l r : ArithExpr)\n  | neg (e : ArithExpr)\n\ndef ArithExpr.eval : ArithExpr \u2192 Int\n  | .lit n => n\n  | .add l r => l.eval + r.eval\n  | .neg e => -e.eval\n\ndef ArithExpr.foldZero : ArithExpr \u2192 ArithExpr\n  | .lit n => .lit n\n  | .add l r =>\n    match l.foldZero with\n    | .lit n => if n = 0 then r.foldZero else .add (.lit n) r.foldZero\n    | lf => .add lf r.foldZero\n  | .neg e => .neg e.foldZero\n\ninductive BinTreeP where\n  | leaf (v : Nat)\n  | node (l r : BinTreeP)\n\ndef BinTreeP.leaves : BinTreeP \u2192 Nat\n  | .leaf _ => 1\n  | .node l r => l.leaves + r.leaves\n\ndef BinTreeP.mirror : BinTreeP \u2192 BinTreeP\n  | .leaf v => .leaf v\n  | .node l r => .node r.mirror l.mirror\n\ndef BinTreeP.sum : BinTreeP \u2192 Nat\n  | .leaf v => v\n  | .node l r => l.sum + r.sum\n\ndef BinTreeP.map (f : Nat \u2192 Nat) : BinTreeP \u2192 BinTreeP\n  | .leaf v => .leaf (f v)\n  | .node l r => .node (l.map f) (r.map f)",
+    "proof_body": "by\n  induction t with\n  | leaf v => rfl\n  | node l r ihl ihr =>\n    simp only [BinTreeP.mirror]\n    rw [ihr, ihl]",
+    "signature": "theorem xt10_eval_btree_mirror_invol (t : BinTreeP) : t.mirror.mirror = t",
+    "theorem_name": "xt10_eval_btree_mirror_invol"
+  },
+  {
+    "arm": "arm3_ev",
+    "case_id": "arm3_ev_xt10_eval_btree_mirror_leaves",
+    "expected_decl_sha256": "671a62f21f7a58d12d9d76c4feacf370bcb3ccf10970a0969984966f327d47cb",
+    "prelude": "inductive ArithExpr where\n  | lit (n : Int)\n  | add (l r : ArithExpr)\n  | neg (e : ArithExpr)\n\ndef ArithExpr.eval : ArithExpr \u2192 Int\n  | .lit n => n\n  | .add l r => l.eval + r.eval\n  | .neg e => -e.eval\n\ndef ArithExpr.foldZero : ArithExpr \u2192 ArithExpr\n  | .lit n => .lit n\n  | .add l r =>\n    match l.foldZero with\n    | .lit n => if n = 0 then r.foldZero else .add (.lit n) r.foldZero\n    | lf => .add lf r.foldZero\n  | .neg e => .neg e.foldZero\n\ninductive BinTreeP where\n  | leaf (v : Nat)\n  | node (l r : BinTreeP)\n\ndef BinTreeP.leaves : BinTreeP \u2192 Nat\n  | .leaf _ => 1\n  | .node l r => l.leaves + r.leaves\n\ndef BinTreeP.mirror : BinTreeP \u2192 BinTreeP\n  | .leaf v => .leaf v\n  | .node l r => .node r.mirror l.mirror\n\ndef BinTreeP.sum : BinTreeP \u2192 Nat\n  | .leaf v => v\n  | .node l r => l.sum + r.sum\n\ndef BinTreeP.map (f : Nat \u2192 Nat) : BinTreeP \u2192 BinTreeP\n  | .leaf v => .leaf (f v)\n  | .node l r => .node (l.map f) (r.map f)",
+    "proof_body": "by\n  induction t with\n  | leaf v => rfl\n  | node l r ihl ihr =>\n    simp [BinTreeP.mirror, BinTreeP.leaves]\n    rw [ihl, ihr]\n    omega",
+    "signature": "theorem xt10_eval_btree_mirror_leaves (t : BinTreeP) : t.mirror.leaves = t.leaves",
+    "theorem_name": "xt10_eval_btree_mirror_leaves"
+  },
+  {
+    "arm": "arm3_ev",
+    "case_id": "arm3_ev_xt10_eval_btree_mirror_sum",
+    "expected_decl_sha256": "4e2cc68807bf9a72f1c267df439bbfacc808d1c0d1c574fff5bddf19a8fe08e2",
+    "prelude": "inductive ArithExpr where\n  | lit (n : Int)\n  | add (l r : ArithExpr)\n  | neg (e : ArithExpr)\n\ndef ArithExpr.eval : ArithExpr \u2192 Int\n  | .lit n => n\n  | .add l r => l.eval + r.eval\n  | .neg e => -e.eval\n\ndef ArithExpr.foldZero : ArithExpr \u2192 ArithExpr\n  | .lit n => .lit n\n  | .add l r =>\n    match l.foldZero with\n    | .lit n => if n = 0 then r.foldZero else .add (.lit n) r.foldZero\n    | lf => .add lf r.foldZero\n  | .neg e => .neg e.foldZero\n\ninductive BinTreeP where\n  | leaf (v : Nat)\n  | node (l r : BinTreeP)\n\ndef BinTreeP.leaves : BinTreeP \u2192 Nat\n  | .leaf _ => 1\n  | .node l r => l.leaves + r.leaves\n\ndef BinTreeP.mirror : BinTreeP \u2192 BinTreeP\n  | .leaf v => .leaf v\n  | .node l r => .node r.mirror l.mirror\n\ndef BinTreeP.sum : BinTreeP \u2192 Nat\n  | .leaf v => v\n  | .node l r => l.sum + r.sum\n\ndef BinTreeP.map (f : Nat \u2192 Nat) : BinTreeP \u2192 BinTreeP\n  | .leaf v => .leaf (f v)\n  | .node l r => .node (l.map f) (r.map f)",
+    "proof_body": "by\n  induction t with\n  | leaf v => rfl\n  | node l r ihl ihr =>\n    simp [BinTreeP.mirror, BinTreeP.sum]\n    rw [ihl, ihr]\n    omega",
+    "signature": "theorem xt10_eval_btree_mirror_sum (t : BinTreeP) : t.mirror.sum = t.sum",
+    "theorem_name": "xt10_eval_btree_mirror_sum"
+  },
+  {
+    "arm": "arm3_ev",
+    "case_id": "arm3_ev_xt10_eval_sumlist_append",
+    "expected_decl_sha256": "9e5c778437e0f130253ad3fe57acf5d33c667cedc0dad19c7e3b14937ca74963",
+    "prelude": "def sumListNat : List Nat \u2192 Nat\n  | [] => 0\n  | x :: xs => x + sumListNat xs\n\ndef sumListInt : List Int \u2192 Int\n  | [] => 0\n  | x :: xs => x + sumListInt xs",
+    "proof_body": "by\n  induction xs with\n  | nil =>\n    simp [sumListNat]\n  | cons x xs' ih =>\n    simp [sumListNat]\n    rw [ih]\n    -- The goal is now: x + sumListNat xs' + sumListNat ys = x + (sumListNat xs' + sumListNat ys)\n    -- This is associativity of Nat addition.\n    -- Since we are using Pure-Init tactics and Nat.add_assoc is standard, \n    -- we can use omega or just rewrite.\n    omega",
+    "signature": "theorem xt10_eval_sumlist_append (xs ys : List Nat) : sumListNat (xs ++ ys) = sumListNat xs + sumListNat ys",
+    "theorem_name": "xt10_eval_sumlist_append"
+  },
+  {
+    "arm": "arm3_ev",
+    "case_id": "arm3_ev_xt10_eval_sumlist_int_neg",
+    "expected_decl_sha256": "d2aae86d4d4d4f8e19f0df0ce62f624cc61d7aef973bb1226ac1fef2e34697d0",
+    "prelude": "def sumListNat : List Nat \u2192 Nat\n  | [] => 0\n  | x :: xs => x + sumListNat xs\n\ndef sumListInt : List Int \u2192 Int\n  | [] => 0\n  | x :: xs => x + sumListInt xs",
+    "proof_body": "by\n  induction xs with\n  | nil =>\n    simp [sumListInt]\n  | cons x xs ih =>\n    simp [sumListInt, List.map]\n    rw [ih]\n    -- Target: -x + (-sumListInt xs) = -(x + sumListInt xs)\n    -- In Lean's Int, - (a + b) = -a + (-b)\n    -- We use the property of Int negation: -(a + b) = -a + -b\n    -- This is typically handled by omega or basic Int lemmas.\n    omega",
+    "signature": "theorem xt10_eval_sumlist_int_neg (xs : List Int) : sumListInt (xs.map (fun x => -x)) = -sumListInt xs",
+    "theorem_name": "xt10_eval_sumlist_int_neg"
+  },
+  {
+    "arm": "arm3_kp",
+    "case_id": "arm3_kp_xt10_keep_nat_add_comm_lin",
+    "expected_decl_sha256": "f65ed70cbd75d0f2340b9b206686fe6ded0c722b455a0527456394f75144ab9c",
+    "prelude": "",
+    "proof_body": "by\n  omega",
+    "signature": "theorem xt10_keep_nat_add_comm_lin (a b : Nat) : a + b + 17 = 17 + b + a",
+    "theorem_name": "xt10_keep_nat_add_comm_lin"
+  },
+  {
+    "arm": "arm3_kp",
+    "case_id": "arm3_kp_xt10_keep_nat_double_le",
+    "expected_decl_sha256": "217a8e72940740707480b7c27beb86eea95c3774a184d3a54ea49b6fb7775ca4",
+    "prelude": "",
+    "proof_body": "by\n  omega",
+    "signature": "theorem xt10_keep_nat_double_le (n : Nat) (h : n \u2264 25) : 2 * n + 3 \u2264 53",
+    "theorem_name": "xt10_keep_nat_double_le"
+  },
+  {
+    "arm": "arm3_kp",
+    "case_id": "arm3_kp_xt10_keep_int_cancel_sum",
+    "expected_decl_sha256": "bee07aac005eed76e75c0f97e088a662b8a88dc416721631f68f6cddfa85deeb",
+    "prelude": "",
+    "proof_body": "by\n  omega",
+    "signature": "theorem xt10_keep_int_cancel_sum (x y : Int) : (x + y) - y = x",
+    "theorem_name": "xt10_keep_int_cancel_sum"
+  },
+  {
+    "arm": "arm3_kp",
+    "case_id": "arm3_kp_xt10_keep_int_lin_trans",
+    "expected_decl_sha256": "2b83e6d9371935317de9e665d56174c0021b3061dcf99254e6e45567858f011b",
+    "prelude": "",
+    "proof_body": "by\n  have h3 : x \u2264 z := by\n    -- Int.le_total is not available in Pure-Init without Mathlib, \n    -- but we can use omega for linear integer arithmetic.\n    omega\n  have h4 : x + 4 \u2264 z + 4 := by\n    omega\n  exact h4",
+    "signature": "theorem xt10_keep_int_lin_trans (x y z : Int) (h1 : x \u2264 y) (h2 : y \u2264 z) : x + 4 \u2264 z + 4",
+    "theorem_name": "xt10_keep_int_lin_trans"
+  },
+  {
+    "arm": "arm3_kp",
+    "case_id": "arm3_kp_xt10_keep_int_scale_diff",
+    "expected_decl_sha256": "6b58790669d129732c78aa7eff05b6b1a5d817bdd780efae77bfbcdfe6a79b6f",
+    "prelude": "",
+    "proof_body": "by\n  rw [h]\n  simp only [Int.mul_add]\n  omega",
+    "signature": "theorem xt10_keep_int_scale_diff (a b : Int) (h : a = b + 6) : 3 * a - 3 * b = 18",
+    "theorem_name": "xt10_keep_int_scale_diff"
+  },
+  {
+    "arm": "arm3_kp",
+    "case_id": "arm3_kp_xt10_keep_nat_mod_lt",
+    "expected_decl_sha256": "09f635f77c5471fc1fc0f5d8048adecfa86d13db0d8c74e86799b2f7b84e3c47",
+    "prelude": "",
+    "proof_body": "by\n  simp [Nat.mod_lt]",
+    "signature": "theorem xt10_keep_nat_mod_lt (n : Nat) : n % 11 < 11",
+    "theorem_name": "xt10_keep_nat_mod_lt"
+  },
+  {
+    "arm": "arm3_kp",
+    "case_id": "arm3_kp_xt10_keep_nat_div_mul_add",
+    "expected_decl_sha256": "64ad436463f380b28b6e6ca002e9058d36fdb7e20517e4bff2b59151a0c54417",
+    "prelude": "",
+    "proof_body": "by\n  omega",
+    "signature": "theorem xt10_keep_nat_div_mul_add (n : Nat) : 7 * (n / 7) + n % 7 = n",
+    "theorem_name": "xt10_keep_nat_div_mul_add"
+  },
+  {
+    "arm": "arm3_kp",
+    "case_id": "arm3_kp_xt10_keep_bool_not_not",
+    "expected_decl_sha256": "adbf22c4504fc1ae5327905d309532f21915a6db3f98814d3ecf5b51de0283ba",
+    "prelude": "",
+    "proof_body": "by\n  cases b\n  . rfl\n  . rfl",
+    "signature": "theorem xt10_keep_bool_not_not (b : Bool) : (!(!b)) = b",
+    "theorem_name": "xt10_keep_bool_not_not"
+  }
+]

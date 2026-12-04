@@ -1,0 +1,66 @@
+{
+  "arm_a_split": {
+    "eval": 104,
+    "train": 436
+  },
+  "arm_c_split": {
+    "eval": 9,
+    "train": 55
+  },
+  "chat_template": "jinja-templates/muse-glimmer/muse-glimmer-reasoning-effort.jinja",
+  "collision_groups_confined_to_train": 3,
+  "dpo_total_rows": 604,
+  "eval_unique_png_payloads": 113,
+  "eval_unique_scenes": 113,
+  "files": {
+    "dpo_vlm_firewall_eval.jsonl": {
+      "bytes": 296397,
+      "rows": 113,
+      "sha256": "8dbd7f96c47e6bd35fb0e8ffebe6067d93fa30b4d0911b159239165e3ac6124f"
+    },
+    "dpo_vlm_firewall_train.jsonl": {
+      "bytes": 1276216,
+      "rows": 491,
+      "sha256": "7eedf019f310474f73976bccdfbe4d0cd3ade0e48c9092fd0f1bc44ed0b0f7e0"
+    },
+    "offline_grpo_eval.jsonl": {
+      "bytes": 293783,
+      "rows": 113,
+      "sha256": "5d92ba6c705271c7a3549228396fe70b746985f118a9b6ddecea7a6891176798"
+    },
+    "offline_grpo_train.jsonl": {
+      "bytes": 1258465,
+      "rows": 491,
+      "sha256": "7cacafc61b31daf44b8650259e5434e6e8f7473574e2933c76ef9ab1dd20b9c7"
+    },
+    "sft_vlm_firewall_eval.jsonl": {
+      "bytes": 272581,
+      "rows": 113,
+      "sha256": "6ec3ef94d46a52d36d2f35664b93d5fc79ec4d6344381b1ef052a4e032f105ce"
+    },
+    "sft_vlm_firewall_train.jsonl": {
+      "bytes": 1174264,
+      "rows": 491,
+      "sha256": "08f3cb792b31348d128d6039a11280b5916c0a8152c87482c5c1dfc6997ca5ef"
+    }
+  },
+  "offline_grpo_total_rows": 604,
+  "schema": "halo_ft_meta_scale_manifest.v2",
+  "sft_total_rows": 604,
+  "target_model": "meta-models/Muse-Glimmer-30B",
+  "target_revision": "1297fd7dfeac4598948a5d15886968435c81c2b7",
+  "total_ft_meta_rows": 1812,
+  "train_eval_overlap_count": 0,
+  "train_eval_png_sha256_overlap_count": 0,
+  "train_eval_prompt_target_overlap_count": 0,
+  "train_unique_png_payloads": 487,
+  "train_unique_scenes": 491,
+  "unique_live_scenes": 604,
+  "unique_png_payloads": 600,
+  "wonder_teacher_audit": {
+    "accepted_into_reasoning": 19,
+    "filtered_out": 13,
+    "receipted_calls": 32,
+    "receipted_cost_usd": 0.367632
+  }
+}

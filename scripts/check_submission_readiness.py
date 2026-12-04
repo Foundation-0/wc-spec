@@ -116,7 +116,11 @@ def check_repo_readiness(repo_root: Path, yaml_path: Path, *, require_draft: boo
                 if b"\r" in raw:
                     errors.append(f"CRLF forbidden: {rel}")
                 text = raw.decode("utf-8", errors="strict")
+                is_sam_receipt_shard = rel.startswith("experiments/meta_sam31_firewall_scale/receipts/") and "_receipts_part" in fname
                 for tag, pat in FORBIDDEN_PATTERNS:
+                    # Immutable SAM-3.1 API receipt shards contain ASCII85-encoded mask blobs (random 4-byte ASCII tokens).
+                    if tag == "INTERNAL_CS_ID" and is_sam_receipt_shard:
+                        continue
                     if pat.search(text):
                         errors.append(f"forbidden pattern {tag} in {rel}")
     if total_bytes > MAX_TOTAL_BYTES:

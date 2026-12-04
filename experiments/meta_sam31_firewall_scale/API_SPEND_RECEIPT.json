@@ -1,0 +1,361 @@
+{
+  "all_entries_cost_reconciled": true,
+  "arm_totals_usd": {
+    "arm_a": 4.80768815,
+    "arm_b_wonder": 0.367632,
+    "arm_c": 0.44427755,
+    "arm_c_preflight": 0.05462385
+  },
+  "by_model": {
+    "muse-ember-1.0": {
+      "calls": 933,
+      "cost_usd": 0.1552833,
+      "http_retries": 0,
+      "images_processed": 0,
+      "incomplete_calls": 88,
+      "incomplete_cost_usd": 0.0218147,
+      "incomplete_empty_output_calls": 72,
+      "input_tokens": 534698,
+      "output_tokens": 203627,
+      "reasoning_tokens": 179469
+    },
+    "muse-spark-1.3": {
+      "calls": 933,
+      "cost_usd": 1.91130625,
+      "http_retries": 1576,
+      "images_processed": 0,
+      "incomplete_calls": 350,
+      "incomplete_cost_usd": 0.82254,
+      "incomplete_empty_output_calls": 309,
+      "input_tokens": 534698,
+      "output_tokens": 292455,
+      "reasoning_tokens": 274500
+    },
+    "muse-wonder-1.0": {
+      "calls": 32,
+      "cost_usd": 0.367632,
+      "http_retries": 0,
+      "images_processed": 0,
+      "incomplete_calls": 12,
+      "incomplete_cost_usd": 0.149472,
+      "incomplete_empty_output_calls": 4,
+      "input_tokens": 17728,
+      "output_tokens": 14836,
+      "reasoning_tokens": 12968
+    },
+    "sam-3.1": {
+      "calls": 1296,
+      "cost_usd": 3.24,
+      "http_retries": 0,
+      "images_processed": 1296,
+      "incomplete_calls": 0,
+      "incomplete_cost_usd": 0.0,
+      "incomplete_empty_output_calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "reasoning_tokens": 0
+    }
+  },
+  "duplicate_response_ids": 0,
+  "grand_total_calls": 3194,
+  "grand_total_http_retries": 1576,
+  "grand_total_incomplete_calls": 450,
+  "grand_total_incomplete_cost_usd": 0.9938267,
+  "grand_total_incomplete_empty_output_calls": 385,
+  "grand_total_usd": 5.67422155,
+  "hard_cap_usd": 35.0,
+  "provider": "Meta Model API (https://api.meta.ai/v1/responses)",
+  "receipt_file_count": 32,
+  "receipt_shards": [
+    {
+      "bytes": 1340317,
+      "calls": 264,
+      "cost_usd": 0.42911875,
+      "file": "receipts/arm_a_receipts_part1.json",
+      "http_retries": 244,
+      "incomplete_calls": 62,
+      "sha256": "8a6739bd2c4169254e6573830b09585082085dff094a42e29dcaf904395bbd01"
+    },
+    {
+      "bytes": 1345321,
+      "calls": 78,
+      "cost_usd": 0.1278485,
+      "file": "receipts/arm_a_receipts_part10.json",
+      "http_retries": 61,
+      "incomplete_calls": 2,
+      "sha256": "468b6bd3182c289c4cc42664d4ab96487a2f385b5b0e0113d97baa7c2479d00a"
+    },
+    {
+      "bytes": 1313711,
+      "calls": 82,
+      "cost_usd": 0.134527,
+      "file": "receipts/arm_a_receipts_part11.json",
+      "http_retries": 62,
+      "incomplete_calls": 5,
+      "sha256": "ac7aa55dc3ea61050c49f2dffe8bb702ee0d9d521d29f905629ee449497ae7bb"
+    },
+    {
+      "bytes": 1302230,
+      "calls": 81,
+      "cost_usd": 0.1342754,
+      "file": "receipts/arm_a_receipts_part12.json",
+      "http_retries": 63,
+      "incomplete_calls": 5,
+      "sha256": "206b0a47491de827412fd223cf6ccd9a75250aa717a6b743455cb0c489ff8b7b"
+    },
+    {
+      "bytes": 1333196,
+      "calls": 109,
+      "cost_usd": 0.17802215,
+      "file": "receipts/arm_a_receipts_part13.json",
+      "http_retries": 72,
+      "incomplete_calls": 23,
+      "sha256": "b6d0f93b2fb2b1333f88f6b0e1a0a903939750cf4bfc697bded50761b8dc1d97"
+    },
+    {
+      "bytes": 1343283,
+      "calls": 114,
+      "cost_usd": 0.1853237,
+      "file": "receipts/arm_a_receipts_part14.json",
+      "http_retries": 54,
+      "incomplete_calls": 25,
+      "sha256": "b2f4e3a426f5a541e5100508ce292d55aca65804a5c3305d253c777d92bf9775"
+    },
+    {
+      "bytes": 1335213,
+      "calls": 114,
+      "cost_usd": 0.18121245,
+      "file": "receipts/arm_a_receipts_part15.json",
+      "http_retries": 89,
+      "incomplete_calls": 19,
+      "sha256": "73f89fa6bac1f2f010825c863af791700d2db7875cbd89d2807a16f76412168b"
+    },
+    {
+      "bytes": 1342913,
+      "calls": 85,
+      "cost_usd": 0.1476052,
+      "file": "receipts/arm_a_receipts_part16.json",
+      "http_retries": 23,
+      "incomplete_calls": 9,
+      "sha256": "fb7234468f905f4bfcb5d4e732a9d0e6ee85c4791ccf6da38b860cc78f550e5e"
+    },
+    {
+      "bytes": 1341728,
+      "calls": 77,
+      "cost_usd": 0.1394766,
+      "file": "receipts/arm_a_receipts_part17.json",
+      "http_retries": 76,
+      "incomplete_calls": 4,
+      "sha256": "fccbf3467dc188c2ecb625bc32a8979a4858eff943a073fe5d16c56f912bc6e1"
+    },
+    {
+      "bytes": 1336208,
+      "calls": 80,
+      "cost_usd": 0.14403425,
+      "file": "receipts/arm_a_receipts_part18.json",
+      "http_retries": 48,
+      "incomplete_calls": 6,
+      "sha256": "96393e1fe57601a9b6a4871b74ff19087a50646cf2d3f2056bc83607fe78c28a"
+    },
+    {
+      "bytes": 1347240,
+      "calls": 104,
+      "cost_usd": 0.1856839,
+      "file": "receipts/arm_a_receipts_part19.json",
+      "http_retries": 28,
+      "incomplete_calls": 8,
+      "sha256": "0728c342b2b5430d2340712fbbf86cf6eb6749042c2550994c3fa0c2410e5967"
+    },
+    {
+      "bytes": 1343057,
+      "calls": 226,
+      "cost_usd": 0.36315125,
+      "file": "receipts/arm_a_receipts_part2.json",
+      "http_retries": 92,
+      "incomplete_calls": 48,
+      "sha256": "4c45f586f22d9e5e21452bce0d37abb81abcd305f7a8a25ab8e39b999693199f"
+    },
+    {
+      "bytes": 1344027,
+      "calls": 187,
+      "cost_usd": 0.32526245,
+      "file": "receipts/arm_a_receipts_part20.json",
+      "http_retries": 0,
+      "incomplete_calls": 11,
+      "sha256": "9f76dbe66f479476d1d1ac0e9941f450fb61d21d34d0eaac2db7ef70a49eb03c"
+    },
+    {
+      "bytes": 1315338,
+      "calls": 116,
+      "cost_usd": 0.20663635,
+      "file": "receipts/arm_a_receipts_part21.json",
+      "http_retries": 0,
+      "incomplete_calls": 9,
+      "sha256": "89edb30bc90983f757c1fae9fc2211a89412bdf3360838c7b8267019a077baf3"
+    },
+    {
+      "bytes": 1290182,
+      "calls": 80,
+      "cost_usd": 0.14576425,
+      "file": "receipts/arm_a_receipts_part22.json",
+      "http_retries": 0,
+      "incomplete_calls": 6,
+      "sha256": "ca336143096f058bbf939363558f729ddaebc2ead143769ba801030097665f1c"
+    },
+    {
+      "bytes": 1293032,
+      "calls": 80,
+      "cost_usd": 0.1445255,
+      "file": "receipts/arm_a_receipts_part23.json",
+      "http_retries": 0,
+      "incomplete_calls": 6,
+      "sha256": "fc7f767c39558cfdfffbadfe3ba759c5433a97744d54d1cf8a0672598475e892"
+    },
+    {
+      "bytes": 1235841,
+      "calls": 76,
+      "cost_usd": 0.13891585,
+      "file": "receipts/arm_a_receipts_part24.json",
+      "http_retries": 0,
+      "incomplete_calls": 7,
+      "sha256": "c2061ee22e086602cc9984a0f6d2b35e0f783bdfe0f02b6fc2be27a67cdda3bd"
+    },
+    {
+      "bytes": 1316054,
+      "calls": 164,
+      "cost_usd": 0.26382325,
+      "file": "receipts/arm_a_receipts_part3.json",
+      "http_retries": 96,
+      "incomplete_calls": 34,
+      "sha256": "f68471b74722bfee765a54ee1c54eb0e6dfadc73e4de022e6dcb4ef8b7345411"
+    },
+    {
+      "bytes": 1349307,
+      "calls": 150,
+      "cost_usd": 0.2447054,
+      "file": "receipts/arm_a_receipts_part4.json",
+      "http_retries": 113,
+      "incomplete_calls": 32,
+      "sha256": "0230a53ce6730e54ae32fa74cafeb3e5d9c1e29a41c2f68bf2cca5a8142fc8d3"
+    },
+    {
+      "bytes": 1307702,
+      "calls": 122,
+      "cost_usd": 0.19781075,
+      "file": "receipts/arm_a_receipts_part5.json",
+      "http_retries": 63,
+      "incomplete_calls": 23,
+      "sha256": "689702a12cb9110cb46c0870021f7b87907301fb8363f8746aa382c487a8c746"
+    },
+    {
+      "bytes": 1291785,
+      "calls": 120,
+      "cost_usd": 0.19496175,
+      "file": "receipts/arm_a_receipts_part6.json",
+      "http_retries": 107,
+      "incomplete_calls": 24,
+      "sha256": "aa36e30d0e33fce1827b14a703c40077ab74bf589f085498924894339ca73aff"
+    },
+    {
+      "bytes": 1338962,
+      "calls": 120,
+      "cost_usd": 0.19446195,
+      "file": "receipts/arm_a_receipts_part7.json",
+      "http_retries": 111,
+      "incomplete_calls": 19,
+      "sha256": "b0ea20b28595965c367e9f382209d4676f1b78b921f9921f8fcaba4b6ccab081"
+    },
+    {
+      "bytes": 1348215,
+      "calls": 133,
+      "cost_usd": 0.21750625,
+      "file": "receipts/arm_a_receipts_part8.json",
+      "http_retries": 56,
+      "incomplete_calls": 4,
+      "sha256": "2dd0ff2cf13afe27ff0c515f2dc137b5c6d18d0ffe97b3580651af382e6a0722"
+    },
+    {
+      "bytes": 1343579,
+      "calls": 112,
+      "cost_usd": 0.18303525,
+      "file": "receipts/arm_a_receipts_part9.json",
+      "http_retries": 82,
+      "incomplete_calls": 4,
+      "sha256": "81ac54a76b092c79ac16d912cd5a196ffe5850f65a36b15b4eba2c74a5556f6f"
+    },
+    {
+      "bytes": 34542,
+      "calls": 32,
+      "cost_usd": 0.367632,
+      "file": "receipts/arm_b_wonder_receipts.json",
+      "http_retries": 0,
+      "incomplete_calls": 12,
+      "sha256": "0d3ef905173ddd6e5f95524295fe475276df81337fab9ed9e0d05f7e73fa2a15"
+    },
+    {
+      "bytes": 939342,
+      "calls": 32,
+      "cost_usd": 0.05462385,
+      "file": "receipts/arm_c_preflight_receipts.json",
+      "http_retries": 0,
+      "incomplete_calls": 5,
+      "sha256": "b09767dd69085bbdbef715aca1c269e0550ff1e02a17ad04fa0bf1bf1dd087b5"
+    },
+    {
+      "bytes": 1203971,
+      "calls": 21,
+      "cost_usd": 0.0525,
+      "file": "receipts/arm_c_receipts_part1.json",
+      "http_retries": 0,
+      "incomplete_calls": 0,
+      "sha256": "b04823b67cb85fb367f2cc64144f8adfed3182c341d469c257388185c73dbf60"
+    },
+    {
+      "bytes": 1340171,
+      "calls": 16,
+      "cost_usd": 0.04,
+      "file": "receipts/arm_c_receipts_part2.json",
+      "http_retries": 0,
+      "incomplete_calls": 0,
+      "sha256": "f6a9c1ddc07ae3a50ccb28b6092b9d8a6d0b78a30b433ffa5e8e8135c70aca01"
+    },
+    {
+      "bytes": 1273195,
+      "calls": 20,
+      "cost_usd": 0.05,
+      "file": "receipts/arm_c_receipts_part3.json",
+      "http_retries": 0,
+      "incomplete_calls": 0,
+      "sha256": "5e06c2952497a6770bda4a81c27c7edade1a0e80a707c7483de91b59b270df8e"
+    },
+    {
+      "bytes": 1304555,
+      "calls": 30,
+      "cost_usd": 0.075,
+      "file": "receipts/arm_c_receipts_part4.json",
+      "http_retries": 0,
+      "incomplete_calls": 0,
+      "sha256": "c15618ec383e0cdaee2fb55ac9866202314aa3cd7a59ecfa11ff8e89149fc213"
+    },
+    {
+      "bytes": 1330688,
+      "calls": 28,
+      "cost_usd": 0.07,
+      "file": "receipts/arm_c_receipts_part5.json",
+      "http_retries": 0,
+      "incomplete_calls": 0,
+      "sha256": "0f3e12aee491a650e973c16fcd90489dde13748197f3545789a0a4c01f44b541"
+    },
+    {
+      "bytes": 985246,
+      "calls": 141,
+      "cost_usd": 0.15677755,
+      "file": "receipts/arm_c_receipts_part6.json",
+      "http_retries": 36,
+      "incomplete_calls": 38,
+      "sha256": "bb349714f33d536596e2fbaaa8898261c5c4a6c62a0b7b455fd1c5ac98f8cb91"
+    }
+  ],
+  "schema": "api_spend_receipt.v2",
+  "under_hard_cap": true
+}

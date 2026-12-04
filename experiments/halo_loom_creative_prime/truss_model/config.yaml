@@ -1,0 +1,15 @@
+model_name: proof-carrying-loom-v2-dual-gate
+python_version: py311
+requirements:
+  - torch==2.4.1
+  - numpy==1.26.4
+resources:
+  accelerator: H200
+  cpu: "4"
+  memory: 32Gi
+  use_gpu: true
+runtime:
+  predict_concurrency: 4
+model_metadata:
+  framework: proof-carrying-loom-v2-creative-prime
+  stack: baseten-truss-weft-warp-certified-bbp-gaugeshadow

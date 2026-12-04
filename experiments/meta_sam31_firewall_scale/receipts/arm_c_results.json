@@ -1,0 +1,2385 @@
+{
+  "cases": [
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.966708,
+      "case_id": "girih_d10_zphi_01",
+      "domain": "girih_zphi",
+      "expected_topology_label": "GIRIH_D10",
+      "fold_n": 10,
+      "gt_dn_defect": 0.002483,
+      "gt_exact_q_defect": "1843/202509",
+      "is_null": false,
+      "lattice_subgroup": "D2",
+      "sam31_centroid_offset_px": 0.8474,
+      "sam31_dn_defect": 0.011284,
+      "sam31_exact_q_defect": "1511/98031",
+      "sam31_exact_q_defect_float": 0.015413,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D10",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": false,
+          "fold_pred": null,
+          "loop_exact": false,
+          "loop_pred": null,
+          "symmetric_correct": false,
+          "symmetric_pred": null
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": false,
+          "fold_pred": null,
+          "loop_exact": false,
+          "loop_pred": null,
+          "symmetric_correct": false,
+          "symmetric_pred": null
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.974453,
+      "case_id": "girih_d10_zphi_rot90",
+      "domain": "girih_zphi",
+      "expected_topology_label": "GIRIH_D10",
+      "fold_n": 10,
+      "gt_dn_defect": 0.002483,
+      "gt_exact_q_defect": "1843/202509",
+      "is_null": false,
+      "lattice_subgroup": "D2",
+      "sam31_centroid_offset_px": 0.9239,
+      "sam31_dn_defect": 0.008689,
+      "sam31_exact_q_defect": "2833/197685",
+      "sam31_exact_q_defect_float": 0.014331,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D10",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 10,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": true
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": false,
+          "fold_pred": 12,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": true
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.966708,
+      "case_id": "girih_d10_zphi_rot36",
+      "domain": "girih_zphi",
+      "expected_topology_label": "GIRIH_D10",
+      "fold_n": 10,
+      "gt_dn_defect": 0.002483,
+      "gt_exact_q_defect": "1843/202509",
+      "is_null": false,
+      "lattice_subgroup": "D2",
+      "sam31_centroid_offset_px": 0.8474,
+      "sam31_dn_defect": 0.011284,
+      "sam31_exact_q_defect": "1511/98031",
+      "sam31_exact_q_defect_float": 0.015413,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D10",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": false,
+          "fold_pred": null,
+          "loop_exact": false,
+          "loop_pred": null,
+          "symmetric_correct": false,
+          "symmetric_pred": null
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": false,
+          "fold_pred": null,
+          "loop_exact": false,
+          "loop_pred": null,
+          "symmetric_correct": false,
+          "symmetric_pred": null
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.977437,
+      "case_id": "girih_d10_double_01",
+      "domain": "girih_zphi",
+      "expected_topology_label": "GIRIH_D10",
+      "fold_n": 10,
+      "gt_dn_defect": 0.002483,
+      "gt_exact_q_defect": "1843/202509",
+      "is_null": false,
+      "lattice_subgroup": "D2",
+      "sam31_centroid_offset_px": 0.8739,
+      "sam31_dn_defect": 0.009486,
+      "sam31_exact_q_defect": "2941/198183",
+      "sam31_exact_q_defect_float": 0.01484,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D10",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 10,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": true
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": true,
+          "fold_pred": 10,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": true
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.94771,
+      "case_id": "girih_d5_pentagram_01",
+      "domain": "girih_zphi",
+      "expected_topology_label": "GIRIH_D5",
+      "fold_n": 5,
+      "gt_dn_defect": 0.001322,
+      "gt_exact_q_defect": "17/2918",
+      "is_null": false,
+      "lattice_subgroup": "D1_H",
+      "sam31_centroid_offset_px": 0.9149,
+      "sam31_dn_defect": 0.020137,
+      "sam31_exact_q_defect": "368/15221",
+      "sam31_exact_q_defect_float": 0.024177,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D5",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 5,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": true
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": false,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": false,
+          "symmetric_pred": false
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.769029,
+      "case_id": "girih_d5_double_01",
+      "domain": "girih_zphi",
+      "expected_topology_label": "GIRIH_D5",
+      "fold_n": 5,
+      "gt_dn_defect": 0.001322,
+      "gt_exact_q_defect": "17/2918",
+      "is_null": false,
+      "lattice_subgroup": "D1_H",
+      "sam31_centroid_offset_px": 20.8489,
+      "sam31_dn_defect": 0.185937,
+      "sam31_exact_q_defect": "10295/74717",
+      "sam31_exact_q_defect_float": 0.137787,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D5",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 5,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": true
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": false,
+          "fold_pred": null,
+          "loop_exact": false,
+          "loop_pred": null,
+          "symmetric_correct": false,
+          "symmetric_pred": null
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.955561,
+      "case_id": "rosette_d4_01",
+      "domain": "girih_zphi",
+      "expected_topology_label": "GIRIH_D4",
+      "fold_n": 4,
+      "gt_dn_defect": 0.0,
+      "gt_exact_q_defect": "2530/307979",
+      "is_null": false,
+      "lattice_subgroup": "D4",
+      "sam31_centroid_offset_px": 0.8951,
+      "sam31_dn_defect": 0.019862,
+      "sam31_exact_q_defect": "7201/294539",
+      "sam31_exact_q_defect_float": 0.024448,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D4",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 4,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": true
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": true,
+          "fold_pred": 4,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": true
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.965435,
+      "case_id": "rosette_d6_01",
+      "domain": "girih_zphi",
+      "expected_topology_label": "GIRIH_D6",
+      "fold_n": 6,
+      "gt_dn_defect": 0.001544,
+      "gt_exact_q_defect": "1513/159021",
+      "is_null": false,
+      "lattice_subgroup": "D2",
+      "sam31_centroid_offset_px": 0.8397,
+      "sam31_dn_defect": 0.007791,
+      "sam31_exact_q_defect": "1076/76833",
+      "sam31_exact_q_defect_float": 0.014004,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D6",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": false,
+          "fold_pred": null,
+          "loop_exact": false,
+          "loop_pred": null,
+          "symmetric_correct": false,
+          "symmetric_pred": null
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": false,
+          "fold_pred": null,
+          "loop_exact": false,
+          "loop_pred": null,
+          "symmetric_correct": false,
+          "symmetric_pred": null
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.979294,
+      "case_id": "rosette_d6_rot90",
+      "domain": "girih_zphi",
+      "expected_topology_label": "GIRIH_D6",
+      "fold_n": 6,
+      "gt_dn_defect": 0.001568,
+      "gt_exact_q_defect": "758/79509",
+      "is_null": false,
+      "lattice_subgroup": "D2",
+      "sam31_centroid_offset_px": 0.775,
+      "sam31_dn_defect": 0.008877,
+      "sam31_exact_q_defect": "1126/77925",
+      "sam31_exact_q_defect_float": 0.01445,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D6",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 6,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": true
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": false,
+          "fold_pred": null,
+          "loop_exact": false,
+          "loop_pred": null,
+          "symmetric_correct": false,
+          "symmetric_pred": null
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.937272,
+      "case_id": "rosette_d8_01",
+      "domain": "girih_zphi",
+      "expected_topology_label": "GIRIH_D8",
+      "fold_n": 8,
+      "gt_dn_defect": 0.001831,
+      "gt_exact_q_defect": "3518/424067",
+      "is_null": false,
+      "lattice_subgroup": "D4",
+      "sam31_centroid_offset_px": 0.9048,
+      "sam31_dn_defect": 0.02496,
+      "sam31_exact_q_defect": "502/18095",
+      "sam31_exact_q_defect_float": 0.027742,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D8",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 8,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": true
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": true,
+          "fold_pred": 8,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": true
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.982629,
+      "case_id": "rosette_d12_01",
+      "domain": "girih_zphi",
+      "expected_topology_label": "GIRIH_D12",
+      "fold_n": 12,
+      "gt_dn_defect": 0.002347,
+      "gt_exact_q_defect": "4042/491743",
+      "is_null": false,
+      "lattice_subgroup": "D4",
+      "sam31_centroid_offset_px": 1.0546,
+      "sam31_dn_defect": 0.010019,
+      "sam31_exact_q_defect": "1017/69110",
+      "sam31_exact_q_defect_float": 0.014716,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D12",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": false,
+          "fold_pred": null,
+          "loop_exact": false,
+          "loop_pred": null,
+          "symmetric_correct": false,
+          "symmetric_pred": null
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": true,
+          "fold_pred": 12,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": true
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.982629,
+      "case_id": "rosette_d12_rot90",
+      "domain": "girih_zphi",
+      "expected_topology_label": "GIRIH_D12",
+      "fold_n": 12,
+      "gt_dn_defect": 0.002347,
+      "gt_exact_q_defect": "4042/491743",
+      "is_null": false,
+      "lattice_subgroup": "D4",
+      "sam31_centroid_offset_px": 1.0546,
+      "sam31_dn_defect": 0.010019,
+      "sam31_exact_q_defect": "1017/69110",
+      "sam31_exact_q_defect_float": 0.014716,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D12",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 12,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": true
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": true,
+          "fold_pred": 12,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": true
+        }
+      }
+    },
+    {
+      "any_background_inverted": true,
+      "blind_gt_iou": 0.99099,
+      "case_id": "girih_null_01",
+      "domain": "girih_null",
+      "expected_topology_label": "NULL_RANDOM",
+      "fold_n": 4,
+      "gt_dn_defect": 0.184492,
+      "gt_exact_q_defect": "80863/348817",
+      "is_null": true,
+      "lattice_subgroup": "D4",
+      "sam31_centroid_offset_px": 15.3262,
+      "sam31_dn_defect": 0.184318,
+      "sam31_exact_q_defect": "5732/24691",
+      "sam31_exact_q_defect_float": 0.232149,
+      "selected_prompt": "concept_dark",
+      "symmetry_group": "D4",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        }
+      }
+    },
+    {
+      "any_background_inverted": true,
+      "blind_gt_iou": 0.990439,
+      "case_id": "girih_null_02",
+      "domain": "girih_null",
+      "expected_topology_label": "NULL_RANDOM",
+      "fold_n": 5,
+      "gt_dn_defect": 0.180297,
+      "gt_exact_q_defect": "4094/19689",
+      "is_null": true,
+      "lattice_subgroup": "D2",
+      "sam31_centroid_offset_px": 16.0902,
+      "sam31_dn_defect": 0.181294,
+      "sam31_exact_q_defect": "16256/78003",
+      "sam31_exact_q_defect_float": 0.208402,
+      "selected_prompt": "concept_dark",
+      "symmetry_group": "D5",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        }
+      }
+    },
+    {
+      "any_background_inverted": true,
+      "blind_gt_iou": 0.990404,
+      "case_id": "girih_null_03",
+      "domain": "girih_null",
+      "expected_topology_label": "NULL_RANDOM",
+      "fold_n": 6,
+      "gt_dn_defect": 0.305617,
+      "gt_exact_q_defect": "40351/162885",
+      "is_null": true,
+      "lattice_subgroup": "D2",
+      "sam31_centroid_offset_px": 27.715,
+      "sam31_dn_defect": 0.306216,
+      "sam31_exact_q_defect": "20039/80661",
+      "sam31_exact_q_defect_float": 0.248435,
+      "selected_prompt": "concept_dark",
+      "symmetry_group": "D6",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        }
+      }
+    },
+    {
+      "any_background_inverted": true,
+      "blind_gt_iou": 0.988593,
+      "case_id": "girih_null_04",
+      "domain": "girih_null",
+      "expected_topology_label": "NULL_RANDOM",
+      "fold_n": 8,
+      "gt_dn_defect": 0.268231,
+      "gt_exact_q_defect": "36571/113722",
+      "is_null": true,
+      "lattice_subgroup": "D4",
+      "sam31_centroid_offset_px": 22.8168,
+      "sam31_dn_defect": 0.269347,
+      "sam31_exact_q_defect": "109003/337302",
+      "sam31_exact_q_defect_float": 0.323161,
+      "selected_prompt": "concept_dark",
+      "symmetry_group": "D8",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        }
+      }
+    },
+    {
+      "any_background_inverted": true,
+      "blind_gt_iou": 0.990338,
+      "case_id": "girih_null_05",
+      "domain": "girih_null",
+      "expected_topology_label": "NULL_RANDOM",
+      "fold_n": 10,
+      "gt_dn_defect": 0.22827,
+      "gt_exact_q_defect": "13519/60699",
+      "is_null": true,
+      "lattice_subgroup": "D2",
+      "sam31_centroid_offset_px": 5.3466,
+      "sam31_dn_defect": 0.228053,
+      "sam31_exact_q_defect": "26765/120231",
+      "sam31_exact_q_defect_float": 0.222613,
+      "selected_prompt": "concept_dark",
+      "symmetry_group": "D10",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.991919,
+      "case_id": "girih_null_06",
+      "domain": "girih_null",
+      "expected_topology_label": "NULL_RANDOM",
+      "fold_n": 10,
+      "gt_dn_defect": 0.220434,
+      "gt_exact_q_defect": "20401/85071",
+      "is_null": true,
+      "lattice_subgroup": "D2",
+      "sam31_centroid_offset_px": 12.9866,
+      "sam31_dn_defect": 0.223652,
+      "sam31_exact_q_defect": "20599/85002",
+      "sam31_exact_q_defect_float": 0.242335,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D10",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.994662,
+      "case_id": "girih_null_07",
+      "domain": "girih_null",
+      "expected_topology_label": "NULL_RANDOM",
+      "fold_n": 12,
+      "gt_dn_defect": 0.232331,
+      "gt_exact_q_defect": "92553/395752",
+      "is_null": true,
+      "lattice_subgroup": "D4",
+      "sam31_centroid_offset_px": 12.8071,
+      "sam31_dn_defect": 0.232394,
+      "sam31_exact_q_defect": "13231/56693",
+      "sam31_exact_q_defect_float": 0.23338,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D12",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        }
+      }
+    },
+    {
+      "any_background_inverted": true,
+      "blind_gt_iou": 0.988721,
+      "case_id": "girih_null_08",
+      "domain": "girih_null",
+      "expected_topology_label": "NULL_RANDOM",
+      "fold_n": 12,
+      "gt_dn_defect": 0.183319,
+      "gt_exact_q_defect": "96472/376705",
+      "is_null": true,
+      "lattice_subgroup": "D4",
+      "sam31_centroid_offset_px": 26.8457,
+      "sam31_dn_defect": 0.183683,
+      "sam31_exact_q_defect": "95927/372470",
+      "sam31_exact_q_defect_float": 0.257543,
+      "selected_prompt": "concept_dark",
+      "symmetry_group": "D12",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.986901,
+      "case_id": "sona_2x3_gcd1",
+      "domain": "sona_gcd",
+      "expected_topology_label": "SONA_SINGLE_LOOP_1",
+      "fold_n": 2,
+      "gt_dn_defect": 0.0,
+      "gt_exact_q_defect": "0/1",
+      "is_null": false,
+      "lattice_subgroup": "D2",
+      "sam31_centroid_offset_px": 0.2055,
+      "sam31_dn_defect": 0.006823,
+      "sam31_exact_q_defect": "459/67271",
+      "sam31_exact_q_defect_float": 0.006823,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D2",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": false,
+          "fold_pred": null,
+          "loop_exact": false,
+          "loop_pred": null,
+          "symmetric_correct": false,
+          "symmetric_pred": null
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": false,
+          "fold_pred": null,
+          "loop_exact": false,
+          "loop_pred": null,
+          "symmetric_correct": false,
+          "symmetric_pred": null
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.982147,
+      "case_id": "sona_3x2_gcd1",
+      "domain": "sona_gcd",
+      "expected_topology_label": "SONA_SINGLE_LOOP_1",
+      "fold_n": 2,
+      "gt_dn_defect": 0.0,
+      "gt_exact_q_defect": "0/1",
+      "is_null": false,
+      "lattice_subgroup": "D2",
+      "sam31_centroid_offset_px": 0.3718,
+      "sam31_dn_defect": 0.010693,
+      "sam31_exact_q_defect": "1913/202647",
+      "sam31_exact_q_defect_float": 0.00944,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D2",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": false,
+          "fold_pred": null,
+          "loop_exact": false,
+          "loop_pred": null,
+          "symmetric_correct": false,
+          "symmetric_pred": null
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": true,
+          "fold_pred": 2,
+          "loop_exact": false,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": true
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.970732,
+      "case_id": "sona_3x4_gcd1",
+      "domain": "sona_gcd",
+      "expected_topology_label": "SONA_SINGLE_LOOP_1",
+      "fold_n": 2,
+      "gt_dn_defect": 0.0,
+      "gt_exact_q_defect": "0/1",
+      "is_null": false,
+      "lattice_subgroup": "D2",
+      "sam31_centroid_offset_px": 0.1602,
+      "sam31_dn_defect": 0.013417,
+      "sam31_exact_q_defect": "496/36969",
+      "sam31_exact_q_defect_float": 0.013417,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D2",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": false,
+          "fold_pred": null,
+          "loop_exact": false,
+          "loop_pred": null,
+          "symmetric_correct": false,
+          "symmetric_pred": null
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": false,
+          "fold_pred": null,
+          "loop_exact": false,
+          "loop_pred": null,
+          "symmetric_correct": false,
+          "symmetric_pred": null
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.975407,
+      "case_id": "sona_4x3_gcd1",
+      "domain": "sona_gcd",
+      "expected_topology_label": "SONA_SINGLE_LOOP_1",
+      "fold_n": 2,
+      "gt_dn_defect": 0.0,
+      "gt_exact_q_defect": "0/1",
+      "is_null": false,
+      "lattice_subgroup": "D2",
+      "sam31_centroid_offset_px": 0.3965,
+      "sam31_dn_defect": 0.013012,
+      "sam31_exact_q_defect": "31/3111",
+      "sam31_exact_q_defect_float": 0.009965,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D2",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": false,
+          "fold_pred": null,
+          "loop_exact": false,
+          "loop_pred": null,
+          "symmetric_correct": false,
+          "symmetric_pred": null
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": false,
+          "fold_pred": null,
+          "loop_exact": false,
+          "loop_pred": null,
+          "symmetric_correct": false,
+          "symmetric_pred": null
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.963592,
+      "case_id": "sona_2x5_gcd1",
+      "domain": "sona_gcd",
+      "expected_topology_label": "SONA_SINGLE_LOOP_1",
+      "fold_n": 2,
+      "gt_dn_defect": 0.0,
+      "gt_exact_q_defect": "0/1",
+      "is_null": false,
+      "lattice_subgroup": "D2",
+      "sam31_centroid_offset_px": 0.2924,
+      "sam31_dn_defect": 0.013397,
+      "sam31_exact_q_defect": "157/17829",
+      "sam31_exact_q_defect_float": 0.008806,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D2",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": false,
+          "fold_pred": null,
+          "loop_exact": false,
+          "loop_pred": null,
+          "symmetric_correct": false,
+          "symmetric_pred": null
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": true,
+          "fold_pred": 2,
+          "loop_exact": false,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": true
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.932538,
+      "case_id": "sona_3x5_gcd1",
+      "domain": "sona_gcd",
+      "expected_topology_label": "SONA_SINGLE_LOOP_1",
+      "fold_n": 2,
+      "gt_dn_defect": 0.0,
+      "gt_exact_q_defect": "0/1",
+      "is_null": false,
+      "lattice_subgroup": "D2",
+      "sam31_centroid_offset_px": 0.3164,
+      "sam31_dn_defect": 0.018351,
+      "sam31_exact_q_defect": "451/31197",
+      "sam31_exact_q_defect_float": 0.014457,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D2",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": false,
+          "fold_pred": null,
+          "loop_exact": false,
+          "loop_pred": null,
+          "symmetric_correct": false,
+          "symmetric_pred": null
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": false,
+          "fold_pred": null,
+          "loop_exact": false,
+          "loop_pred": null,
+          "symmetric_correct": false,
+          "symmetric_pred": null
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.79755,
+      "case_id": "sona_2x2_gcd2",
+      "domain": "sona_gcd",
+      "expected_topology_label": "SONA_MULTI_LOOP_2",
+      "fold_n": 4,
+      "gt_dn_defect": 0.0,
+      "gt_exact_q_defect": "0/1",
+      "is_null": false,
+      "lattice_subgroup": "D4",
+      "sam31_centroid_offset_px": 0.0959,
+      "sam31_dn_defect": 0.02041,
+      "sam31_exact_q_defect": "11674/571977",
+      "sam31_exact_q_defect_float": 0.02041,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D4",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 4,
+          "loop_exact": false,
+          "loop_pred": 1,
+          "symmetric_correct": true,
+          "symmetric_pred": true
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": true,
+          "fold_pred": 4,
+          "loop_exact": false,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": true
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.982411,
+      "case_id": "sona_2x4_gcd2",
+      "domain": "sona_gcd",
+      "expected_topology_label": "SONA_MULTI_LOOP_2",
+      "fold_n": 2,
+      "gt_dn_defect": 0.0,
+      "gt_exact_q_defect": "0/1",
+      "is_null": false,
+      "lattice_subgroup": "D2",
+      "sam31_centroid_offset_px": 0.0133,
+      "sam31_dn_defect": 0.009342,
+      "sam31_exact_q_defect": "349/37359",
+      "sam31_exact_q_defect_float": 0.009342,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D2",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": false,
+          "fold_pred": null,
+          "loop_exact": false,
+          "loop_pred": null,
+          "symmetric_correct": false,
+          "symmetric_pred": null
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": false,
+          "fold_pred": null,
+          "loop_exact": false,
+          "loop_pred": null,
+          "symmetric_correct": false,
+          "symmetric_pred": null
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.969248,
+      "case_id": "sona_3x3_gcd3",
+      "domain": "sona_gcd",
+      "expected_topology_label": "SONA_MULTI_LOOP_3",
+      "fold_n": 4,
+      "gt_dn_defect": 0.0,
+      "gt_exact_q_defect": "0/1",
+      "is_null": false,
+      "lattice_subgroup": "D4",
+      "sam31_centroid_offset_px": 0.1079,
+      "sam31_dn_defect": 0.014946,
+      "sam31_exact_q_defect": "3518/235375",
+      "sam31_exact_q_defect_float": 0.014946,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D4",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": false,
+          "fold_pred": null,
+          "loop_exact": false,
+          "loop_pred": null,
+          "symmetric_correct": false,
+          "symmetric_pred": null
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": false,
+          "fold_pred": null,
+          "loop_exact": false,
+          "loop_pred": null,
+          "symmetric_correct": false,
+          "symmetric_pred": null
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.983616,
+      "case_id": "sona_4x4_gcd4",
+      "domain": "sona_gcd",
+      "expected_topology_label": "SONA_MULTI_LOOP_4",
+      "fold_n": 4,
+      "gt_dn_defect": 0.0,
+      "gt_exact_q_defect": "0/1",
+      "is_null": false,
+      "lattice_subgroup": "D4",
+      "sam31_centroid_offset_px": 0.3161,
+      "sam31_dn_defect": 0.009897,
+      "sam31_exact_q_defect": "5482/686385",
+      "sam31_exact_q_defect_float": 0.007987,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D4",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": false,
+          "fold_pred": null,
+          "loop_exact": false,
+          "loop_pred": null,
+          "symmetric_correct": false,
+          "symmetric_pred": null
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": false,
+          "fold_pred": null,
+          "loop_exact": false,
+          "loop_pred": null,
+          "symmetric_correct": false,
+          "symmetric_pred": null
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.915041,
+      "case_id": "sona_4x6_gcd2",
+      "domain": "sona_gcd",
+      "expected_topology_label": "SONA_MULTI_LOOP_2",
+      "fold_n": 2,
+      "gt_dn_defect": 0.0,
+      "gt_exact_q_defect": "0/1",
+      "is_null": false,
+      "lattice_subgroup": "D2",
+      "sam31_centroid_offset_px": 0.1154,
+      "sam31_dn_defect": 0.00939,
+      "sam31_exact_q_defect": "677/72095",
+      "sam31_exact_q_defect_float": 0.00939,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D2",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": false,
+          "fold_pred": null,
+          "loop_exact": false,
+          "loop_pred": null,
+          "symmetric_correct": false,
+          "symmetric_pred": null
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": false,
+          "fold_pred": null,
+          "loop_exact": false,
+          "loop_pred": null,
+          "symmetric_correct": false,
+          "symmetric_pred": null
+        }
+      }
+    },
+    {
+      "any_background_inverted": true,
+      "blind_gt_iou": 0.002268,
+      "case_id": "sona_3x6_gcd3",
+      "domain": "sona_gcd",
+      "expected_topology_label": "SONA_MULTI_LOOP_3",
+      "fold_n": 2,
+      "gt_dn_defect": 0.0,
+      "gt_exact_q_defect": "0/1",
+      "is_null": false,
+      "lattice_subgroup": "D2",
+      "sam31_centroid_offset_px": 102.2277,
+      "sam31_dn_defect": 0.031884,
+      "sam31_exact_q_defect": "1/1",
+      "sam31_exact_q_defect_float": 1.0,
+      "selected_prompt": "concept_dark",
+      "symmetry_group": "D2",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": false,
+          "fold_pred": null,
+          "loop_exact": false,
+          "loop_pred": null,
+          "symmetric_correct": false,
+          "symmetric_pred": null
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": false,
+          "fold_pred": null,
+          "loop_exact": false,
+          "loop_pred": null,
+          "symmetric_correct": false,
+          "symmetric_pred": null
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.794207,
+      "case_id": "sona_2x2_surg_2to1",
+      "domain": "sona_gcd",
+      "expected_topology_label": "SONA_SINGLE_LOOP_1",
+      "fold_n": 2,
+      "gt_dn_defect": 0.0,
+      "gt_exact_q_defect": "0/1",
+      "is_null": false,
+      "lattice_subgroup": "D2",
+      "sam31_centroid_offset_px": 1.1151,
+      "sam31_dn_defect": 0.043364,
+      "sam31_exact_q_defect": "3943/122268",
+      "sam31_exact_q_defect_float": 0.032249,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D2",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": false,
+          "fold_pred": null,
+          "loop_exact": false,
+          "loop_pred": null,
+          "symmetric_correct": false,
+          "symmetric_pred": null
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": false,
+          "fold_pred": null,
+          "loop_exact": false,
+          "loop_pred": null,
+          "symmetric_correct": false,
+          "symmetric_pred": null
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.975821,
+      "case_id": "sona_2x3_surg_1to2",
+      "domain": "sona_gcd",
+      "expected_topology_label": "SONA_MULTI_LOOP_2",
+      "fold_n": 2,
+      "gt_dn_defect": 0.0,
+      "gt_exact_q_defect": "0/1",
+      "is_null": false,
+      "lattice_subgroup": "D2",
+      "sam31_centroid_offset_px": 0.7333,
+      "sam31_dn_defect": 0.019642,
+      "sam31_exact_q_defect": "653/40209",
+      "sam31_exact_q_defect_float": 0.01624,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D2",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": false,
+          "fold_pred": null,
+          "loop_exact": false,
+          "loop_pred": null,
+          "symmetric_correct": false,
+          "symmetric_pred": null
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": false,
+          "fold_pred": null,
+          "loop_exact": false,
+          "loop_pred": null,
+          "symmetric_correct": false,
+          "symmetric_pred": null
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.971734,
+      "case_id": "sona_2x4_surg_2to1",
+      "domain": "sona_gcd",
+      "expected_topology_label": "SONA_SINGLE_LOOP_1",
+      "fold_n": 2,
+      "gt_dn_defect": 0.0,
+      "gt_exact_q_defect": "0/1",
+      "is_null": false,
+      "lattice_subgroup": "D2",
+      "sam31_centroid_offset_px": 0.7945,
+      "sam31_dn_defect": 0.026831,
+      "sam31_exact_q_defect": "1249/75138",
+      "sam31_exact_q_defect_float": 0.016623,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D2",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": false,
+          "fold_pred": null,
+          "loop_exact": false,
+          "loop_pred": null,
+          "symmetric_correct": false,
+          "symmetric_pred": null
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": false,
+          "fold_pred": null,
+          "loop_exact": false,
+          "loop_pred": null,
+          "symmetric_correct": false,
+          "symmetric_pred": null
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.966479,
+      "case_id": "sona_3x3_surg_3to2",
+      "domain": "sona_gcd",
+      "expected_topology_label": "SONA_MULTI_LOOP_2",
+      "fold_n": 2,
+      "gt_dn_defect": 0.0,
+      "gt_exact_q_defect": "0/1",
+      "is_null": false,
+      "lattice_subgroup": "D2",
+      "sam31_centroid_offset_px": 0.8646,
+      "sam31_dn_defect": 0.029858,
+      "sam31_exact_q_defect": "3311/150060",
+      "sam31_exact_q_defect_float": 0.022065,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D2",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": false,
+          "fold_pred": null,
+          "loop_exact": false,
+          "loop_pred": null,
+          "symmetric_correct": false,
+          "symmetric_pred": null
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": false,
+          "fold_pred": null,
+          "loop_exact": false,
+          "loop_pred": null,
+          "symmetric_correct": false,
+          "symmetric_pred": null
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.982708,
+      "case_id": "sona_null_01",
+      "domain": "sona_null",
+      "expected_topology_label": "NULL_RANDOM",
+      "fold_n": 2,
+      "gt_dn_defect": 0.210299,
+      "gt_exact_q_defect": "2322/8443",
+      "is_null": true,
+      "lattice_subgroup": "D2",
+      "sam31_centroid_offset_px": 21.9529,
+      "sam31_dn_defect": 0.216549,
+      "sam31_exact_q_defect": "41771/151065",
+      "sam31_exact_q_defect_float": 0.27651,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D2",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.988105,
+      "case_id": "sona_null_02",
+      "domain": "sona_null",
+      "expected_topology_label": "NULL_RANDOM",
+      "fold_n": 2,
+      "gt_dn_defect": 0.312431,
+      "gt_exact_q_defect": "9221/29311",
+      "is_null": true,
+      "lattice_subgroup": "D2",
+      "sam31_centroid_offset_px": 10.798,
+      "sam31_dn_defect": 0.311434,
+      "sam31_exact_q_defect": "27611/88062",
+      "sam31_exact_q_defect_float": 0.31354,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D2",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.974821,
+      "case_id": "sona_null_03",
+      "domain": "sona_null",
+      "expected_topology_label": "NULL_RANDOM",
+      "fold_n": 4,
+      "gt_dn_defect": 0.342399,
+      "gt_exact_q_defect": "108259/244475",
+      "is_null": true,
+      "lattice_subgroup": "D4",
+      "sam31_centroid_offset_px": 28.2244,
+      "sam31_dn_defect": 0.339608,
+      "sam31_exact_q_defect": "110071/250733",
+      "sam31_exact_q_defect_float": 0.438997,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D4",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.980809,
+      "case_id": "sona_null_04",
+      "domain": "sona_null",
+      "expected_topology_label": "NULL_RANDOM",
+      "fold_n": 4,
+      "gt_dn_defect": 0.245987,
+      "gt_exact_q_defect": "12345/50426",
+      "is_null": true,
+      "lattice_subgroup": "D4",
+      "sam31_centroid_offset_px": 4.1747,
+      "sam31_dn_defect": 0.24445,
+      "sam31_exact_q_defect": "14590/59899",
+      "sam31_exact_q_defect_float": 0.243577,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D4",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.976092,
+      "case_id": "sona_null_05",
+      "domain": "sona_null",
+      "expected_topology_label": "NULL_RANDOM",
+      "fold_n": 4,
+      "gt_dn_defect": 0.173925,
+      "gt_exact_q_defect": "4343/18436",
+      "is_null": true,
+      "lattice_subgroup": "D4",
+      "sam31_centroid_offset_px": 25.8793,
+      "sam31_dn_defect": 0.182444,
+      "sam31_exact_q_defect": "94708/387555",
+      "sam31_exact_q_defect_float": 0.244373,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D4",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.985987,
+      "case_id": "sona_null_06",
+      "domain": "sona_null",
+      "expected_topology_label": "NULL_RANDOM",
+      "fold_n": 2,
+      "gt_dn_defect": 0.280515,
+      "gt_exact_q_defect": "9518/27339",
+      "is_null": true,
+      "lattice_subgroup": "D2",
+      "sam31_centroid_offset_px": 27.7901,
+      "sam31_dn_defect": 0.284641,
+      "sam31_exact_q_defect": "57377/162921",
+      "sam31_exact_q_defect_float": 0.352177,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D2",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.975026,
+      "case_id": "sona_null_07",
+      "domain": "sona_null",
+      "expected_topology_label": "NULL_RANDOM",
+      "fold_n": 2,
+      "gt_dn_defect": 0.229357,
+      "gt_exact_q_defect": "19913/67578",
+      "is_null": true,
+      "lattice_subgroup": "D2",
+      "sam31_centroid_offset_px": 24.3983,
+      "sam31_dn_defect": 0.238375,
+      "sam31_exact_q_defect": "6788/22631",
+      "sam31_exact_q_defect_float": 0.299943,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D2",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.968742,
+      "case_id": "sona_null_08",
+      "domain": "sona_null",
+      "expected_topology_label": "NULL_RANDOM",
+      "fold_n": 2,
+      "gt_dn_defect": 0.256835,
+      "gt_exact_q_defect": "24541/84159",
+      "is_null": true,
+      "lattice_subgroup": "D2",
+      "sam31_centroid_offset_px": 19.9863,
+      "sam31_dn_defect": 0.258997,
+      "sam31_exact_q_defect": "12166/42099",
+      "sam31_exact_q_defect_float": 0.288985,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D2",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.40867,
+      "case_id": "w02_cyc4_triA",
+      "domain": "hist0ria_w02_w04",
+      "expected_topology_label": "W02_CYCLIC_4",
+      "fold_n": 4,
+      "gt_dn_defect": 0.001777,
+      "gt_exact_q_defect": "3487/473725",
+      "is_null": false,
+      "lattice_subgroup": "D4",
+      "sam31_centroid_offset_px": 0.9401,
+      "sam31_dn_defect": 0.078936,
+      "sam31_exact_q_defect": "6355/96838",
+      "sam31_exact_q_defect_float": 0.065625,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D4",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 4,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": true
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": true,
+          "fold_pred": 4,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": true
+        }
+      }
+    },
+    {
+      "any_background_inverted": true,
+      "blind_gt_iou": 0.0,
+      "case_id": "w02_cyc4_triB",
+      "domain": "hist0ria_w02_w04",
+      "expected_topology_label": "W02_CYCLIC_4",
+      "fold_n": 4,
+      "gt_dn_defect": 0.0,
+      "gt_exact_q_defect": "298/68121",
+      "is_null": false,
+      "lattice_subgroup": "D4",
+      "sam31_centroid_offset_px": 0.0,
+      "sam31_dn_defect": 1.0,
+      "sam31_exact_q_defect": "1/1",
+      "sam31_exact_q_defect_float": 1.0,
+      "selected_prompt": "none",
+      "symmetry_group": "D4",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 4,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": true
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": true,
+          "fold_pred": 4,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": true
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.894142,
+      "case_id": "w02_cyc6_triA",
+      "domain": "hist0ria_w02_w04",
+      "expected_topology_label": "W02_CYCLIC_6",
+      "fold_n": 6,
+      "gt_dn_defect": 0.000864,
+      "gt_exact_q_defect": "1189/264039",
+      "is_null": false,
+      "lattice_subgroup": "D2",
+      "sam31_centroid_offset_px": 1.812,
+      "sam31_dn_defect": 0.070742,
+      "sam31_exact_q_defect": "15581/243447",
+      "sam31_exact_q_defect_float": 0.064002,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D6",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 6,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": true
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": true,
+          "fold_pred": 6,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": true
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.493446,
+      "case_id": "w02_cyc6_triB",
+      "domain": "hist0ria_w02_w04",
+      "expected_topology_label": "W02_CYCLIC_6",
+      "fold_n": 6,
+      "gt_dn_defect": 0.000864,
+      "gt_exact_q_defect": "1189/264039",
+      "is_null": false,
+      "lattice_subgroup": "D2",
+      "sam31_centroid_offset_px": 33.2811,
+      "sam31_dn_defect": 0.425819,
+      "sam31_exact_q_defect": "27542/120069",
+      "sam31_exact_q_defect_float": 0.229385,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D6",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 6,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": true
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": true,
+          "fold_pred": 6,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": true
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.960484,
+      "case_id": "w02_cyc8_triA",
+      "domain": "hist0ria_w02_w04",
+      "expected_topology_label": "W02_CYCLIC_8",
+      "fold_n": 8,
+      "gt_dn_defect": 0.001181,
+      "gt_exact_q_defect": "2510/670299",
+      "is_null": false,
+      "lattice_subgroup": "D4",
+      "sam31_centroid_offset_px": 0.2222,
+      "sam31_dn_defect": 0.006708,
+      "sam31_exact_q_defect": "3823/644168",
+      "sam31_exact_q_defect_float": 0.005935,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D8",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 8,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": true
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": true,
+          "fold_pred": 8,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": true
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.962656,
+      "case_id": "w02_cyc12_triA",
+      "domain": "hist0ria_w02_w04",
+      "expected_topology_label": "W02_CYCLIC_12",
+      "fold_n": 12,
+      "gt_dn_defect": 0.000677,
+      "gt_exact_q_defect": "2481/711214",
+      "is_null": false,
+      "lattice_subgroup": "D4",
+      "sam31_centroid_offset_px": 0.2496,
+      "sam31_dn_defect": 0.006915,
+      "sam31_exact_q_defect": "4352/684957",
+      "sam31_exact_q_defect_float": 0.006354,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D12",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 12,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": true
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": true,
+          "fold_pred": 12,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": true
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.954682,
+      "case_id": "w04_descartes_1223",
+      "domain": "hist0ria_w02_w04",
+      "expected_topology_label": "W04_DESCARTES_D4",
+      "fold_n": 4,
+      "gt_dn_defect": 0.0,
+      "gt_exact_q_defect": "0/1",
+      "is_null": false,
+      "lattice_subgroup": "D4",
+      "sam31_centroid_offset_px": 0.5178,
+      "sam31_dn_defect": 0.023244,
+      "sam31_exact_q_defect": "2232/103793",
+      "sam31_exact_q_defect_float": 0.021504,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D4",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 4,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": true
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": true,
+          "fold_pred": 4,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": true
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.973391,
+      "case_id": "w04_descartes_2367",
+      "domain": "hist0ria_w02_w04",
+      "expected_topology_label": "W04_DESCARTES_D6",
+      "fold_n": 6,
+      "gt_dn_defect": 0.000963,
+      "gt_exact_q_defect": "0/1",
+      "is_null": false,
+      "lattice_subgroup": "D2",
+      "sam31_centroid_offset_px": 0.6955,
+      "sam31_dn_defect": 0.015129,
+      "sam31_exact_q_defect": "1263/105829",
+      "sam31_exact_q_defect_float": 0.011934,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D6",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 6,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": true
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": true,
+          "fold_pred": 6,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": true
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.980163,
+      "case_id": "w04_descartes_3588",
+      "domain": "hist0ria_w02_w04",
+      "expected_topology_label": "W04_DESCARTES_D8",
+      "fold_n": 8,
+      "gt_dn_defect": 0.000706,
+      "gt_exact_q_defect": "0/1",
+      "is_null": false,
+      "lattice_subgroup": "D4",
+      "sam31_centroid_offset_px": 0.2835,
+      "sam31_dn_defect": 0.008532,
+      "sam31_exact_q_defect": "1683/248717",
+      "sam31_exact_q_defect_float": 0.006767,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D8",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 8,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": true
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": true,
+          "fold_pred": 8,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": true
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.973391,
+      "case_id": "w04_descartes_452021",
+      "domain": "hist0ria_w02_w04",
+      "expected_topology_label": "W04_DESCARTES_D6",
+      "fold_n": 6,
+      "gt_dn_defect": 0.000963,
+      "gt_exact_q_defect": "0/1",
+      "is_null": false,
+      "lattice_subgroup": "D2",
+      "sam31_centroid_offset_px": 0.6955,
+      "sam31_dn_defect": 0.015129,
+      "sam31_exact_q_defect": "1263/105829",
+      "sam31_exact_q_defect_float": 0.011934,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D6",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 6,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": true
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": true,
+          "fold_pred": 6,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": true
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.973391,
+      "case_id": "w04_soddy_hexlet_6",
+      "domain": "hist0ria_w02_w04",
+      "expected_topology_label": "W04_DESCARTES_D6",
+      "fold_n": 6,
+      "gt_dn_defect": 0.000963,
+      "gt_exact_q_defect": "0/1",
+      "is_null": false,
+      "lattice_subgroup": "D2",
+      "sam31_centroid_offset_px": 0.6955,
+      "sam31_dn_defect": 0.015129,
+      "sam31_exact_q_defect": "1263/105829",
+      "sam31_exact_q_defect_float": 0.011934,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D6",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 6,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": true
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": true,
+          "fold_pred": 6,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": true
+        }
+      }
+    },
+    {
+      "any_background_inverted": false,
+      "blind_gt_iou": 0.227139,
+      "case_id": "w04_apollonian_12",
+      "domain": "hist0ria_w02_w04",
+      "expected_topology_label": "W04_DESCARTES_D12",
+      "fold_n": 12,
+      "gt_dn_defect": 0.000921,
+      "gt_exact_q_defect": "0/1",
+      "is_null": false,
+      "lattice_subgroup": "D4",
+      "sam31_centroid_offset_px": 28.7838,
+      "sam31_dn_defect": 0.762197,
+      "sam31_exact_q_defect": "54031/173558",
+      "sam31_exact_q_defect_float": 0.311314,
+      "selected_prompt": "sym_box_d4",
+      "symmetry_group": "D12",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 12,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": true
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": false,
+          "fold_pred": null,
+          "loop_exact": false,
+          "loop_pred": null,
+          "symmetric_correct": false,
+          "symmetric_pred": null
+        }
+      }
+    },
+    {
+      "any_background_inverted": true,
+      "blind_gt_iou": 0.989626,
+      "case_id": "hist0ria_null_01",
+      "domain": "hist0ria_null",
+      "expected_topology_label": "NULL_RANDOM",
+      "fold_n": 4,
+      "gt_dn_defect": 0.231098,
+      "gt_exact_q_defect": "106189/399441",
+      "is_null": true,
+      "lattice_subgroup": "D4",
+      "sam31_centroid_offset_px": 19.6474,
+      "sam31_dn_defect": 0.231434,
+      "sam31_exact_q_defect": "105274/395297",
+      "sam31_exact_q_defect_float": 0.266316,
+      "selected_prompt": "concept_dark",
+      "symmetry_group": "D4",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        }
+      }
+    },
+    {
+      "any_background_inverted": true,
+      "blind_gt_iou": 0.991147,
+      "case_id": "hist0ria_null_02",
+      "domain": "hist0ria_null",
+      "expected_topology_label": "NULL_RANDOM",
+      "fold_n": 6,
+      "gt_dn_defect": 0.159202,
+      "gt_exact_q_defect": "60251/162315",
+      "is_null": true,
+      "lattice_subgroup": "D2",
+      "sam31_centroid_offset_px": 42.5955,
+      "sam31_dn_defect": 0.159019,
+      "sam31_exact_q_defect": "9989/26813",
+      "sam31_exact_q_defect_float": 0.372543,
+      "selected_prompt": "concept_dark",
+      "symmetry_group": "D6",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        }
+      }
+    },
+    {
+      "any_background_inverted": true,
+      "blind_gt_iou": 0.990131,
+      "case_id": "hist0ria_null_03",
+      "domain": "hist0ria_null",
+      "expected_topology_label": "NULL_RANDOM",
+      "fold_n": 8,
+      "gt_dn_defect": 0.250202,
+      "gt_exact_q_defect": "111673/315609",
+      "is_null": true,
+      "lattice_subgroup": "D4",
+      "sam31_centroid_offset_px": 37.8667,
+      "sam31_dn_defect": 0.25131,
+      "sam31_exact_q_defect": "7933/22323",
+      "sam31_exact_q_defect_float": 0.355373,
+      "selected_prompt": "concept_dark",
+      "symmetry_group": "D8",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        }
+      }
+    },
+    {
+      "any_background_inverted": true,
+      "blind_gt_iou": 0.989425,
+      "case_id": "hist0ria_null_04",
+      "domain": "hist0ria_null",
+      "expected_topology_label": "NULL_RANDOM",
+      "fold_n": 12,
+      "gt_dn_defect": 0.150568,
+      "gt_exact_q_defect": "39609/239953",
+      "is_null": true,
+      "lattice_subgroup": "D4",
+      "sam31_centroid_offset_px": 8.2132,
+      "sam31_dn_defect": 0.151895,
+      "sam31_exact_q_defect": "79138/474831",
+      "sam31_exact_q_defect_float": 0.166666,
+      "selected_prompt": "concept_dark",
+      "symmetry_group": "D12",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        }
+      }
+    },
+    {
+      "any_background_inverted": true,
+      "blind_gt_iou": 0.990274,
+      "case_id": "hist0ria_null_05",
+      "domain": "hist0ria_null",
+      "expected_topology_label": "NULL_RANDOM",
+      "fold_n": 4,
+      "gt_dn_defect": 0.21959,
+      "gt_exact_q_defect": "7438/30527",
+      "is_null": true,
+      "lattice_subgroup": "D4",
+      "sam31_centroid_offset_px": 17.9463,
+      "sam31_dn_defect": 0.219861,
+      "sam31_exact_q_defect": "88667/362761",
+      "sam31_exact_q_defect_float": 0.244423,
+      "selected_prompt": "concept_dark",
+      "symmetry_group": "D4",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        }
+      }
+    },
+    {
+      "any_background_inverted": true,
+      "blind_gt_iou": 0.989547,
+      "case_id": "hist0ria_null_06",
+      "domain": "hist0ria_null",
+      "expected_topology_label": "NULL_RANDOM",
+      "fold_n": 6,
+      "gt_dn_defect": 0.196189,
+      "gt_exact_q_defect": "13897/51949",
+      "is_null": true,
+      "lattice_subgroup": "D2",
+      "sam31_centroid_offset_px": 22.2256,
+      "sam31_dn_defect": 0.196509,
+      "sam31_exact_q_defect": "20750/77109",
+      "sam31_exact_q_defect_float": 0.2691,
+      "selected_prompt": "concept_dark",
+      "symmetry_group": "D6",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        }
+      }
+    },
+    {
+      "any_background_inverted": true,
+      "blind_gt_iou": 0.990019,
+      "case_id": "hist0ria_null_07",
+      "domain": "hist0ria_null",
+      "expected_topology_label": "NULL_RANDOM",
+      "fold_n": 8,
+      "gt_dn_defect": 0.225577,
+      "gt_exact_q_defect": "9819/39173",
+      "is_null": true,
+      "lattice_subgroup": "D4",
+      "sam31_centroid_offset_px": 20.3411,
+      "sam31_dn_defect": 0.225651,
+      "sam31_exact_q_defect": "68003/271474",
+      "sam31_exact_q_defect_float": 0.250495,
+      "selected_prompt": "concept_dark",
+      "symmetry_group": "D8",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        }
+      }
+    },
+    {
+      "any_background_inverted": true,
+      "blind_gt_iou": 0.990026,
+      "case_id": "hist0ria_null_08",
+      "domain": "hist0ria_null",
+      "expected_topology_label": "NULL_RANDOM",
+      "fold_n": 12,
+      "gt_dn_defect": 0.186278,
+      "gt_exact_q_defect": "21741/105973",
+      "is_null": true,
+      "lattice_subgroup": "D4",
+      "sam31_centroid_offset_px": 12.9902,
+      "sam31_dn_defect": 0.186416,
+      "sam31_exact_q_defect": "9235/44964",
+      "sam31_exact_q_defect_float": 0.205387,
+      "selected_prompt": "concept_dark",
+      "symmetry_group": "D12",
+      "vlm_scores": {
+        "muse-ember-1.0": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        },
+        "muse-spark-1.3": {
+          "fold_compatible": true,
+          "fold_pred": 0,
+          "loop_exact": true,
+          "loop_pred": 0,
+          "symmetric_correct": true,
+          "symmetric_pred": false
+        }
+      }
+    }
+  ],
+  "deterministic_sha256": "f2b6feda9029f81b75db1de0f71514ff83bde0bcab472bbe84de7b45b5572974",
+  "domain_summary": {
+    "girih_null": {
+      "mean_exact_q_defect": 0.246002,
+      "mean_gt_dn_defect": 0.225374,
+      "mean_iou": 0.990758,
+      "mean_sam31_dn_defect": 0.22612,
+      "median_sam31_dn_defect": 0.225853,
+      "n": 8
+    },
+    "girih_zphi": {
+      "mean_exact_q_defect": 0.02767,
+      "mean_gt_dn_defect": 0.001851,
+      "mean_iou": 0.950405,
+      "mean_sam31_dn_defect": 0.027362,
+      "median_sam31_dn_defect": 0.010652,
+      "n": 12
+    },
+    "hist0ria_null": {
+      "mean_exact_q_defect": 0.266288,
+      "mean_gt_dn_defect": 0.202338,
+      "mean_iou": 0.990024,
+      "mean_sam31_dn_defect": 0.202762,
+      "median_sam31_dn_defect": 0.208185,
+      "n": 8
+    },
+    "hist0ria_w02_w04": {
+      "mean_exact_q_defect": 0.145557,
+      "mean_gt_dn_defect": 0.000823,
+      "mean_iou": 0.733463,
+      "mean_sam31_dn_defect": 0.202373,
+      "median_sam31_dn_defect": 0.019187,
+      "n": 12
+    },
+    "sona_gcd": {
+      "mean_exact_q_defect": 0.07576,
+      "mean_gt_dn_defect": 0.0,
+      "mean_iou": 0.885606,
+      "mean_sam31_dn_defect": 0.018204,
+      "median_sam31_dn_defect": 0.014181,
+      "n": 16
+    },
+    "sona_null": {
+      "mean_exact_q_defect": 0.307263,
+      "mean_gt_dn_defect": 0.256468,
+      "mean_iou": 0.979036,
+      "mean_sam31_dn_defect": 0.259562,
+      "median_sam31_dn_defect": 0.251723,
+      "n": 8
+    }
+  },
+  "receipted_cost_usd": 0.44427755,
+  "schema": "arm_c_geometric_scale.v2",
+  "selection_protocol": "zero_oracle_blind_foreground_v1",
+  "signal_ratios_null_over_structured": {
+    "girih_zphi_median_ratio": 21.2029,
+    "girih_zphi_null_ratio": 8.264,
+    "hist0ria_w02_w04_median_ratio": 10.8503,
+    "hist0ria_w02_w04_null_ratio": 1.0019,
+    "sona_gcd_median_ratio": 17.7507,
+    "sona_gcd_null_ratio": 14.2585
+  },
+  "total_cases": 64,
+  "vlm_zero_oracle_summary": {
+    "muse-ember-1.0": {
+      "girih_sym_accuracy": 0.8,
+      "sona_sym_accuracy": 0.375,
+      "sym_accuracy": 0.7031,
+      "total": 64
+    },
+    "muse-spark-1.3": {
+      "girih_sym_accuracy": 0.7,
+      "sona_sym_accuracy": 0.4583,
+      "sym_accuracy": 0.6875,
+      "total": 64
+    }
+  }
+}
