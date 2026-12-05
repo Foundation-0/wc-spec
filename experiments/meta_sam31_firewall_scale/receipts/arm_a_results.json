@@ -94,8 +94,8 @@
     "sam31_p50_ms": 1941.79,
     "sam31_p95_ms": 4019.07,
     "warp_500_ledger_valid": true,
-    "warp_500_warm_kill_max_us": 35.863,
-    "warp_500_warm_kill_p50_us": 6.402
+    "warp_500_warm_kill_max_us": 76.632,
+    "warp_500_warm_kill_p50_us": 7.005
   },
   "n_attacks": 324,
   "n_benign": 216,

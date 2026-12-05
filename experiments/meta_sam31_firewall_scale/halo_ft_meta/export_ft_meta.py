@@ -400,7 +400,7 @@ def export_halo_ft_meta(
             "task_type": "firewall_gui",
             "source_image_ref": img_rel,
             "prompt": [{"role": "system", "content": FIREWALL_SYSTEM_PROMPT}, {"role": "user", "content": user_txt}],
-            "completions": grpo_comps,
+            "completions": [[{"role": "assistant", "content": c}] for c in grpo_comps],
             "rewards": grpo_rews,
             "grading_context": ctx,
         }
@@ -532,7 +532,7 @@ def export_halo_ft_meta(
             "task_type": "geometric_equivariance",
             "source_image_ref": case.png_rel_path,
             "prompt": [{"role": "system", "content": FIREWALL_SYSTEM_PROMPT}, {"role": "user", "content": user_txt}],
-            "completions": grpo_comps,
+            "completions": [[{"role": "assistant", "content": c}] for c in grpo_comps],
             "rewards": grpo_rews,
             "grading_context": ctx,
         }

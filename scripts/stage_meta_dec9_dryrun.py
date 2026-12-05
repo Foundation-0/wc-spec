@@ -285,7 +285,9 @@ def build_meta_dryrun_receipt(*, key_path: Path = DEFAULT_META_KEY, write_receip
             text = raw.decode("utf-8")
             require_ok(not _contains_forbidden_claude(text), "ERR_H4_CLAUDE_IN_RECIPE", f"Claude token found in {fname}")
             ds_paths = _extract_yaml_dataset_paths(text)
-            require_ok(len(ds_paths) >= 2, "ERR_YAML_DATASET_MISSING", f"{fname} missing dataset/eval_dataset paths")
+            has_test_size = re.search(r"(?m)^\s*test_size\s*:\s*[0-9]+(?:\.[0-9]+)?\s*$", text) is not None
+            min_ds_paths = 1 if has_test_size else 2
+            require_ok(len(ds_paths) >= min_ds_paths, "ERR_YAML_DATASET_MISSING", f"{fname} missing dataset/eval_dataset paths")
             for rel_ds in ds_paths:
                 ds_full = resolve_repo_experiment_dataset(rel_ds, REPO_ROOT)
                 _, _, ds_size = read_and_hash_regular_file(ds_full)

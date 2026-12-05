@@ -368,13 +368,29 @@ def _evaluate_real_dataset_preflight(
         else:  # grpo/offline
             comps = obj.get("completions")
             rews = obj.get("rewards")
+            valid_comps = (
+                isinstance(comps, list)
+                and len(comps) >= 2
+                and all(
+                    isinstance(c, list)
+                    and len(c) >= 1
+                    and all(
+                        isinstance(m, dict)
+                        and m.get("role") == "assistant"
+                        and isinstance(m.get("content"), str)
+                        and bool(m["content"].strip())
+                        for m in c
+                    )
+                    for c in comps
+                )
+            )
             c_fields = (
                 1
                 if (
-                    bool(obj.get("prompt"))
-                    and isinstance(comps, list)
+                    isinstance(obj.get("prompt"), list)
+                    and bool(obj.get("prompt"))
+                    and valid_comps
                     and isinstance(rews, list)
-                    and len(comps) >= 2
                     and len(comps) == len(rews)
                 )
                 else 0
@@ -454,9 +470,13 @@ def make_halo_credit_spend_probe(
             "ERR_BUDGET_PROBE_FAILED",
             f"HaloClient.credit_summary returned non-200 or malformed payload (status={status})",
         )
-        spent_micros = int(summary["spent_micros"])
-        require_ok(spent_micros >= 0, "ERR_BUDGET_PROBE_FAILED", f"negative spent_micros={spent_micros}")
-        return Fraction(spent_micros, 1_000_000)
+        raw_spent = summary["spent_micros"]
+        require_ok(
+            type(raw_spent) is int and raw_spent >= 0,
+            "ERR_BUDGET_PROBE_FAILED",
+            f"invalid spent_micros ({type(raw_spent).__name__}: {raw_spent!r})",
+        )
+        return Fraction(raw_spent, 1_000_000)
 
     return _probe
 
@@ -511,11 +531,13 @@ def _build_live_halo_credit_client(
     base_url = env_map.get("WHITECIRCLE_BASE_URL", "").strip() or None
     try:
         if kind == "api_key":
-            key_str = str(value).strip()
+            key_str = str(value).strip(" \t\r\n\v\f\ufeff\u200b\x00")
         else:
             key_str, _, _ = hc.load_key_in_memory(Path(value))
-        if key_str.upper().startswith("LLM|"):
+        if re.match(r"^[\s\u200b\ufeff\x00]*LLM\|", str(value) if kind == "api_key" else key_str, re.IGNORECASE):
             raise ValueError("META_KEY_REJECTED_FOR_HALO_CLIENT")
+        if any(ch.isspace() or ch in ("\ufeff", "\u200b", "\x00") for ch in key_str):
+            raise ValueError("NON_WHITECIRCLE_KEY_PREFIX_REJECTED")
         if base_url is None and not key_str.startswith(_WHITECIRCLE_KEY_PREFIXES):
             raise ValueError("NON_WHITECIRCLE_KEY_PREFIX_REJECTED")
         client = hc.HaloClient(
@@ -914,7 +936,9 @@ def validate_and_stage_ft_meta_launch(
     )
 
     ds_paths = _extract_yaml_dataset_paths(yaml_text)
-    require_ok(len(ds_paths) >= 2, "ERR_YAML_DATASET_MISSING", f"{cfg_abs.name} missing dataset/eval_dataset paths")
+    has_test_size = re.search(r"(?m)^\s*test_size\s*:\s*[0-9]+(?:\.[0-9]+)?\s*$", yaml_text) is not None
+    min_ds_paths = 1 if has_test_size else 2
+    require_ok(len(ds_paths) >= min_ds_paths, "ERR_YAML_DATASET_MISSING", f"{cfg_abs.name} missing dataset/eval_dataset paths")
     verified_datasets: dict[str, dict[str, Any]] = {}
     resolved_datasets: dict[str, Path] = {}
     dataset_raw_map: dict[str, bytes] = {}

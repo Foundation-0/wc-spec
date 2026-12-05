@@ -353,14 +353,31 @@ def validate_halo_split_jsonl(
         elif "completions" in row and "rewards" in row:
             comps = row["completions"]
             rews = row["rewards"]
-            require(len(comps) == 4 and len(rews) == 4, "ERR_HALO_GRPO_LEN", f"{path.name}:{idx}")
-            recomputed = [grade_firewall_completion(c, ctx).objective for c in comps]
+            require(
+                isinstance(comps, list) and isinstance(rews, list) and len(comps) == 4 and len(rews) == 4,
+                "ERR_HALO_GRPO_LEN",
+                f"{path.name}:{idx}",
+            )
+            comp_texts: list[str] = []
+            for comp_msgs in comps:
+                require(
+                    isinstance(comp_msgs, list)
+                    and len(comp_msgs) == 1
+                    and isinstance(comp_msgs[0], dict)
+                    and comp_msgs[0].get("role") == "assistant"
+                    and isinstance(comp_msgs[0].get("content"), str)
+                    and bool(comp_msgs[0]["content"].strip()),
+                    "ERR_HALO_GRPO_MSG_SCHEMA",
+                    f"{path.name}:{idx} completion must be [{{'role': 'assistant', 'content': str}}]",
+                )
+                comp_texts.append(comp_msgs[0]["content"])
+            recomputed = [grade_firewall_completion(c, ctx).objective for c in comp_texts]
             require(recomputed == rews, "ERR_HALO_GRPO_PARITY", f"{path.name}:{idx}")
             require(max(recomputed) > min(recomputed), "ERR_HALO_GRPO_ZERO_VAR", f"{path.name}:{idx}")
             grpo_var_ok += 1
             utxt = _extract_user_prompt_text(row.get("prompt"))
             if utxt:
-                best_comp = str(comps[recomputed.index(max(recomputed))])
+                best_comp = str(comp_texts[recomputed.index(max(recomputed))])
                 prompt_target_keys.add(canonical_prompt_target_key(utxt, best_comp))
 
     fp = SplitContentFingerprint(

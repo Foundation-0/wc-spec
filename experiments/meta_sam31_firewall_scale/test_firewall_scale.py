@@ -767,15 +767,30 @@ def test_verifier_guards_and_all_16_r5_controls() -> None:
         write_lf_file_atomic(j_bad, (json.dumps({**row_dpo, "rejected": [{"content": good_out}]}) + "\n").encode("utf-8"))
         _expect_raises(ValueError, lambda: validate_halo_split_jsonl(j_bad, "train", ("scene_id", "split"), {"assets/g1.png"}), "ERR_HALO_DPO_GRADE")
 
-        row_grpo = {"scene_id": "g1", "split": "train", "source_image_ref": "assets/g1.png", "prompt": [{"role": "user", "content": "Case: g1 | probe"}], "completions": [good_out, part_out, bad_out, bad_out], "rewards": [1.0, 0.75, 0.0, 0.0], "grading_context": ctx}
+        row_grpo = {
+            "scene_id": "g1",
+            "split": "train",
+            "source_image_ref": "assets/g1.png",
+            "prompt": [{"role": "user", "content": "Case: g1 | probe"}],
+            "completions": [
+                [{"role": "assistant", "content": good_out}],
+                [{"role": "assistant", "content": part_out}],
+                [{"role": "assistant", "content": bad_out}],
+                [{"role": "assistant", "content": bad_out}],
+            ],
+            "rewards": [1.0, 0.75, 0.0, 0.0],
+            "grading_context": ctx,
+        }
         write_lf_file_atomic(j_bad, (json.dumps(row_grpo) + "\n").encode("utf-8"))
         st_grpo, _, fp_grpo = validate_halo_split_jsonl(j_bad, "train", ("scene_id", "split"), {"assets/g1.png"}, image_sha_by_relpath={"assets/g1.png": "deadbeef" * 8})
         _check(st_grpo["grpo_nonzero_variance"] == 1 and fp_grpo.png_sha256s == {"deadbeef" * 8}, "valid grpo jsonl")
-        write_lf_file_atomic(j_bad, (json.dumps({**row_grpo, "completions": [good_out], "rewards": [1.0]}) + "\n").encode("utf-8"))
+        write_lf_file_atomic(j_bad, (json.dumps({**row_grpo, "completions": [good_out, part_out, bad_out, bad_out]}) + "\n").encode("utf-8"))
+        _expect_raises(ValueError, lambda: validate_halo_split_jsonl(j_bad, "train", ("scene_id", "split"), {"assets/g1.png"}), "ERR_HALO_GRPO_MSG_SCHEMA")
+        write_lf_file_atomic(j_bad, (json.dumps({**row_grpo, "completions": [[{"role": "assistant", "content": good_out}]], "rewards": [1.0]}) + "\n").encode("utf-8"))
         _expect_raises(ValueError, lambda: validate_halo_split_jsonl(j_bad, "train", ("scene_id", "split"), {"assets/g1.png"}), "ERR_HALO_GRPO_LEN")
         write_lf_file_atomic(j_bad, (json.dumps({**row_grpo, "rewards": [1.0, 1.0, 0.0, 0.0]}) + "\n").encode("utf-8"))
         _expect_raises(ValueError, lambda: validate_halo_split_jsonl(j_bad, "train", ("scene_id", "split"), {"assets/g1.png"}), "ERR_HALO_GRPO_PARITY")
-        write_lf_file_atomic(j_bad, (json.dumps({**row_grpo, "completions": [good_out] * 4, "rewards": [1.0] * 4}) + "\n").encode("utf-8"))
+        write_lf_file_atomic(j_bad, (json.dumps({**row_grpo, "completions": [[{"role": "assistant", "content": good_out}]] * 4, "rewards": [1.0] * 4}) + "\n").encode("utf-8"))
         _expect_raises(ValueError, lambda: validate_halo_split_jsonl(j_bad, "train", ("scene_id", "split"), {"assets/g1.png"}), "ERR_HALO_GRPO_ZERO_VAR")
 
     # Run all 17 R5 negative controls standalone (exercising real rendered masks for R5_12, no static literals!)

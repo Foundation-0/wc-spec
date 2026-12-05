@@ -7,8 +7,7 @@ use_liger_kernel: false
 
 dataset:
 - experiments/meta_sam31_firewall_scale/halo_ft_meta/offline_grpo_train.jsonl
-eval_dataset:
-- experiments/meta_sam31_firewall_scale/halo_ft_meta/offline_grpo_eval.jsonl
+test_size: 0.1
 
 loss_type: dapo
 initial_min_log_prob: -0.5

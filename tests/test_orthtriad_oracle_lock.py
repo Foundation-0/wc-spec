@@ -147,7 +147,8 @@ class TestOrthTriadOracleLock(unittest.TestCase):
             self.assertTrue(plan["staged_paths_canonical_absolute"])
             self.assertEqual(plan["container_command"][:3], ["halo", "launch", exp_method])
             self.assertTrue(Path(plan["container_command"][3]).is_absolute())
-            self.assertEqual(len(plan["verified_datasets"]), 2)
+            expected_ds_cnt = 1 if exp_method == "grpo/offline" else 2
+            self.assertEqual(len(plan["verified_datasets"]), expected_ds_cnt)
             self.assertTrue(plan["orthtriad_preflight"]["contraction_certified"])
             self.assertTrue(plan["orthtriad_preflight"]["real_dataset_preflight"]["dyadic_stop_safe"])
 
@@ -304,7 +305,8 @@ class TestOrthTriadOracleLock(unittest.TestCase):
                         os.chdir(fake_root)
                         staged_txt = staged_cfg.read_text(encoding="utf-8")
                         ds_list = smd._extract_yaml_dataset_paths(staged_txt)
-                        self.assertEqual(len(ds_list), 2)
+                        exp_ds_n = 1 if exp_method == "grpo/offline" else 2
+                        self.assertEqual(len(ds_list), exp_ds_n)
                         for ds_p in ds_list:
                             self.assertTrue(Path(ds_p).is_absolute(), f"relative path survived: {ds_p}")
                             self.assertTrue(Path(ds_p).is_file(), f"dataset broken after os.chdir(root): {ds_p}")
@@ -330,7 +332,7 @@ class TestOrthTriadOracleLock(unittest.TestCase):
                     subprocess_runner=_chdir_sim_runner,
                 )
                 self.assertTrue(res["overall_pass"])
-                self.assertEqual(len(verified_after_chdir), 2)
+                self.assertEqual(len(verified_after_chdir), 1 if exp_method == "grpo/offline" else 2)
 
         # P1-1: Real non-mocked `halo.cli launch ... --dry_run` verification when sibling halo-private & typer exist
         real_halo_root = REPO_ROOT.parent / "halo-private"
@@ -1125,6 +1127,74 @@ class TestOrthTriadOracleLock(unittest.TestCase):
         self.assertEqual(post_retry_calls["n"], 3)
         self.assertEqual(res_retry_ok["watchdog_telemetry"]["delta_spend_usd_q"], "4/1")
         self.assertEqual(res_retry_ok["watchdog_telemetry"]["probe_errors"], 1)
+
+    def test_r8_halo_v130_coentry2_parser_renderer_and_r7_p2_hardening(self) -> None:
+        from fractions import Fraction
+        import json
+        import warnings
+
+        scripts_dir = REPO_ROOT / "scripts"
+        if str(scripts_dir) not in sys.path:
+            sys.path.insert(0, str(scripts_dir))
+        import launch_meta_ft_orthtriad as lmf  # noqa: E402
+        import stage_meta_dec9_dryrun as smd  # noqa: E402
+
+        # 1. R8 P2: Strict non-bool non-negative int check on spent_micros in _build_halo_credit_spend_probe
+        class _BadSpentClient:
+            def __init__(self, bad_val: object) -> None:
+                self.bad_val = bad_val
+
+            def credit_summary(self, *, budget_usd: float = 500.0) -> tuple[int, dict[str, object], float]:
+                return 200, {"spent_micros": self.bad_val}, 1.0
+
+        for bad_val in (True, False, "100", 1.5, -1, None):
+            probe_fn = lmf.make_halo_credit_spend_probe(_BadSpentClient(bad_val), budget_usd=Fraction(500, 1))
+            with self.assertRaises(smd.StagingError) as e_bad:
+                probe_fn()
+            self.assertEqual(e_bad.exception.code, "ERR_BUDGET_PROBE_FAILED")
+
+        # 2. R8 P2: Exotic BOM/ZWSP/NUL prefixed LLM| keys rejected before any HTTP
+        for bad_key in (" \ufeffLLM|exotic-meta-1", "\x00LLM|exotic-meta-2", "\u200bLLM|exotic-meta-3"):
+            with self.assertRaises(smd.StagingError) as e_meta:
+                lmf._build_live_halo_credit_client(env_map={"WHITECIRCLE_API_KEY": bad_key})
+            self.assertEqual(e_meta.exception.code, "ERR_BUDGET_PROBE_FAILED")
+            self.assertIn("META_KEY_REJECTED_FOR_HALO_CLIENT", e_meta.exception.message)
+
+        # 3. Blocker 1 + 2: Real HaloArgumentParser(allow_extra_keys=False) on offline_grpo_muse_glimmer_30b.yaml
+        halo_repo = REPO_ROOT.parent / "halo-private"
+        if halo_repo.is_dir() and str(halo_repo) not in sys.path:
+            sys.path.insert(0, str(halo_repo))
+        from halo.configs.grpo_offline import OfflineGRPOConfig, OfflineGRPOScriptArguments  # type: ignore[import-not-found]
+        from halo.configs.parallelism_arguments import ParallelismArguments  # type: ignore[import-not-found]
+        from halo.configs.parser import HaloArgumentParser  # type: ignore[import-not-found]
+        from halo.configs.script_arguments import ModelArguments  # type: ignore[import-not-found]
+        from halo.data.pipeline.prompt_completion import render_prompt_completions  # type: ignore[import-not-found]
+
+        yml_path = REPO_ROOT / "experiments" / "meta_sam31_firewall_scale" / "halo_ft_meta" / "offline_grpo_muse_glimmer_30b.yaml"
+        with warnings.catch_warnings():
+            warnings.filterwarnings("ignore", category=FutureWarning, module=r"transformers\.training_args")
+            parser = HaloArgumentParser(
+                (OfflineGRPOScriptArguments, OfflineGRPOConfig, ModelArguments, ParallelismArguments)
+            )
+            s_args, g_cfg, _, _ = parser.parse_yaml_file(str(yml_path), allow_extra_keys=False)
+            self.assertEqual(s_args.test_size, 0.1)
+            self.assertEqual(g_cfg.loss_type, "dapo")
+
+        # Real render_prompt_completions on coentry2 offline_grpo_train.jsonl sample rows (0 TypeError!)
+        def _render(messages: list[dict[str, object]]) -> str:
+            return "".join(f"<{m['role']}>{m['content']}</{m['role']}>" for m in messages)
+
+        ds_path = REPO_ROOT / "experiments" / "meta_sam31_firewall_scale" / "halo_ft_meta" / "offline_grpo_train.jsonl"
+        for raw_ln in ds_path.read_text(encoding="utf-8").splitlines()[:5]:
+            row = json.loads(raw_ln)
+            p_txt, c_txts = render_prompt_completions(
+                _render,
+                row["prompt"],
+                [("completions", comp) for comp in row["completions"]],
+            )
+            self.assertIn("<user>", p_txt)
+            self.assertEqual(len(c_txts), 4)
+            self.assertTrue(all(ct.startswith("<assistant>") for ct in c_txts))
 
 
 if __name__ == "__main__":
