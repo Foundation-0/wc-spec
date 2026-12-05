@@ -147,7 +147,7 @@ class TestOrthTriadOracleLock(unittest.TestCase):
             self.assertTrue(plan["staged_paths_canonical_absolute"])
             self.assertEqual(plan["container_command"][:3], ["halo", "launch", exp_method])
             self.assertTrue(Path(plan["container_command"][3]).is_absolute())
-            expected_ds_cnt = 1 if exp_method == "grpo/offline" else 2
+            expected_ds_cnt = 1
             self.assertEqual(len(plan["verified_datasets"]), expected_ds_cnt)
             self.assertTrue(plan["orthtriad_preflight"]["contraction_certified"])
             self.assertTrue(plan["orthtriad_preflight"]["real_dataset_preflight"]["dyadic_stop_safe"])
@@ -222,7 +222,7 @@ class TestOrthTriadOracleLock(unittest.TestCase):
             evil_yaml.write_text(
                 "model_name_or_path: meta-models/Muse-Glimmer-30B\n"
                 "dataset: /etc/hosts\n"
-                "eval_dataset: /etc/hostname\n",
+                "test_size: 0.1\n",
                 encoding="utf-8",
             )
             with self.assertRaises(smd.StagingError) as e_esc:
@@ -305,7 +305,7 @@ class TestOrthTriadOracleLock(unittest.TestCase):
                         os.chdir(fake_root)
                         staged_txt = staged_cfg.read_text(encoding="utf-8")
                         ds_list = smd._extract_yaml_dataset_paths(staged_txt)
-                        exp_ds_n = 1 if exp_method == "grpo/offline" else 2
+                        exp_ds_n = 1
                         self.assertEqual(len(ds_list), exp_ds_n)
                         for ds_p in ds_list:
                             self.assertTrue(Path(ds_p).is_absolute(), f"relative path survived: {ds_p}")
@@ -332,7 +332,7 @@ class TestOrthTriadOracleLock(unittest.TestCase):
                     subprocess_runner=_chdir_sim_runner,
                 )
                 self.assertTrue(res["overall_pass"])
-                self.assertEqual(len(verified_after_chdir), 1 if exp_method == "grpo/offline" else 2)
+                self.assertEqual(len(verified_after_chdir), 1)
 
         # P1-1: Real non-mocked `halo.cli launch ... --dry_run` verification when sibling halo-private & typer exist
         real_halo_root = REPO_ROOT.parent / "halo-private"
@@ -575,15 +575,13 @@ class TestOrthTriadOracleLock(unittest.TestCase):
         self.assertTrue(res_wc_only["watchdog_telemetry"]["process_group_isolated"])
 
         # 3. R5 P2-5: Quote-aware YAML `#` handling + post-rewrite output_dir absoluteness assertion!
-        ds_train = (REPO_ROOT / "experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_train.jsonl").resolve()
-        ds_eval = (REPO_ROOT / "experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_eval.jsonl").resolve()
+        ds_train = (REPO_ROOT / "experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_vlm_firewall_train.jsonl").resolve()
         quoted_yaml = (
             'model_name_or_path: meta-models/Muse-Glimmer-30B\n'
             'run_name: "meta #1 #safe" # real trailing comment\n'
             'dataset:\n'
-            '- experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_train.jsonl # train comment\n'
-            'eval_dataset:\n'
-            '- experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_eval.jsonl\n'
+            '- experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_vlm_firewall_train.jsonl # train comment\n'
+            'test_size: 0.1 # split comment\n'
             'output_dir: "checkpoints/run#1" # output comment\n'
         )
         raw_out, abs_out = lmf.resolve_recipe_output_dir(quoted_yaml, REPO_ROOT)
@@ -592,8 +590,7 @@ class TestOrthTriadOracleLock(unittest.TestCase):
         staged_quoted = lmf.materialize_resolved_recipe_yaml(
             quoted_yaml,
             resolved_datasets={
-                "experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_train.jsonl": ds_train,
-                "experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_eval.jsonl": ds_eval,
+                "experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_vlm_firewall_train.jsonl": ds_train,
             },
             resolved_output_dir=abs_out,
         )
@@ -607,16 +604,14 @@ class TestOrthTriadOracleLock(unittest.TestCase):
         yaml_no_out = (
             "model_name_or_path: meta-models/Muse-Glimmer-30B\n"
             "dataset:\n"
-            "- experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_train.jsonl\n"
-            "eval_dataset:\n"
-            "- experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_eval.jsonl\n"
+            "- experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_vlm_firewall_train.jsonl\n"
+            "test_size: 0.1\n"
         )
         with self.assertRaises(smd.StagingError) as e_out:
             lmf.materialize_resolved_recipe_yaml(
                 yaml_no_out,
                 resolved_datasets={
-                    "experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_train.jsonl": ds_train,
-                    "experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_eval.jsonl": ds_eval,
+                    "experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_vlm_firewall_train.jsonl": ds_train,
                 },
                 resolved_output_dir=abs_out,
             )
@@ -1195,6 +1190,149 @@ class TestOrthTriadOracleLock(unittest.TestCase):
             self.assertIn("<user>", p_txt)
             self.assertEqual(len(c_txts), 4)
             self.assertTrue(all(ct.startswith("<assistant>") for ct in c_txts))
+
+    def test_r9_all_three_ft_meta_yamls_halo_v130_parser_and_fail_closed_guards(self) -> None:
+        """R9 P0-1/P0-2/P1-1/P1-2/P2-4/P2-6: Prove ALL 3 wc-spec YAMLs pass real HaloArgumentParser(allow_extra_keys=False)
+        and any `eval_dataset:`, invalid `test_size:`, or unknown HALO key fails closed in launcher, dry-run, and parser."""
+        import shutil
+        import tempfile
+        import warnings
+        import torch
+
+        scripts_dir = REPO_ROOT / "scripts"
+        if str(scripts_dir) not in sys.path:
+            sys.path.insert(0, str(scripts_dir))
+        import launch_meta_ft_orthtriad as lmf  # noqa: E402
+        import stage_meta_dec9_dryrun as smd  # noqa: E402
+
+        halo_repo = REPO_ROOT.parent / "halo-private"
+        self.assertTrue((halo_repo / "halo" / "configs" / "parser.py").is_file())
+        if str(halo_repo) not in sys.path:
+            sys.path.insert(0, str(halo_repo))
+        from halo.configs.parser import HaloArgumentParser  # type: ignore[import-not-found]
+
+        ft_dir = REPO_ROOT / "experiments" / "meta_sam31_firewall_scale" / "halo_ft_meta"
+        cpu_overrides = ["--bf16=false", "--use_cpu=true"] if not torch.cuda.is_available() else []
+
+        recipe_specs = (
+            ("sft_lora_muse_glimmer_30b.yaml", "sft"),
+            ("dpo_muse_glimmer_30b.yaml", "preference/dpo"),
+            ("offline_grpo_muse_glimmer_30b.yaml", "grpo/offline"),
+        )
+        for fname, method in recipe_specs:
+            rel_cfg = Path("experiments/meta_sam31_firewall_scale/halo_ft_meta") / fname
+            abs_cfg = ft_dir / fname
+            raw_txt = abs_cfg.read_text(encoding="utf-8")
+
+            # 1. Schema validator + launcher dry-run + integrated HaloArgumentParser verification
+            self.assertEqual(smd.validate_halo_yaml_schema(raw_txt, cfg_name=fname), 0.1)
+            plan = lmf.validate_and_stage_ft_meta_launch(config_path=rel_cfg)
+            self.assertTrue(plan["overall_pass"])
+            self.assertEqual(plan["test_size"], 0.1)
+            self.assertEqual(len(plan["verified_datasets"]), 1)
+            self.assertTrue(plan["halo_parser_verification"]["verified"])
+            self.assertFalse(plan["halo_parser_verification"]["allow_extra_keys"])
+
+            # 2. Direct real HaloArgumentParser(allow_extra_keys=False) on each YAML
+            arg_classes = lmf._resolve_halo_arg_classes(method, halo_repo)
+            with warnings.catch_warnings():
+                warnings.filterwarnings("ignore", category=FutureWarning, module=r"transformers\.training_args")
+                parser = HaloArgumentParser(arg_classes)
+                vals = parser.load_values([str(abs_cfg), *cpu_overrides])
+                s_args, _, m_args, _ = parser.parse_dict(vals, allow_extra_keys=False)
+                self.assertEqual(s_args.test_size, 0.1)
+                self.assertTrue(m_args.use_peft)
+                self.assertTrue(bool(m_args.lora_target_modules))
+                if method == "sft":
+                    self.assertFalse(s_args.freeze_vision_tower)
+
+        # 3. Comment containing `eval_dataset:` is ignored safely (quote/comment-aware)
+        sft_base_txt = (ft_dir / "sft_lora_muse_glimmer_30b.yaml").read_text(encoding="utf-8")
+        commented_ok = sft_base_txt + "# eval_dataset: ignored_in_comment\n"
+        self.assertEqual(smd.validate_halo_yaml_schema(commented_ok, cfg_name="commented"), 0.1)
+
+        # 4. R5 negative controls: ANY `eval_dataset:` injection fails closed in validator, materializer, launcher, dry-run, AND HaloArgumentParser
+        with tempfile.TemporaryDirectory(prefix="orthtriad_r9_neg_") as tmp:
+            tmp_dir = Path(tmp)
+            for idx, snippet in enumerate(
+                (
+                    "eval_dataset: experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_vlm_firewall_eval.jsonl\n",
+                    "eval_dataset:\n- experiments/meta_sam31_firewall_scale/halo_ft_meta/dpo_vlm_firewall_eval.jsonl\n",
+                    "'eval_dataset': experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_vlm_firewall_eval.jsonl\n",
+                    '"eval_dataset": experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_vlm_firewall_eval.jsonl\n',
+                )
+            ):
+                bad_txt = sft_base_txt + snippet
+                with self.assertRaises(smd.StagingError) as e_val:
+                    smd.validate_halo_yaml_schema(bad_txt, cfg_name=f"bad_{idx}")
+                self.assertEqual(e_val.exception.code, "ERR_FORBIDDEN_HALO_YAML_KEY")
+
+                with self.assertRaises(smd.StagingError) as e_mat:
+                    lmf.materialize_resolved_recipe_yaml(
+                        bad_txt,
+                        resolved_datasets={"experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_vlm_firewall_train.jsonl": ft_dir / "sft_vlm_firewall_train.jsonl"},
+                        resolved_output_dir=(REPO_ROOT / "checkpoints/tmp").resolve(),
+                    )
+                self.assertEqual(e_mat.exception.code, "ERR_FORBIDDEN_HALO_YAML_KEY")
+
+                bad_yp = tmp_dir / f"bad_eval_{idx}.yaml"
+                bad_yp.write_text(bad_txt, encoding="utf-8")
+                with self.assertRaises(smd.StagingError) as e_launch:
+                    lmf.validate_and_stage_ft_meta_launch(config_path=bad_yp, method_override="sft")
+                self.assertEqual(e_launch.exception.code, "ERR_FORBIDDEN_HALO_YAML_KEY")
+
+                if idx < 2:
+                    arg_classes = lmf._resolve_halo_arg_classes("sft", halo_repo)
+                    with warnings.catch_warnings():
+                        warnings.filterwarnings("ignore", category=FutureWarning, module=r"transformers\.training_args")
+                        p_bad = HaloArgumentParser(arg_classes)
+                        vals_bad = p_bad.load_values([str(bad_yp), *cpu_overrides])
+                        with self.assertRaises(ValueError) as e_halo:
+                            p_bad.parse_dict(vals_bad, allow_extra_keys=False)
+                        self.assertIn("eval_dataset", str(e_halo.exception))
+
+            # 5. R5 negative control on stage_meta_dec9_dryrun.build_meta_dryrun_receipt (P1-2)
+            fake_ft = tmp_dir / "ft_meta_copy"
+            shutil.copytree(ft_dir, fake_ft)
+            (fake_ft / "dpo_muse_glimmer_30b.yaml").write_text(
+                (fake_ft / "dpo_muse_glimmer_30b.yaml").read_text(encoding="utf-8")
+                + "eval_dataset: experiments/meta_sam31_firewall_scale/halo_ft_meta/dpo_vlm_firewall_eval.jsonl\n",
+                encoding="utf-8",
+            )
+            orig_ft_dir = smd.FT_META_DIR
+            try:
+                smd.FT_META_DIR = fake_ft
+                with self.assertRaises(smd.StagingError) as e_dry:
+                    smd.build_meta_dryrun_receipt()
+                self.assertEqual(e_dry.exception.code, "ERR_FORBIDDEN_HALO_YAML_KEY")
+            finally:
+                smd.FT_META_DIR = orig_ft_dir
+
+            # 6. R5 negative controls for invalid/missing test_size, freeze_vision_tower+use_peft, and unknown HALO keys
+            no_ts = "\n".join(ln for ln in sft_base_txt.splitlines() if not ln.strip().startswith("test_size:")) + "\n"
+            for bad_ts_txt in (
+                no_ts,
+                no_ts + "test_size: 0.0\n",
+                no_ts + "test_size: 1.0\n",
+                no_ts + "test_size: -0.1\n",
+                no_ts + 'test_size: "0.1"\n',
+                no_ts + "test_size: true\n",
+                sft_base_txt + "test_size: 0.2\n",
+            ):
+                with self.assertRaises(smd.StagingError) as e_ts:
+                    smd.validate_halo_yaml_schema(bad_ts_txt, cfg_name="bad_ts")
+                self.assertEqual(e_ts.exception.code, "ERR_HALO_TEST_SIZE_MISSING")
+
+            with self.assertRaises(smd.StagingError) as e_vt:
+                smd.validate_halo_yaml_schema(sft_base_txt + "freeze_vision_tower: true\n", cfg_name="bad_vt")
+            self.assertEqual(e_vt.exception.code, "ERR_HALO_CONFLICTING_VISION_PEFT")
+
+            bogus_yp = tmp_dir / "bad_unknown_key.yaml"
+            bogus_yp.write_text(sft_base_txt + "bogus_halo_key: 123\n", encoding="utf-8")
+            with self.assertRaises(smd.StagingError) as e_unk:
+                lmf.validate_and_stage_ft_meta_launch(config_path=bogus_yp, method_override="sft")
+            self.assertEqual(e_unk.exception.code, "ERR_HALO_PARSER_REJECTED")
+            self.assertIn("bogus_halo_key", e_unk.exception.message)
 
 
 if __name__ == "__main__":

@@ -22,6 +22,8 @@ from __future__ import annotations
 import argparse
 from fractions import Fraction
 import hashlib
+import importlib.machinery
+import importlib.util
 import json
 import math
 import os
@@ -33,7 +35,9 @@ import subprocess
 import sys
 import tempfile
 import time
+import types
 from typing import Any, Callable, Mapping
+import warnings
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS_DIR = REPO_ROOT / "scripts"
@@ -50,12 +54,15 @@ from stage_meta_dec9_dryrun import (  # noqa: E402
     _contains_forbidden_claude,
     _extract_yaml_dataset_paths,
     _fmt_usd,
+    _split_yaml_inline_comment,
+    _unquote_yaml_scalar,
     canonical_json_bytes,
     check_secret_metadata_only,
     payload_sha256,
     read_and_hash_regular_file,
     require_ok,
     resolve_repo_experiment_dataset,
+    validate_halo_yaml_schema,
 )
 from wc_opti.orthtriad_qsi_gate import (  # noqa: E402
     DyadicTwoWayConfig,
@@ -156,46 +163,6 @@ def extract_yaml_chat_template(yaml_text: str) -> str | None:
     return val or None
 
 
-def _split_yaml_inline_comment(raw_line: str) -> tuple[str, str]:
-    """R5 P2-5: Split YAML inline `# comment` ONLY outside single/double quotes (YAML 1.2 s6.6)."""
-    in_single = False
-    in_double = False
-    i = 0
-    n = len(raw_line)
-    while i < n:
-        ch = raw_line[i]
-        if in_single:
-            if ch == "'":
-                if i + 1 < n and raw_line[i + 1] == "'":
-                    i += 2
-                    continue
-                in_single = False
-        elif in_double:
-            if ch == "\\" and i + 1 < n:
-                i += 2
-                continue
-            if ch == '"':
-                in_double = False
-        else:
-            if ch == "'":
-                in_single = True
-            elif ch == '"':
-                in_double = True
-            elif ch == "#" and (i == 0 or raw_line[i - 1] in (" ", "\t")):
-                return raw_line[:i], raw_line[i:]
-        i += 1
-    return raw_line, ""
-
-
-def _unquote_yaml_scalar(raw_val: str) -> str:
-    s = raw_val.strip()
-    if len(s) >= 2 and s[0] == "'" and s[-1] == "'":
-        return s[1:-1].replace("''", "'")
-    if len(s) >= 2 and s[0] == '"' and s[-1] == '"':
-        return s[1:-1].replace('\\"', '"').replace("\\\\", "\\")
-    return s
-
-
 def _format_yaml_path_scalar(path_str: str) -> str:
     if any(ch in path_str for ch in ("#", " ", "\t", "'", '"')):
         escaped = path_str.replace("\\", "\\\\").replace('"', '\\"')
@@ -234,7 +201,8 @@ def materialize_resolved_recipe_yaml(
     resolved_datasets: Mapping[str, Path],
     resolved_output_dir: Path | None = None,
 ) -> str:
-    """P1-1 + R5 P2-5: Quote-aware rewrite of dataset/eval_dataset/output_dir to canonical absolute paths + post-checks."""
+    """P1-1 + R5 P2-5 + R9: Quote-aware rewrite of dataset/output_dir to canonical absolute paths + fail-closed schema check."""
+    validate_halo_yaml_schema(yaml_text)
     out_lines: list[str] = []
     in_dataset_list = False
     for raw_line in yaml_text.splitlines():
@@ -246,7 +214,7 @@ def materialize_resolved_recipe_yaml(
             out_lines.append(raw_line)
             continue
 
-        m_inline = re.match(r"^(\s*(?:dataset|eval_dataset)\s*:\s*)(.+?)\s*$", stripped)
+        m_inline = re.match(r"^(\s*dataset\s*:\s*)(.+?)\s*$", stripped)
         if m_inline is not None:
             raw_tok = _unquote_yaml_scalar(m_inline.group(2))
             require_ok(raw_tok in resolved_datasets, "ERR_YAML_DATASET_UNRESOLVED", f"unresolved dataset path {raw_tok!r}")
@@ -255,7 +223,7 @@ def materialize_resolved_recipe_yaml(
             in_dataset_list = False
             continue
 
-        if re.match(r"^\s*(?:dataset|eval_dataset)\s*:\s*$", stripped):
+        if re.match(r"^\s*dataset\s*:\s*$", stripped):
             out_lines.append(raw_line)
             in_dataset_list = True
             continue
@@ -296,6 +264,102 @@ def materialize_resolved_recipe_yaml(
             f"materialized staged YAML output_dir missing or not canonical absolute: {staged_raw_out!r}",
         )
     return staged
+
+
+def _resolve_halo_arg_classes(halo_method: str, halo_root: Path) -> tuple[type[Any], ...]:
+    """Import real HALO v1.3.0 argument dataclasses for `halo_method` from `halo_root`."""
+    if str(halo_root) not in sys.path:
+        sys.path.insert(0, str(halo_root))
+    with warnings.catch_warnings():
+        warnings.filterwarnings("ignore", category=FutureWarning, module=r"transformers\.training_args")
+        from trl import DPOConfig, SFTConfig  # type: ignore[import-not-found]
+        from halo.configs.grpo_offline import OfflineGRPOConfig, OfflineGRPOScriptArguments  # type: ignore[import-not-found]
+        from halo.configs.parallelism_arguments import ParallelismArguments  # type: ignore[import-not-found]
+        from halo.configs.preference import DPOScriptArguments  # type: ignore[import-not-found]
+        from halo.configs.script_arguments import ModelArguments  # type: ignore[import-not-found]
+
+        if halo_method == "sft":
+            added_boto: list[str] = []
+            if importlib.util.find_spec("boto3") is None and "halo.configs.sft" not in sys.modules:
+                mods: dict[str, types.ModuleType] = {}
+                for mod_name in (
+                    "boto3",
+                    "boto3.s3",
+                    "boto3.s3.transfer",
+                    "botocore",
+                    "botocore.session",
+                    "botocore.config",
+                    "botocore.configprovider",
+                    "botocore.exceptions",
+                ):
+                    mod = types.ModuleType(mod_name)
+                    mod.__spec__ = importlib.machinery.ModuleSpec(mod_name, None)
+                    for attr in ("TransferConfig", "Config", "ConfigChainFactory", "Session"):
+                        setattr(mod, attr, object)
+                    mod.ClientError = type("ClientError", (Exception,), {})  # type: ignore[attr-defined]
+                    mods[mod_name] = mod
+                    sys.modules[mod_name] = mod
+                    added_boto.append(mod_name)
+                mods["boto3"].s3 = mods["boto3.s3"]  # type: ignore[attr-defined]
+                mods["boto3.s3"].transfer = mods["boto3.s3.transfer"]  # type: ignore[attr-defined]
+                mods["botocore"].session = mods["botocore.session"]  # type: ignore[attr-defined]
+                mods["botocore"].config = mods["botocore.config"]  # type: ignore[attr-defined]
+                mods["botocore"].configprovider = mods["botocore.configprovider"]  # type: ignore[attr-defined]
+                mods["botocore"].exceptions = mods["botocore.exceptions"]  # type: ignore[attr-defined]
+            try:
+                from halo.configs.sft import SFTScriptArguments  # type: ignore[import-not-found]
+            finally:
+                for mod_name in added_boto:
+                    sys.modules.pop(mod_name, None)
+            return (SFTScriptArguments, SFTConfig, ModelArguments, ParallelismArguments)
+        if halo_method == "preference/dpo":
+            return (DPOScriptArguments, DPOConfig, ModelArguments, ParallelismArguments)
+        if halo_method == "grpo/offline":
+            return (OfflineGRPOScriptArguments, OfflineGRPOConfig, ModelArguments, ParallelismArguments)
+        raise StagingError("ERR_UNKNOWN_HALO_METHOD", f"unsupported method {halo_method!r}")
+
+
+def verify_staged_yaml_with_halo_parser(
+    staged_yaml_text: str,
+    *,
+    halo_method: str,
+    halo_root: Path | None = None,
+) -> dict[str, Any]:
+    """R9 P1-1: Verify staged YAML through real HALO v1.3.0 `HaloArgumentParser(allow_extra_keys=False)` when available."""
+    cand_root = halo_root.resolve() if halo_root is not None else (REPO_ROOT.parent / "halo-private").resolve()
+    if not (cand_root / "halo" / "configs" / "parser.py").is_file():
+        cand_root = (REPO_ROOT.parent / "halo-private").resolve()
+    if not (cand_root / "halo" / "configs" / "parser.py").is_file():
+        return {"verified": False, "reason": "halo_checkout_unavailable"}
+    if importlib.util.find_spec("trl") is None or importlib.util.find_spec("ruamel.yaml") is None:
+        return {"verified": False, "reason": "halo_parser_deps_unavailable"}
+
+    arg_classes = _resolve_halo_arg_classes(halo_method, cand_root)
+    with warnings.catch_warnings():
+        warnings.filterwarnings("ignore", category=FutureWarning, module=r"transformers\.training_args")
+        import torch  # type: ignore[import-not-found]
+        from halo.configs.parser import HaloArgumentParser  # type: ignore[import-not-found]
+
+        cpu_overrides = ["--bf16=false", "--use_cpu=true"] if not torch.cuda.is_available() else []
+        with tempfile.TemporaryDirectory(prefix="halo_parser_verify_") as tmp_dir:
+            tmp_yaml = Path(tmp_dir) / "staged.yaml"
+            tmp_yaml.write_text(staged_yaml_text, encoding="utf-8")
+            try:
+                parser = HaloArgumentParser(arg_classes)
+                vals = parser.load_values([str(tmp_yaml), *cpu_overrides])
+                parser.parse_dict(vals, allow_extra_keys=False)
+            except Exception as exc:
+                raise StagingError(
+                    "ERR_HALO_PARSER_REJECTED",
+                    f"HALO v1.3.0 HaloArgumentParser rejected staged {halo_method} YAML: {type(exc).__name__}: {exc}",
+                ) from exc
+
+    return {
+        "verified": True,
+        "allow_extra_keys": False,
+        "method": halo_method,
+        "halo_root_name": cand_root.name,
+    }
 
 
 def build_halo_launch_argv(
@@ -935,10 +999,9 @@ def validate_and_stage_ft_meta_launch(
         f"effective budget ${_fmt_usd(effective_budget_usd)} yields <1s wall-clock cap",
     )
 
+    validated_test_size = validate_halo_yaml_schema(yaml_text, cfg_name=cfg_abs.name)
     ds_paths = _extract_yaml_dataset_paths(yaml_text)
-    has_test_size = re.search(r"(?m)^\s*test_size\s*:\s*[0-9]+(?:\.[0-9]+)?\s*$", yaml_text) is not None
-    min_ds_paths = 1 if has_test_size else 2
-    require_ok(len(ds_paths) >= min_ds_paths, "ERR_YAML_DATASET_MISSING", f"{cfg_abs.name} missing dataset/eval_dataset paths")
+    require_ok(len(ds_paths) >= 1, "ERR_YAML_DATASET_MISSING", f"{cfg_abs.name} missing dataset paths")
     verified_datasets: dict[str, dict[str, Any]] = {}
     resolved_datasets: dict[str, Path] = {}
     dataset_raw_map: dict[str, bytes] = {}
@@ -961,6 +1024,11 @@ def validate_and_stage_ft_meta_launch(
     )
     staged_yaml_bytes = staged_yaml_text.encode("utf-8")
     staged_yaml_sha = hashlib.sha256(staged_yaml_bytes).hexdigest()
+    halo_parser_check = verify_staged_yaml_with_halo_parser(
+        staged_yaml_text,
+        halo_method=halo_method,
+        halo_root=validated_halo_root,
+    )
 
     # P1-3: Certify OrthTriadSafetyEngine + Zone-B Airlock + DyadicTwoWayStoppingGate on REAL YAML & REAL datasets BEFORE launch!
     try:
@@ -1079,6 +1147,9 @@ def validate_and_stage_ft_meta_launch(
         "config_bytes": yaml_bytes,
         "staged_yaml_sha256": staged_yaml_sha,
         "staged_paths_canonical_absolute": True,
+        "test_size": validated_test_size,
+        "eval_split_policy": "halo_v130_internal_test_size_held_out_eval_jsonl_preserved_post_train",
+        "halo_parser_verification": halo_parser_check,
         "chat_template_rel_path": chat_template,
         "output_dir_rel_path": raw_output_dir,
         "model_name_or_path": model_id,

@@ -1,5 +1,8 @@
 # HALO ft-meta Offline GRPO Recipe — Muse-Glimmer-30B (EXP-META-SAM31-FIREWALL-SCALE)
-# Leakage-free 490 train + 114 eval 4-completion GRPO groups (604 GRPO total, 100% non-zero variance).
+# Leakage-free 491 train + 113 held-out eval 4-completion GRPO groups (604 GRPO total, 100% non-zero variance).
+# HALO v1.3.0 has no `eval_dataset:` YAML key (`HaloArgumentParser(allow_extra_keys=False)`); `test_size: 0.1`
+# cuts an internal ~441/50 validation split from `offline_grpo_train.jsonl`, leaving
+# `offline_grpo_eval.jsonl` (113 rows) strictly held out for post-training Sam31FirewallScaleEnvironment eval.
 
 model_name_or_path: meta-models/Muse-Glimmer-30B
 model_revision: 1297fd7dfeac4598948a5d15886968435c81c2b7
@@ -41,7 +44,11 @@ num_eval_examples: 32
 dataloader_num_workers: 2
 remove_unused_columns: false
 dataloader_drop_last: true
-use_peft: false
+# 1x H200 (141 GB HBM, $5.50 stage budget) LoRA Offline-GRPO
+use_peft: true
+lora_r: 32
+lora_alpha: 64
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(original_attention\.)?(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
 
 chat_template: jinja-templates/muse-glimmer/muse-glimmer-reasoning-effort.jinja
 force_chat_template: true

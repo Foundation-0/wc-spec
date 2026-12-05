@@ -1,5 +1,8 @@
 # HALO ft-meta SFT LoRA Recipe — Muse-Glimmer-30B VLM (EXP-META-SAM31-FIREWALL-SCALE)
-# Leakage-free train/eval split: 490 train + 114 eval multimodal VLM image rows (604 SFT total).
+# Leakage-free train/eval split: 491 train + 113 held-out eval multimodal VLM image rows (604 SFT total).
+# HALO v1.3.0 has no `eval_dataset:` YAML key (`HaloArgumentParser(allow_extra_keys=False)`); `test_size: 0.1`
+# cuts an internal ~441/50 validation split from `sft_vlm_firewall_train.jsonl`, leaving
+# `sft_vlm_firewall_eval.jsonl` (113 rows) strictly held out for post-training Sam31FirewallScaleEnvironment eval.
 # Materialize assets first:
 #   $HOME/.venvs/aletheia-gpu/bin/python3 -I -B experiments/meta_sam31_firewall_scale/firewall_bench.py --offline --materialize-assets
 #   $HOME/.venvs/aletheia-gpu/bin/python3 -I -B experiments/meta_sam31_firewall_scale/geometric_portal.py --offline --materialize-assets
@@ -10,8 +13,7 @@ use_liger_kernel: false
 
 dataset:
 - experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_vlm_firewall_train.jsonl
-eval_dataset:
-- experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_vlm_firewall_eval.jsonl
+test_size: 0.1
 conversation_field: messages
 images_field: images
 reasoning_effort_field: reasoning_effort
@@ -19,8 +21,9 @@ reasoning_effort_field: reasoning_effort
 use_peft: true
 lora_r: 64
 lora_alpha: 128
+# `use_peft: true` with `language_model`-only targets already freezes the vision tower and projector;
+# HALO `sft.py` refuses `freeze_vision_tower: true` alongside `use_peft: true`.
 lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(original_attention\.)?(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
-freeze_vision_tower: true
 
 per_device_train_batch_size: 2
 per_device_eval_batch_size: 2

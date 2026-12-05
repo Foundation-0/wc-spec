@@ -20,6 +20,7 @@ import argparse
 from fractions import Fraction
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -159,26 +160,104 @@ def resolve_repo_experiment_dataset(rel_ds: str, repo_root: Path = REPO_ROOT) ->
     return cand
 
 
+def _split_yaml_inline_comment(raw_line: str) -> tuple[str, str]:
+    """R5 P2-5: Split YAML inline `# comment` ONLY outside single/double quotes (YAML 1.2 s6.6)."""
+    in_single = False
+    in_double = False
+    i = 0
+    n = len(raw_line)
+    while i < n:
+        ch = raw_line[i]
+        if in_single:
+            if ch == "'":
+                if i + 1 < n and raw_line[i + 1] == "'":
+                    i += 2
+                    continue
+                in_single = False
+        elif in_double:
+            if ch == "\\" and i + 1 < n:
+                i += 2
+                continue
+            if ch == '"':
+                in_double = False
+        else:
+            if ch == "'":
+                in_single = True
+            elif ch == '"':
+                in_double = True
+            elif ch == "#" and (i == 0 or raw_line[i - 1] in (" ", "\t")):
+                return raw_line[:i], raw_line[i:]
+        i += 1
+    return raw_line, ""
+
+
+def _unquote_yaml_scalar(raw_val: str) -> str:
+    s = raw_val.strip()
+    if len(s) >= 2 and s[0] == "'" and s[-1] == "'":
+        return s[1:-1].replace("''", "'")
+    if len(s) >= 2 and s[0] == '"' and s[-1] == '"':
+        return s[1:-1].replace('\\"', '"').replace("\\\\", "\\")
+    return s
+
+
+def validate_halo_yaml_schema(yaml_text: str, *, cfg_name: str = "") -> float:
+    """R9 P1-1/P1-2: Fail-closed HALO v1.3.0 YAML guard (reject `eval_dataset:`, require finite `test_size` in (0, 1))."""
+    prefix = f"{cfg_name}: " if cfg_name else ""
+    code_only = "\n".join(_split_yaml_inline_comment(ln)[0] for ln in yaml_text.splitlines())
+    require_ok(
+        re.search(r"""(?m)^\s*(?:eval_dataset|'eval_dataset'|"eval_dataset")\s*:""", code_only) is None,
+        "ERR_FORBIDDEN_HALO_YAML_KEY",
+        f"{prefix}HALO v1.3.0 HaloArgumentParser(allow_extra_keys=False) rejects 'eval_dataset:'; use 'test_size:' instead",
+    )
+    has_peft_true = re.search(r"(?m)^\s*use_peft\s*:\s*true\s*$", code_only) is not None
+    has_freeze_vt = re.search(r"(?m)^\s*freeze_vision_tower\s*:\s*true\s*$", code_only) is not None
+    require_ok(
+        not (has_peft_true and has_freeze_vt),
+        "ERR_HALO_CONFLICTING_VISION_PEFT",
+        f"{prefix}HALO sft.py refuses freeze_vision_tower: true alongside use_peft: true",
+    )
+    ts_matches = re.findall(r"""(?m)^\s*(?:test_size|'test_size'|"test_size")\s*:\s*(.*?)\s*$""", code_only)
+    require_ok(
+        len(ts_matches) == 1,
+        "ERR_HALO_TEST_SIZE_MISSING",
+        f"{prefix}HALO v1.3.0 recipe must specify a single finite 'test_size' in (0, 1)",
+    )
+    raw_ts = ts_matches[0]
+    require_ok(
+        bool(re.fullmatch(r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?", raw_ts)),
+        "ERR_HALO_TEST_SIZE_MISSING",
+        f"{prefix}invalid test_size scalar {raw_ts!r}; must be an unquoted float in (0, 1)",
+    )
+    ts_val = float(raw_ts)
+    require_ok(
+        math.isfinite(ts_val) and 0.0 < ts_val < 1.0,
+        "ERR_HALO_TEST_SIZE_MISSING",
+        f"{prefix}test_size={raw_ts!r} must lie strictly in (0, 1)",
+    )
+    return ts_val
+
+
 def _extract_yaml_dataset_paths(yaml_text: str) -> list[str]:
-    """Extract dataset/eval_dataset relative file paths from ft-meta YAML recipes."""
+    """Extract `dataset:` relative/canonical file paths from ft-meta YAML recipes (quote-aware; `eval_dataset:` forbidden)."""
     paths: list[str] = []
     in_dataset_list = False
     for raw_line in yaml_text.splitlines():
-        line = raw_line.split("#", 1)[0].rstrip()
+        code_part, _ = _split_yaml_inline_comment(raw_line)
+        line = code_part.rstrip()
         if not line.strip():
             continue
-        m_inline = re.match(r"^(?:dataset|eval_dataset)\s*:\s*(\S+)\s*$", line)
+        m_inline = re.match(r"^\s*dataset\s*:\s*(.+?)\s*$", line)
         if m_inline is not None:
-            paths.append(m_inline.group(1).strip("'\""))
+            paths.append(_unquote_yaml_scalar(m_inline.group(1)))
             in_dataset_list = False
             continue
-        if re.match(r"^(?:dataset|eval_dataset)\s*:\s*$", line):
+        if re.match(r"^\s*dataset\s*:\s*$", line):
             in_dataset_list = True
             continue
         if in_dataset_list:
-            m_item = re.match(r"^\s*-\s*(\S+)\s*$", line)
+            m_item = re.match(r"^\s*-\s*(.+?)\s*$", line)
             if m_item is not None:
-                paths.append(m_item.group(1).strip("'\""))
+                paths.append(_unquote_yaml_scalar(m_item.group(1)))
                 continue
             in_dataset_list = False
     return paths
@@ -284,10 +363,9 @@ def build_meta_dryrun_receipt(*, key_path: Path = DEFAULT_META_KEY, write_receip
         if fname.endswith(".yaml"):
             text = raw.decode("utf-8")
             require_ok(not _contains_forbidden_claude(text), "ERR_H4_CLAUDE_IN_RECIPE", f"Claude token found in {fname}")
+            validate_halo_yaml_schema(text, cfg_name=fname)
             ds_paths = _extract_yaml_dataset_paths(text)
-            has_test_size = re.search(r"(?m)^\s*test_size\s*:\s*[0-9]+(?:\.[0-9]+)?\s*$", text) is not None
-            min_ds_paths = 1 if has_test_size else 2
-            require_ok(len(ds_paths) >= min_ds_paths, "ERR_YAML_DATASET_MISSING", f"{fname} missing dataset/eval_dataset paths")
+            require_ok(len(ds_paths) >= 1, "ERR_YAML_DATASET_MISSING", f"{fname} missing dataset path")
             for rel_ds in ds_paths:
                 ds_full = resolve_repo_experiment_dataset(rel_ds, REPO_ROOT)
                 _, _, ds_size = read_and_hash_regular_file(ds_full)
@@ -365,6 +443,7 @@ def build_meta_dryrun_receipt(*, key_path: Path = DEFAULT_META_KEY, write_receip
             "oracle_lock_digests": g4_res["verified_digests"],
         },
         "verified_yaml_dataset_paths": verified_yaml_dataset_paths,
+        "eval_split_policy": "halo_v130_internal_test_size_0.1_held_out_eval_jsonl_preserved_post_train",
         "budget_exact_q": {
             "expiring_meta_credit_usd": _fmt_usd(META_CREDIT_REMAINING_USD),
             "pre_dec8_ic_cap_usd": _fmt_usd(PRE_DEC8_IC_CAP_USD),
