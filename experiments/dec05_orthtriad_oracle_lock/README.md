@@ -1,6 +1,6 @@
 # Dec-05 `OrthTriad` Pure-`Init` Lean `4.36.0` Safety Kernel & `P435`/`P438` `Oracle-Lock` Bundle (`38/38` Literal `[]`)
 
-> **Status:** `[PRE-AUDIT / TEAM-OPEN]` — Unified Pure-`Init` Lean `4.36.0` safety kernel bundle (`38/38` public theorems, **literal `[]` axioms** — `0` `Classical.choice`, `0` `propext`, `0` `Quot.sound`, `0` `funext`, `0` `sorry`/`axiom`/`native_decide`/`grind`/`omega`/`simp`/`decide`, `0` external Lake packages, `0` `.lake` directories committed, `leanchecker --fresh RC=0`) paired with the hardened `P435`/`P438` anti-bypass `Oracle-Lock` verifier (`G1..G6`, `C1`/`C2`/`C4`, `17/17` R5 negative controls).
+> **Status:** `[PRE-AUDIT / TEAM-OPEN]` — Unified Pure-`Init` Lean `4.36.0` safety kernel bundle (`38/38` public theorems, **literal `[]` axioms** — `0` `Classical.choice`, `0` `propext`, `0` `Quot.sound`, `0` `funext`, `0` `sorry`/`axiom`/`native_decide`/`grind`/`omega`/`simp`/`decide`, `0` external Lake packages, `0` `.lake` directories committed, `leanchecker --fresh RC=0`) paired with the R2-hardened `P435`/`P438` anti-bypass `Oracle-Lock` verifier (`G1..G6`, `C1`/`C2`/`C4`, **`27/27` R5 negative controls**, `6/6` pytest, pure-stdlib `/usr/bin/python3` `3x -I` bit-exact).
 
 ## Certified Modules (`38/38` Literal `[]` Axioms)
 
@@ -17,14 +17,13 @@ Implemented in [`src/wc_spec/eval/oracle_lock_p435_p438.py`](../../src/wc_spec/e
 - **`P438 C1` (`#eval` Marker Forgery):** Rejects `#eval`, `#reduce`, `#check`, `#guard`, `IO.Process`, `IO.FS`, `IO.println`, `initialize`, `run_cmd`, `addDecl` (blocks `Goedel-Prover-V3` `mini_lean/guard.py` marker forgery).
 - **`P438 C2` (Hardened Lean `4.36.0` Lexer):** Character-by-character nested `/- ... -/` comment, raw string (`r"..."` / `r#"..."#`), interpolated string (`s!"{...}"`), and char literal (`'"'`, `'\''`) lexer closing char/raw-string EOF blinding.
 - **`P438 C4` (`«_@»` Forgery) + `import Lean*` Ban:** Rejects guillemet `_@` / numeric internal component injection and all non-allowlisted imports (`import Lean*`, `Mathlib*`, `Std*`, mid-file imports).
-- **`P435 G1..G6`:** Exact-`Fraction` Fourier-Motzkin hypothesis consistency (`G1`), finite-domain Djinn relational spec unambiguity (`G2`), isolated live Lean `4.36.0` `lake build` + `leanchecker --fresh RC=0` + module-origin + exact-line `38/38 []` audit (`G3`), `O_NOFOLLOW` SHA-256 `ForHumans` spec jail (`G4`), exact `DetReduce` `Q_safe` & 2-limb 127-bit tolerance-free parity (`G5`), and typed Zone-A/Zone-B capability + zero-ELF/weight tree hygiene (`G6`).
+- **`P435 G1..G6`:** Exact-`Fraction` Fourier-Motzkin hypothesis consistency (`G1`), finite-domain Djinn relational spec unambiguity (`G2`), isolated live Lean `4.36.0` `lake build` + `leanchecker --fresh RC=0` + unanchored token-aware `axiom`/`opaque`/`partial`/`extern`/`import` scan (`open ... in` / `;` bypass closed) + mandatory `VerifyAxioms.lean` imports & 0 local decls + exact-line `38/38 []` audit (`G3`), strict-ancestor `O_DIRECTORY|O_NOFOLLOW` + basename-only SHA-256 `ForHumans` spec jail (`G4`), exact `DetReduce` `Q_safe` (negative-clamp overflow & `-0.0` JSON rejected) & 2-limb 127-bit tolerance-free parity (`G5`), and HMAC/registry-authenticated typed Zone-A/Zone-B capability + zero-ELF/weight tree hygiene (`G6`).
 
-## Isolated Verification Commands (`$0.00` CPU/Lean, `.lake=0` in Git)
+## Isolated Verification Commands (`$0.00` CPU/Lean, `.lake=0` in Git, Pure Stdlib `/usr/bin/python3`)
 
 ```bash
-PY="$HOME/.venvs/aletheia-gpu/bin/python3"
-CUDA_VISIBLE_DEVICES="" "$PY" -I -B tests/test_orthtriad_oracle_lock.py -v
-CUDA_VISIBLE_DEVICES="" "$PY" -I -B experiments/dec05_orthtriad_oracle_lock/verify_orthtriad_oracle_lock.py --check
-CUDA_VISIBLE_DEVICES="" "$PY" -I -O -B experiments/dec05_orthtriad_oracle_lock/verify_orthtriad_oracle_lock.py --static-only
-CUDA_VISIBLE_DEVICES="" "$PY" -I -B -W error experiments/dec05_orthtriad_oracle_lock/verify_orthtriad_oracle_lock.py --static-only
+CUDA_VISIBLE_DEVICES="" /usr/bin/python3 -I -B tests/test_orthtriad_oracle_lock.py -v
+CUDA_VISIBLE_DEVICES="" /usr/bin/python3 -I -B experiments/dec05_orthtriad_oracle_lock/verify_orthtriad_oracle_lock.py --check
+CUDA_VISIBLE_DEVICES="" /usr/bin/python3 -I -O -B experiments/dec05_orthtriad_oracle_lock/verify_orthtriad_oracle_lock.py --static-only
+CUDA_VISIBLE_DEVICES="" /usr/bin/python3 -I -B -W error experiments/dec05_orthtriad_oracle_lock/verify_orthtriad_oracle_lock.py --static-only
 ```

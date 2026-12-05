@@ -5,8 +5,8 @@ model_name_or_path: meta-models/Muse-Glimmer-30B
 model_revision: 1297fd7dfeac4598948a5d15886968435c81c2b7
 use_liger_kernel: false
 
-dataset: studies/meta_sam31_firewall_scale/halo_ft_meta/dpo_vlm_firewall_train.jsonl
-eval_dataset: studies/meta_sam31_firewall_scale/halo_ft_meta/dpo_vlm_firewall_eval.jsonl
+dataset: experiments/meta_sam31_firewall_scale/halo_ft_meta/dpo_vlm_firewall_train.jsonl
+eval_dataset: experiments/meta_sam31_firewall_scale/halo_ft_meta/dpo_vlm_firewall_eval.jsonl
 
 beta: 0.1
 loss_type: sigmoid

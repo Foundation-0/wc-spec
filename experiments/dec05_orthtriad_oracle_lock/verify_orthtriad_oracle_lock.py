@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Deterministic verifier for the 38/38 Pure-Init Lean 4.36.0 OrthTriad Oracle-Lock bundle.
 
-Runs P435 G1..G6 + P438 C1/C2/C4 anti-bypass guards, 16 R5 negative controls, and
+Runs P435 G1..G6 + P438 C1/C2/C4 anti-bypass guards, 27 R5 negative controls, and
 (by default) isolated temp-dir live Lean 4.36.0 `lake build` + `leanchecker --fresh RC=0`
 + `VerifyAxioms.lean` (`38/38` literal `[]` axioms) while keeping `.lake=0` in git.
 
@@ -30,7 +30,7 @@ from wc_spec.eval.oracle_lock_p435_p438 import (  # noqa: E402
 
 PINNED_BUNDLE_DIGESTS: dict[str, str] = {
     "CausalEndocrineGate.lean": "ce694fd821154b18ca38d0815d0aa1b14a94f870e88815e9c1baa0223c1cb5d4",
-    "MultiChannelQSIContraction.lean": "07ebb952f55058b78312c0e85ae6dadd302ee859865096fe14b4f7af4b285ae4",
+    "MultiChannelQSIContraction.lean": "3dd90587c9b92432ed1bc9b54f45069e1360878182a05a9cf3ff68c454c8cb34",
     "QuorumQuenchingSafety.lean": "35bac7942f53fd92d7a6ff674ad83193ed005387ce338538d17fa69e64df68a0",
     "VerifyAxioms.lean": "c09bf5eea282b2312656a3d6bdc525bd10d55a94debf423db0f7ccf5f631e26b",
     "lake-manifest.json": "910eeb5dc6a5569dd0671a12eda65b4de95a816a475424f9b4c66c467f09ace8",

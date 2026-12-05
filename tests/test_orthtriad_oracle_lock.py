@@ -22,11 +22,14 @@ from wc_spec.eval.oracle_lock_p435_p438 import (  # noqa: E402
     audit_lean4_oracle_lock_source,
     check_g1_hyp_consistency,
     check_g2_spec_unambiguity,
+    check_g4_spec_jail,
     check_g5_detreduce_and_tolerance_free,
     check_g6_typed_capability_and_hygiene,
     compute_detreduce_qsafe,
+    issue_airlock_cleared_token,
     lex_lean4_source,
     run_r5_negative_controls,
+    strict_json_loads,
     verify_orthtriad_bundle,
 )
 
@@ -38,7 +41,7 @@ class TestOrthTriadOracleLock(unittest.TestCase):
         self.assertEqual(verdict["total_theorems"], 38)
         self.assertEqual(verdict["axiom_verification_mode"], "static_only")
         self.assertFalse(verdict["live_lean_verified"])
-        self.assertEqual(verdict["r5_negative_controls"]["total_controls"], 17)
+        self.assertEqual(verdict["r5_negative_controls"]["total_controls"], 27)
         self.assertTrue(verdict["r5_negative_controls"]["all_caught"])
 
     def test_p438_c1_c2_c4_and_import_lean(self) -> None:
@@ -80,12 +83,67 @@ class TestOrthTriadOracleLock(unittest.TestCase):
         self.assertEqual(g5["exact_sum"], 148)
         g6a = check_g6_typed_capability_and_hygiene(ZoneATrustedToken("verifier"))
         self.assertEqual(g6a["capability_class"], "ZoneATrustedToken")
-        g6c = check_g6_typed_capability_and_hygiene(AirlockClearedToken("doc.pdf", "a" * 64))
+        key = b"orthtriad-test-airlock-hmac-key-v1"
+        tok = issue_airlock_cleared_token("doc.pdf", "a" * 64, hmac_key=key)
+        g6c = check_g6_typed_capability_and_hygiene(tok, airlock_hmac_key=key)
         self.assertEqual(g6c["capability_class"], "AirlockClearedToken")
+        with self.assertRaises(OracleLockError) as forged:
+            check_g6_typed_capability_and_hygiene(AirlockClearedToken("doc.pdf", "a" * 64, "b" * 64), airlock_hmac_key=key)
+        self.assertEqual(forged.exception.code, "ERR_P435_G6_FORGED_AIRLOCK_TOKEN")
         with self.assertRaises(OracleLockError):
             check_g6_typed_capability_and_hygiene(ZoneBUntrustedToken("doc.pdf"))
         r5 = run_r5_negative_controls(BUNDLE_DIR, PINNED_BUNDLE_DIGESTS)
         self.assertTrue(r5["all_caught"])
+
+    def test_p1_3_open_in_axiom_and_r2_hardening(self) -> None:
+        for exploit in (
+            "open Nat in axiom evil : False\ntheorem t : True := trivial\n",
+            "theorem t : True := trivial; axiom evil : False\n",
+            "open Nat in opaque secret : Nat := 0\n",
+            "open Nat in partial def inf (x : Nat) : Nat := inf x\n",
+            "open Nat in extern def c_fn : Nat := 0\n",
+        ):
+            with self.assertRaises(OracleLockError) as exc:
+                audit_lean4_oracle_lock_source(exploit)
+            self.assertEqual(exc.exception.code, "ERR_P435_G3_ESCAPE_HATCH")
+
+        with self.assertRaises(OracleLockError) as imp:
+            audit_lean4_oracle_lock_source("open Nat in import Lean\ntheorem t : True := trivial\n")
+        self.assertEqual(imp.exception.code, "ERR_P438_IMPORT_LEAN_FORBIDDEN")
+
+        with self.assertRaises(OracleLockError) as nz:
+            strict_json_loads('{"v": -0.0}')
+        self.assertEqual(nz.exception.code, "ERR_JSON_NEGATIVE_ZERO")
+        self.assertEqual(strict_json_loads('{"v": 0.00, "w": 0.0E0}'), {"v": 0.0, "w": 0.0})
+
+        with self.assertRaises(OracleLockError) as ov:
+            compute_detreduce_qsafe(1 << 80, 1 << 80)
+        self.assertEqual(ov.exception.code, "ERR_G5_QSAFE_OVERFLOW")
+
+        with self.assertRaises(OracleLockError) as trav:
+            check_g4_spec_jail(BUNDLE_DIR, {"../README.md": "a" * 64})
+        self.assertEqual(trav.exception.code, "ERR_P435_G4_PATH_TRAVERSAL")
+
+    def test_p1_8_meta_ft_yaml_launcher_and_h4_dryrun(self) -> None:
+        scripts_dir = REPO_ROOT / "scripts"
+        if str(scripts_dir) not in sys.path:
+            sys.path.insert(0, str(scripts_dir))
+        import launch_meta_ft_orthtriad as lmf  # noqa: E402
+        import stage_meta_dec9_dryrun as smd  # noqa: E402
+
+        self.assertTrue(smd._contains_forbidden_claude("claude_3_5_sonnet"))
+        self.assertTrue(smd._contains_forbidden_claude("anthropic_v1"))
+        self.assertFalse(smd._contains_forbidden_claude("meta-models/Muse-Glimmer-30B"))
+
+        for yml in (
+            "experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_lora_muse_glimmer_30b.yaml",
+            "experiments/meta_sam31_firewall_scale/halo_ft_meta/dpo_muse_glimmer_30b.yaml",
+            "experiments/meta_sam31_firewall_scale/halo_ft_meta/offline_grpo_muse_glimmer_30b.yaml",
+        ):
+            plan = lmf.validate_and_stage_ft_meta_launch(config_path=Path(yml))
+            self.assertTrue(plan["overall_pass"])
+            self.assertEqual(len(plan["verified_datasets"]), 2)
+            self.assertTrue(plan["orthtriad_preflight"]["contraction_certified"])
 
 
 if __name__ == "__main__":

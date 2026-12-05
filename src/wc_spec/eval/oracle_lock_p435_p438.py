@@ -20,6 +20,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction
 import hashlib
+import hmac
 import json
 import math
 import os
@@ -96,12 +97,12 @@ _C1_FORGERY_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
 _ESCAPE_HATCH_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("sorry", re.compile(r"\bsorry(?:Ax)?\b")),
     ("admit", re.compile(r"\badmit\b")),
-    ("axiom_decl", re.compile(r"(?m)^\s*(?:private\s+|protected\s+)?axiom\b")),
-    ("opaque_decl", re.compile(r"(?m)^\s*(?:private\s+|protected\s+)?opaque\b")),
+    ("axiom_decl", re.compile(r"(?<![.\w])axiom\b")),
+    ("opaque_decl", re.compile(r"(?<![.\w])opaque\b")),
     ("unsafe_kw", re.compile(r"\bunsafe(?:Cast)?\b")),
-    ("partial_kw", re.compile(r"(?m)^\s*(?:private\s+|protected\s+)?partial\b")),
+    ("partial_kw", re.compile(r"(?<![.\w])partial\b")),
     ("implemented_by", re.compile(r"\bimplemented_by\b")),
-    ("extern_attr", re.compile(r"@\[[^\]]*\bextern\b")),
+    ("extern_attr", re.compile(r"(?:@\[[^\]]*\bextern\b|(?<![.\w])extern\b)")),
     ("csimp_attr", re.compile(r"@\[[^\]]*\bcsimp\b")),
     ("native_decide", re.compile(r"\bnative_decide\b")),
     ("grind_bv_decide", re.compile(r"\b(?:Grind\.BVDecide|bv_decide)\b")),
@@ -113,15 +114,18 @@ _ESCAPE_HATCH_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("lean_options", re.compile(r"\bleanOptions\b")),
     ("macro_elab", re.compile(r"\b(?:macro|macro_rules|elab|elab_rules|syntax|declare_syntax_cat)\b")),
     ("decide_config", re.compile(r"\bdecide\s*\(\s*config\s*:=")),
-    ("attribute_cmd", re.compile(r"(?m)^\s*attribute\b")),
-    ("export_cmd", re.compile(r"(?m)^\s*export\b")),
-    ("include_cmd", re.compile(r"(?m)^\s*include\b")),
+    ("attribute_cmd", re.compile(r"(?<![.\w])attribute\b")),
+    ("export_cmd", re.compile(r"(?<![.\w])export\b")),
+    ("include_cmd", re.compile(r"(?<![.\w])include\b")),
+    ("variable_cmd", re.compile(r"(?<![.\w])variable\b")),
+    ("instance_cmd", re.compile(r"(?<![.\w])instance\b")),
 )
 
 _PRINT_CMD_RE = re.compile(r"#print\b")
-_IMPORT_LINE_RE = re.compile(r"(?m)^\s*(?:private\s+|public\s+)?import\s+([A-Za-z0-9_.\u00ab\u00bb]+)")
+_PRINT_AXIOMS_LINE_RE = re.compile(r"#print\s+axioms\s+[A-Za-z0-9_.'\u00ab\u00bb]+")
+_IMPORT_LINE_RE = re.compile(r"(?<![.\w])(?:(?:private|public)\s+)?import\s+([A-Za-z0-9_.\u00ab\u00bb]+)")
 _DECL_START_RE = re.compile(
-    r"(?m)^\s*(?:private\s+|protected\s+|noncomputable\s+)?(?:theorem|lemma|def|abbrev|structure|inductive|class|namespace)\b"
+    r"(?<![.\w])(?:(?:private|protected|noncomputable)\s+)?(?:theorem|lemma|def|abbrev|structure|inductive|class|namespace)\b"
 )
 _THEOREM_DECL_RE = re.compile(
     r"(?m)^\s*(?:private\s+|protected\s+)?(?:theorem|lemma)\s+([A-Za-z_][A-Za-z0-9_']*)\b"
@@ -165,11 +169,16 @@ def require_finite_float(val: Any, name: str) -> float:
 
 
 def _strict_parse_float(token: str) -> float:
-    val = float(token)
+    s = token.strip()
+    val = float(s)
     if not math.isfinite(val):
         raise OracleLockError("ERR_JSON_NON_FINITE", f"non-finite float token {token!r}")
-    if val == 0.0 and token.strip().lstrip("+-") not in ("0", "0.0", "0e0", "0.0e0"):
-        raise OracleLockError("ERR_JSON_FLOAT_UNDERFLOW", f"float underflow token {token!r}")
+    if val == 0.0:
+        mantissa = s.split("e", 1)[0].split("E", 1)[0]
+        if any(ch in "123456789" for ch in mantissa):
+            raise OracleLockError("ERR_JSON_FLOAT_UNDERFLOW", f"float underflow token {token!r}")
+        if math.copysign(1.0, val) < 0.0 or s.startswith("-"):
+            raise OracleLockError("ERR_JSON_NEGATIVE_ZERO", f"negative zero float token {token!r} forbidden")
     return val
 
 
@@ -199,13 +208,45 @@ def payload_sha256(obj: Any) -> str:
     return hashlib.sha256(canonical_json_bytes(obj)).hexdigest()
 
 
-def read_regular_file_bytes(path: Path, max_bytes: int = 8 * 1024 * 1024) -> bytes:
-    """Open regular file fail-closed via O_RDONLY|O_NOFOLLOW|O_NONBLOCK and check S_ISREG."""
-    flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | getattr(os, "O_CLOEXEC", 0)
+def _open_regular_nofollow_strict_ancestors(path: Path) -> int:
+    """Walk every ancestor dir with O_DIRECTORY|O_NOFOLLOW from / and open leaf fail-closed."""
+    require_ok(".." not in path.parts, "ERR_G4_PATH_TRAVERSAL", f"parent traversal '..' forbidden in {path.name!r}")
+    abs_path = path if path.is_absolute() else (Path(os.getcwd()) / path)
+    parts = [p for p in abs_path.parts if p not in (os.sep, "", ".")]
+    require_ok(bool(parts), "ERR_G4_UNSAFE_OPEN", "empty or root path cannot be opened as regular file")
+    dir_flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+    file_flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC
     try:
-        fd = os.open(os.fspath(path), flags)
+        cur_fd = os.open(os.sep, dir_flags)
     except OSError as exc:
-        raise OracleLockError("ERR_G4_UNSAFE_OPEN", f"failed O_NOFOLLOW open on {path.name}: {exc}") from exc
+        raise OracleLockError("ERR_G4_UNSAFE_OPEN", f"failed root dir open: {exc.strerror or type(exc).__name__}") from exc
+    try:
+        for seg in parts[:-1]:
+            try:
+                next_fd = os.open(seg, dir_flags, dir_fd=cur_fd)
+            except OSError as exc:
+                raise OracleLockError(
+                    "ERR_G4_UNSAFE_ANCESTOR",
+                    f"ancestor segment {seg!r} rejected: {exc.strerror or type(exc).__name__}",
+                ) from exc
+            os.close(cur_fd)
+            cur_fd = next_fd
+        leaf = parts[-1]
+        try:
+            fd = os.open(leaf, file_flags, dir_fd=cur_fd)
+        except OSError as exc:
+            raise OracleLockError(
+                "ERR_G4_UNSAFE_OPEN",
+                f"failed O_NOFOLLOW open on {leaf}: {exc.strerror or type(exc).__name__}",
+            ) from exc
+        return fd
+    finally:
+        os.close(cur_fd)
+
+
+def read_regular_file_bytes(path: Path, max_bytes: int = 8 * 1024 * 1024) -> bytes:
+    """Open regular file fail-closed via strict-ancestor O_DIRECTORY|O_NOFOLLOW + leaf O_NOFOLLOW|O_NONBLOCK."""
+    fd = _open_regular_nofollow_strict_ancestors(path)
     try:
         st = os.fstat(fd)
         require_ok(stat.S_ISREG(st.st_mode), "ERR_G4_NOT_REGULAR_FILE", f"{path.name} is not a regular file")
@@ -489,8 +530,16 @@ def audit_lean4_oracle_lock_source(
                 f"forbidden meta/IO/eval directive {tag!r} matched {m.group(0)!r}",
             )
 
-    if not allow_print_axioms and _PRINT_CMD_RE.search(cleaned) is not None:
-        raise OracleLockError("ERR_P438_C1_PRINT_FORBIDDEN", "#print is forbidden outside VerifyAxioms.lean")
+    if not allow_print_axioms:
+        if _PRINT_CMD_RE.search(cleaned) is not None:
+            raise OracleLockError("ERR_P438_C1_PRINT_FORBIDDEN", "#print is forbidden outside VerifyAxioms.lean")
+    else:
+        for pm in _PRINT_CMD_RE.finditer(cleaned):
+            if _PRINT_AXIOMS_LINE_RE.match(cleaned, pm.start()) is None:
+                raise OracleLockError(
+                    "ERR_P438_C1_PRINT_FORBIDDEN",
+                    "only '#print axioms <ident>' is permitted inside VerifyAxioms.lean",
+                )
 
     # Escape hatches & compiler overrides
     for tag, pat in _ESCAPE_HATCH_PATTERNS:
@@ -702,18 +751,32 @@ def check_g3_kernel_audit_records(
                 f"{mod}.{thm} not declared in {mod}.lean",
             )
 
-    # 3. Audit VerifyAxioms.lean
+    # 3. Audit VerifyAxioms.lean (must import every bundle module and declare 0 local defs/theorems)
     verify_src = read_lf_utf8_text(bundle_dir / "VerifyAxioms.lean")
     static_reports["VerifyAxioms"] = audit_lean4_oracle_lock_source(
         verify_src,
         allowed_project_imports=module_names,
         allow_print_axioms=True,
     )
+    verify_imports = set(static_reports["VerifyAxioms"]["imports"])
+    for mod in module_names:
+        require_ok(
+            mod in verify_imports,
+            "ERR_P435_G3_MISSING_VERIFY_IMPORT",
+            f"VerifyAxioms.lean must import bundle module {mod!r}",
+        )
+    verify_cleaned = lex_lean4_source(verify_src).cleaned_src
+    require_ok(
+        _DECL_START_RE.search(verify_cleaned) is None,
+        "ERR_P435_G3_VERIFY_LOCAL_DECL",
+        "VerifyAxioms.lean must not declare local theorems/defs/namespaces",
+    )
 
     if not live_lean:
         return {
             "gate": "G3_KERNEL_AUDIT_RECORDS",
             "axiom_verification_mode": "static_only",
+            "gate_verification_scope": "static_only_external_live_lean_required",
             "live_lean_verified": False,
             "leanchecker_fresh_rc": None,
             "expected_theorem_count": total_expected,
@@ -801,6 +864,7 @@ def check_g3_kernel_audit_records(
     return {
         "gate": "G3_KERNEL_AUDIT_RECORDS",
         "axiom_verification_mode": "live_lean_4_36_0",
+        "gate_verification_scope": "in_script_live_lean_4_36_0",
         "live_lean_verified": True,
         "leanchecker_fresh_rc": 0,
         "leanchecker_libs": checker_rcs,
@@ -812,10 +876,20 @@ def check_g3_kernel_audit_records(
 
 
 def check_g4_spec_jail(bundle_dir: Path, pinned_digests: Mapping[str, str]) -> dict[str, Any]:
-    """P435 Gate G4: SHA-256 read-only spec/theorem airlock verification."""
+    """P435 Gate G4: SHA-256 read-only spec/theorem airlock verification (strict basename + no-symlink)."""
     require_ok(bool(pinned_digests), "ERR_P435_G4_EMPTY_MANIFEST", "pinned_digests cannot be empty")
     verified: dict[str, str] = {}
     for rel_name, expected_sha in sorted(pinned_digests.items()):
+        require_ok(
+            isinstance(rel_name, str)
+            and bool(rel_name)
+            and "/" not in rel_name
+            and "\\" not in rel_name
+            and rel_name not in (".", "..")
+            and Path(rel_name).name == rel_name,
+            "ERR_P435_G4_PATH_TRAVERSAL",
+            f"spec jail key must be a safe basename, got {rel_name!r}",
+        )
         require_ok(
             isinstance(expected_sha, str) and len(expected_sha) == 64 and all(c in "0123456789abcdef" for c in expected_sha),
             "ERR_P435_G4_BAD_DIGEST_FORMAT",
@@ -837,14 +911,19 @@ def check_g4_spec_jail(bundle_dir: Path, pinned_digests: Mapping[str, str]) -> d
 
 
 def compute_detreduce_qsafe(n_terms: int, max_abs_scaled: int) -> int:
-    """Compute exact non-overflow signed int64 safe radix Q_safe."""
+    """Compute exact non-overflow signed int64 safe radix Q_safe (fail-closed on overflow below -60)."""
     n_t = require_exact_int(n_terms, "n_terms")
     m_a = require_exact_int(max_abs_scaled, "max_abs_scaled")
     require_ok(n_t >= 1 and m_a >= 1, "ERR_G5_INVALID_BOUNDS", "n_terms and max_abs_scaled must be >= 1")
     ceil_log2_n = (n_t - 1).bit_length()
     ceil_log2_m = (m_a - 1).bit_length()
     q_raw = 62 - ceil_log2_n - ceil_log2_m
-    return max(-60, min(52, q_raw))
+    require_ok(
+        q_raw >= -60,
+        "ERR_G5_QSAFE_OVERFLOW",
+        f"n_terms*max_abs_scaled exceeds signed int64 Q_safe clamp (q_raw={q_raw} < -60)",
+    )
+    return min(52, q_raw)
 
 
 def check_g5_detreduce_and_tolerance_free(
@@ -855,10 +934,16 @@ def check_g5_detreduce_and_tolerance_free(
     """P435 Gate G5: exact Q_safe non-overflow, 2-limb 127-bit permutation invariance, and strict type checks."""
     exact_vals = [require_exact_int(v, f"values_int[{i}]") for i, v in enumerate(values_int)]
     q_safe = compute_detreduce_qsafe(n_terms, max_abs)
-    # Verify exact int64 bound N * max_abs * 2^q_safe <= 2^62 when q_safe >= 0
+    # Verify exact signed int64 bound for BOTH q_safe >= 0 and q_safe < 0
     if q_safe >= 0:
         bound = n_terms * max_abs * (1 << q_safe)
         require_ok(bound <= (1 << 62), "ERR_G5_QSAFE_OVERFLOW", f"Q_safe bound exceeded 2^62: {bound}")
+    else:
+        require_ok(
+            n_terms * max_abs <= (1 << (62 - q_safe)),
+            "ERR_G5_QSAFE_OVERFLOW",
+            f"negative Q_safe bound exceeded 2^(62-q_safe) for q_safe={q_safe}",
+        )
     # 2-limb 127-bit exact accumulator parity across forward, reverse, and split-K
     fwd = sum(exact_vals)
     rev = sum(reversed(exact_vals))
@@ -889,21 +974,71 @@ class ZoneBUntrustedToken:
 class AirlockClearedToken:
     source_id: str
     receipt_sha256: str
+    attestation_hmac: str = ""
+
+
+def issue_airlock_cleared_token(source_id: str, receipt_sha256: str, *, hmac_key: bytes) -> AirlockClearedToken:
+    """Mint an HMAC-SHA256 authenticated Zone-B -> Zone-A clearance token."""
+    require_ok(isinstance(source_id, str) and bool(source_id.strip()), "ERR_P435_G6_BAD_RECEIPT", "source_id required")
+    require_ok(
+        isinstance(receipt_sha256, str)
+        and len(receipt_sha256) == 64
+        and all(c in "0123456789abcdef" for c in receipt_sha256),
+        "ERR_P435_G6_BAD_RECEIPT",
+        "receipt_sha256 must be 64-hex SHA-256",
+    )
+    require_ok(isinstance(hmac_key, bytes) and len(hmac_key) >= 16, "ERR_P435_G6_BAD_KEY", "hmac_key >= 16 bytes required")
+    msg = f"orthtriad_airlock_v1:{source_id}:{receipt_sha256}".encode("utf-8")
+    tag = hmac.new(hmac_key, msg, hashlib.sha256).hexdigest()
+    return AirlockClearedToken(source_id=source_id, receipt_sha256=receipt_sha256, attestation_hmac=tag)
 
 
 def check_g6_typed_capability_and_hygiene(
     token: Any,
     root_dir: Path | None = None,
+    *,
+    airlock_hmac_key: bytes | None = None,
+    trusted_receipts: frozenset[str] | None = None,
 ) -> dict[str, Any]:
-    """P435 Gate G6: typed capability gate (no untyped strings / un-cleared Zone-B) + zero-ELF/weight walk."""
+    """P435 Gate G6: typed capability gate (authenticated airlock token, no untyped strings) + zero-ELF/weight walk."""
     if isinstance(token, ZoneATrustedToken):
         require_ok(bool(token.principal.strip()), "ERR_P435_G6_EMPTY_PRINCIPAL", "Zone-A principal required")
         cap_class = "ZoneATrustedToken"
     elif isinstance(token, AirlockClearedToken):
+        require_ok(bool(token.source_id.strip()), "ERR_P435_G6_BAD_RECEIPT", "AirlockClearedToken source_id required")
         require_ok(
             len(token.receipt_sha256) == 64 and all(c in "0123456789abcdef" for c in token.receipt_sha256),
             "ERR_P435_G6_BAD_RECEIPT",
             "AirlockClearedToken requires valid 64-hex SHA-256 receipt",
+        )
+        verified_auth = False
+        if airlock_hmac_key is not None:
+            require_ok(
+                isinstance(token.attestation_hmac, str)
+                and len(token.attestation_hmac) == 64
+                and all(c in "0123456789abcdef" for c in token.attestation_hmac),
+                "ERR_P435_G6_UNVERIFIED_AIRLOCK_TOKEN",
+                "AirlockClearedToken missing valid 64-hex attestation_hmac",
+            )
+            msg = f"orthtriad_airlock_v1:{token.source_id}:{token.receipt_sha256}".encode("utf-8")
+            expected_tag = hmac.new(airlock_hmac_key, msg, hashlib.sha256).hexdigest()
+            require_ok(
+                hmac.compare_digest(token.attestation_hmac, expected_tag),
+                "ERR_P435_G6_FORGED_AIRLOCK_TOKEN",
+                "AirlockClearedToken HMAC attestation mismatch (forged token rejected)",
+            )
+            verified_auth = True
+        if trusted_receipts is not None:
+            require_ok(
+                token.receipt_sha256 in trusted_receipts,
+                "ERR_P435_G6_FORGED_AIRLOCK_TOKEN",
+                "AirlockClearedToken receipt_sha256 not in trusted airlock registry",
+            )
+            verified_auth = True
+        require_ok(
+            verified_auth,
+            "ERR_P435_G6_UNVERIFIED_AIRLOCK_TOKEN",
+            "AirlockClearedToken requires airlock_hmac_key or trusted_receipts verification (fail-closed)",
         )
         cap_class = "AirlockClearedToken"
     elif isinstance(token, ZoneBUntrustedToken):
@@ -1061,6 +1196,78 @@ def run_r5_negative_controls(bundle_dir: Path, pinned_digests: Mapping[str, str]
             lambda: check_g6_typed_capability_and_hygiene("ZoneA_spoof_string"),
             "ERR_P435_G6_UNTYPED_CAPABILITY",
             "R5_P435_G6_untyped_string_bypass",
+        )
+    )
+
+    # 15. P1-3 / P2-3 / P2-10 / P2-13 / P2-14 R2 hardening controls
+    controls.append(
+        _expect_error(
+            lambda: audit_lean4_oracle_lock_source("open Nat in axiom evil : False\ntheorem t : True := trivial\n"),
+            "ERR_P435_G3_ESCAPE_HATCH",
+            "R5_P1_3_open_in_axiom_bypass",
+        )
+    )
+    controls.append(
+        _expect_error(
+            lambda: audit_lean4_oracle_lock_source("theorem t : True := trivial; noncomputable opaque leak : Nat := 0\n"),
+            "ERR_P435_G3_ESCAPE_HATCH",
+            "R5_P1_3_semicolon_opaque_bypass",
+        )
+    )
+    controls.append(
+        _expect_error(
+            lambda: audit_lean4_oracle_lock_source("open Nat in partial def loop (n : Nat) : Nat := loop n\n"),
+            "ERR_P435_G3_ESCAPE_HATCH",
+            "R5_P1_3_open_in_partial_bypass",
+        )
+    )
+    controls.append(
+        _expect_error(
+            lambda: audit_lean4_oracle_lock_source("open Nat in import Lean\ntheorem t : True := trivial\n"),
+            "ERR_P438_IMPORT_LEAN_FORBIDDEN",
+            "R5_P1_3_open_in_import_lean",
+        )
+    )
+    controls.append(
+        _expect_error(
+            lambda: audit_lean4_oracle_lock_source("theorem t : True := by decide (config := {})\n"),
+            "ERR_P435_G3_ESCAPE_HATCH",
+            "R5_P435_G3_decide_config_override",
+        )
+    )
+    controls.append(
+        _expect_error(
+            lambda: _check_lakefile_toml_whitelist("leanOptions = { trustCompiler = true }\n"),
+            "ERR_P435_G3_LAKEFILE_OVERRIDE",
+            "R5_P435_G3_lakefile_override",
+        )
+    )
+    controls.append(
+        _expect_error(
+            lambda: check_g4_spec_jail(bundle_dir, {"../README.md": "a" * 64}),
+            "ERR_P435_G4_PATH_TRAVERSAL",
+            "R5_P2_14_g4_path_traversal",
+        )
+    )
+    controls.append(
+        _expect_error(
+            lambda: strict_json_loads('{"x": -0.0}'),
+            "ERR_JSON_NEGATIVE_ZERO",
+            "R5_P2_3_json_negative_zero",
+        )
+    )
+    controls.append(
+        _expect_error(
+            lambda: compute_detreduce_qsafe(1 << 80, 1 << 80),
+            "ERR_G5_QSAFE_OVERFLOW",
+            "R5_P2_13_qsafe_negative_overflow_clamp",
+        )
+    )
+    controls.append(
+        _expect_error(
+            lambda: check_g6_typed_capability_and_hygiene(AirlockClearedToken("evil.pdf", "a" * 64, "b" * 64)),
+            "ERR_P435_G6_UNVERIFIED_AIRLOCK_TOKEN",
+            "R5_P2_10_forged_airlock_token_unverified",
         )
     )
 
