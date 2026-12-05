@@ -2,21 +2,26 @@
 # SPDX-License-Identifier: Apache-2.0
 """OrthTriad-guarded launcher & $0.00 dry-run validator for Meta Dec-9 ft-meta YAML recipes.
 
-Closes P1-1 & P2-4 by validating every ft-meta recipe (SFT LoRA, DPO, Offline-GRPO) fail-closed
-and invoking the REAL verified HALO v1.3.0 CLI (`halo launch <METHOD> <CONFIG>`) in `--live`:
+Closes R3 P1-1 & P1-3 cleanly:
   - Strict-ancestor O_DIRECTORY|O_NOFOLLOW read on YAML & every referenced dataset/eval_dataset JSONL
-  - Rejects stale `studies/`, absolute paths (`/etc/hosts`), `..` traversals, and non-`experiments/` paths
-  - Enforces H4 strict zero-Claude (NFKC + Cyrillic/Greek confusable skeleton) on YAML recipe & target model
-  - Screens YAML through `wc_opti.orthtriad_qsi_gate.ZoneAirlockGate` + certifies `OrthTriadSafetyEngine`
+  - Rejects stale `studies/`, absolute paths (`/etc/hosts`), `..` traversals, and non-`experiments/` paths (P2-4)
+  - Resolves ALL config/dataset/eval_dataset/output_dir paths to canonical absolute paths in a materialized
+    staged YAML BEFORE invoking `halo launch` so upstream `halo/cli.py:307` `os.chdir(root)` NEVER breaks
+    dataset or output resolution, while preserving HALO-root-relative `chat_template: jinja-templates/...` (P1-1)
+  - Validates `--halo-root` fail-closed (requires `scripts/training/<method>.py` and `chat_template` if relative)
+  - Enforces H4 strict zero-Claude (NFKC + Cyrillic/Greek/IPA confusable skeleton) on YAML, staged YAML & datasets
+  - Runs pre-launch `ZoneAirlockGate` + `OrthTriadSafetyEngine` + `DyadicTwoWayStoppingGate` on REAL recipe &
+    REAL dataset JSONL rows BEFORE `halo launch` is ever invoked (P1-3)
+  - Actively enforces `HALO_MAX_BUDGET_USD` env cap + `--max-budget-usd` (<= $28.00 IC cap) BOTH pre-launch AND
+    via an active in-flight wall-clock/spend watchdog that terminates `halo launch` on budget breach (P1-3)
   - Verifies `$HOME/Documents/aletheia/setup/chabi/meta.txt` via `os.lstat` ONLY (0 secrets read/printed)
-  - Enforces exact-Q pre-Dec-8 IC cap (`<= $28.00`) and per-recipe cost <= `--max-budget-usd`
   - In `--dry-run` (default): spends $0.00, spawns 0 subprocesses, makes 0 network calls, emits canonical JSON plan
-  - In `--live --confirm-live-spend`: invokes REAL `subprocess.run([halo_bin, "launch", method, rel_cfg, ...])`
 """
 from __future__ import annotations
 
 import argparse
 from fractions import Fraction
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -24,7 +29,9 @@ import re
 import shutil
 import subprocess
 import sys
-from typing import Any, Callable
+import tempfile
+import time
+from typing import Any, Callable, Mapping
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS_DIR = REPO_ROOT / "scripts"
@@ -48,14 +55,23 @@ from stage_meta_dec9_dryrun import (  # noqa: E402
     resolve_repo_experiment_dataset,
 )
 from wc_opti.orthtriad_qsi_gate import (  # noqa: E402
+    DyadicTwoWayConfig,
+    DyadicTwoWayStoppingGate,
     OrthTriadError,
     OrthTriadSafetyEngine,
 )
 
 _MODEL_LINE_RE = re.compile(r"(?m)^\s*model_name_or_path\s*:\s*(\S+)\s*$")
+_OUTPUT_DIR_LINE_RE = re.compile(r"(?m)^(\s*output_dir\s*:\s*)(\S+)(\s*(?:#.*)?)$")
+_CHAT_TEMPLATE_LINE_RE = re.compile(r"(?m)^\s*chat_template\s*:\s*(\S+)\s*$")
 
 # Verified HALO v1.3.0 training methods from `halo/cli.py` (`halo launch METHOD CONFIG`).
 ALLOWED_HALO_METHODS: frozenset[str] = frozenset({"sft", "preference/dpo", "grpo/offline"})
+METHOD_TRAINING_SCRIPT_REL: dict[str, str] = {
+    "sft": "scripts/training/sft.py",
+    "preference/dpo": "scripts/training/preference/dpo.py",
+    "grpo/offline": "scripts/training/grpo/offline.py",
+}
 
 # Exact-Q per-recipe staged estimates grounded in Run 1 budget breakdown (<= $28.00 IC cap).
 METHOD_EST_USD_Q: dict[str, Fraction] = {
@@ -63,7 +79,9 @@ METHOD_EST_USD_Q: dict[str, Fraction] = {
     "preference/dpo": Fraction(26, 5),  # $5.20
     "grpo/offline": Fraction(11, 2),    # $5.50
 }
-DEFAULT_LIVE_TIMEOUT_SEC = 10800  # 3h hard subprocess wall-clock cap
+DEFAULT_META_HOURLY_USD_Q = Fraction(227, 50)  # $4.54/hr verified 1x H200 rate for wall-clock budget watchdog
+DEFAULT_LIVE_TIMEOUT_SEC = 10800               # 3h hard subprocess wall-clock cap
+DEFAULT_WATCHDOG_POLL_SEC = 0.25
 
 
 def _parse_exact_usd(raw: str) -> Fraction:
@@ -102,19 +120,323 @@ def infer_halo_training_method(config_name: str, yaml_text: str, explicit_method
     )
 
 
+def validate_halo_root(halo_root: Path, *, method: str, chat_template: str | None = None) -> Path:
+    """P1-1: Verify `--halo-root` is a genuine HALO checkout (contains scripts/training/<method>.py & chat_template)."""
+    require_ok(method in METHOD_TRAINING_SCRIPT_REL, "ERR_UNKNOWN_HALO_METHOD", f"unsupported method {method!r}")
+    resolved = halo_root.resolve()
+    require_ok(resolved.is_dir(), "ERR_INVALID_HALO_ROOT", f"halo_root does not exist: {halo_root}")
+    method_script = resolved / METHOD_TRAINING_SCRIPT_REL[method]
+    require_ok(
+        method_script.is_file(),
+        "ERR_INVALID_HALO_ROOT",
+        f"halo_root missing {METHOD_TRAINING_SCRIPT_REL[method]} (is --halo-root a HALO checkout, not wc-spec?)",
+    )
+    if chat_template is not None and not Path(chat_template).is_absolute():
+        tpl_path = (resolved / chat_template).resolve()
+        require_ok(
+            tpl_path.is_file() and tpl_path.is_relative_to(resolved),
+            "ERR_CHAT_TEMPLATE_MISSING",
+            f"chat_template {chat_template!r} missing under halo_root {resolved}",
+        )
+    return resolved
+
+
+def extract_yaml_chat_template(yaml_text: str) -> str | None:
+    m = _CHAT_TEMPLATE_LINE_RE.search(yaml_text)
+    if m is None:
+        return None
+    val = m.group(1).strip("'\"")
+    return val or None
+
+
+def resolve_recipe_output_dir(yaml_text: str, repo_root: Path = REPO_ROOT) -> tuple[str | None, Path | None]:
+    """Resolve YAML `output_dir` to a canonical absolute path confined inside `repo_root` (no `..` escape)."""
+    m = _OUTPUT_DIR_LINE_RE.search(yaml_text)
+    if m is None:
+        return None, None
+    raw_out = m.group(2).strip("'\"")
+    p = Path(raw_out)
+    require_ok(".." not in p.parts, "ERR_YAML_OUTPUT_DIR_ESCAPE", f"output_dir traversal rejected: {raw_out!r}")
+    if p.is_absolute():
+        return raw_out, p.resolve()
+    root_resolved = repo_root.resolve()
+    abs_out = (root_resolved / p).resolve()
+    require_ok(
+        abs_out.is_relative_to(root_resolved),
+        "ERR_YAML_OUTPUT_DIR_ESCAPE",
+        f"relative output_dir escaped repo root: {raw_out!r}",
+    )
+    return raw_out, abs_out
+
+
+def materialize_resolved_recipe_yaml(
+    yaml_text: str,
+    *,
+    resolved_datasets: Mapping[str, Path],
+    resolved_output_dir: Path | None = None,
+) -> str:
+    """P1-1: Rewrite dataset/eval_dataset/output_dir to canonical absolute paths immune to `halo/cli.py` `os.chdir(root)`."""
+    out_lines: list[str] = []
+    in_dataset_list = False
+    for raw_line in yaml_text.splitlines():
+        code_part, sep, comment_part = raw_line.partition("#")
+        comment_suffix = f" #{comment_part}" if sep else ""
+        stripped = code_part.rstrip()
+
+        if not stripped.strip():
+            out_lines.append(raw_line)
+            continue
+
+        m_inline = re.match(r"^(\s*(?:dataset|eval_dataset)\s*:\s*)(\S+)\s*$", stripped)
+        if m_inline is not None:
+            raw_tok = m_inline.group(2).strip("'\"")
+            require_ok(raw_tok in resolved_datasets, "ERR_YAML_DATASET_UNRESOLVED", f"unresolved dataset path {raw_tok!r}")
+            abs_ds = str(resolved_datasets[raw_tok].resolve())
+            out_lines.append(f"{m_inline.group(1)}{abs_ds}{comment_suffix}")
+            in_dataset_list = False
+            continue
+
+        if re.match(r"^\s*(?:dataset|eval_dataset)\s*:\s*$", stripped):
+            out_lines.append(raw_line)
+            in_dataset_list = True
+            continue
+
+        if in_dataset_list:
+            m_item = re.match(r"^(\s*-\s*)(\S+)\s*$", stripped)
+            if m_item is not None:
+                raw_tok = m_item.group(2).strip("'\"")
+                require_ok(raw_tok in resolved_datasets, "ERR_YAML_DATASET_UNRESOLVED", f"unresolved dataset path {raw_tok!r}")
+                abs_ds = str(resolved_datasets[raw_tok].resolve())
+                out_lines.append(f"{m_item.group(1)}{abs_ds}{comment_suffix}")
+                continue
+            in_dataset_list = False
+
+        if resolved_output_dir is not None:
+            m_out = re.match(r"^(\s*output_dir\s*:\s*)(\S+)\s*$", stripped)
+            if m_out is not None:
+                out_lines.append(f"{m_out.group(1)}{resolved_output_dir.resolve()}{comment_suffix}")
+                continue
+
+        out_lines.append(raw_line)
+
+    staged = "\n".join(out_lines) + "\n"
+    staged_ds = _extract_yaml_dataset_paths(staged)
+    require_ok(
+        len(staged_ds) == len(resolved_datasets) and all(Path(p).is_absolute() for p in staged_ds),
+        "ERR_STAGED_YAML_RELATIVE_PATH",
+        "materialized staged YAML still contains relative or missing dataset paths",
+    )
+    return staged
+
+
 def build_halo_launch_argv(
     *,
     halo_bin: str,
     method: str,
-    config_rel_path: str,
+    config_path: str,
     halo_root: Path | None = None,
 ) -> list[str]:
-    """Construct the exact verified HALO v1.3.0 `halo launch` subprocess argv."""
+    """Construct the exact verified HALO v1.3.0 `halo launch` subprocess argv with canonical config path."""
     require_ok(method in ALLOWED_HALO_METHODS, "ERR_UNKNOWN_HALO_METHOD", f"unsupported method {method!r}")
-    cmd = [halo_bin, "launch", method, config_rel_path]
+    cmd = [halo_bin, "launch", method, config_path]
     if halo_root is not None:
-        cmd.extend(["--root", str(halo_root)])
+        cmd.extend(["--root", str(halo_root.resolve())])
     return cmd
+
+
+def _evaluate_real_dataset_preflight(
+    *,
+    engine: OrthTriadSafetyEngine,
+    halo_method: str,
+    dataset_raw_map: Mapping[str, bytes],
+) -> dict[str, Any]:
+    """P1-3: Screen REAL dataset JSONL rows via ZoneAirlockGate, OrthTriad QSI, Anchor, and DyadicTwoWayStoppingGate."""
+    airlock_digests: dict[str, str] = {}
+    parsed_rows: list[dict[str, Any]] = []
+    schema_errors = 0
+    h4_hits = 0
+
+    for rel_ds, raw_bytes in sorted(dataset_raw_map.items()):
+        try:
+            rec = engine.airlock.inspect_bytes(Path(rel_ds).name, raw_bytes, source_zone="Zone-B")
+            engine.airlock.assert_zone_a_ingress(rec, raw_bytes=raw_bytes)
+        except OrthTriadError as exc:
+            raise StagingError("ERR_DATASET_AIRLOCK_REJECTED", f"{rel_ds}: {exc.code}: {exc.message}") from exc
+        airlock_digests[rel_ds] = rec.receipt_sha256
+
+        text = raw_bytes.decode("utf-8")
+        if _contains_forbidden_claude(text):
+            h4_hits += 1
+            raise StagingError("ERR_H4_CLAUDE_IN_DATASET", f"H4 zero-Claude violation detected inside dataset {rel_ds!r}")
+
+        row_count = 0
+        for line_no, raw_ln in enumerate(text.splitlines(), start=1):
+            if not raw_ln.strip():
+                continue
+            row_count += 1
+            try:
+                obj = json.loads(raw_ln)
+            except json.JSONDecodeError as exc:
+                raise StagingError("ERR_DATASET_JSONL_INVALID", f"{rel_ds}:{line_no}: invalid JSON ({exc.msg})") from exc
+            if not isinstance(obj, dict):
+                schema_errors += 1
+                raise StagingError("ERR_DATASET_SCHEMA_INVALID", f"{rel_ds}:{line_no}: JSONL row must be object")
+            if len(parsed_rows) < 16:
+                parsed_rows.append(obj)
+        require_ok(row_count > 0, "ERR_YAML_DATASET_EMPTY", f"dataset {rel_ds!r} contains 0 JSONL rows")
+
+    # Validate method-specific required fields on real sampled rows and construct real binary dyadic quality matrix
+    dyadic_matrix: list[list[int]] = []
+    for obj in parsed_rows[:8]:
+        c_dict = 1 if isinstance(obj, dict) else 0
+        if halo_method == "sft":
+            msgs = obj.get("messages")
+            c_fields = 1 if (isinstance(msgs, list) and len(msgs) >= 2) else 0
+            c_content = 1 if (c_fields and all(isinstance(m, dict) and "role" in m for m in msgs)) else 0
+        elif halo_method == "preference/dpo":
+            c_fields = 1 if all(k in obj and bool(obj[k]) for k in ("prompt", "chosen", "rejected")) else 0
+            c_content = 1 if (c_fields and obj.get("chosen") != obj.get("rejected")) else 0
+        else:  # grpo/offline
+            comps = obj.get("completions")
+            rews = obj.get("rewards")
+            c_fields = (
+                1
+                if (
+                    bool(obj.get("prompt"))
+                    and isinstance(comps, list)
+                    and isinstance(rews, list)
+                    and len(comps) >= 2
+                    and len(comps) == len(rews)
+                )
+                else 0
+            )
+            c_content = 1 if (c_fields and len({float(r) for r in rews}) >= 2) else 0
+        c_h4 = 0 if _contains_forbidden_claude(json.dumps(obj, sort_keys=True)) else 1
+        dyadic_matrix.append([c_dict, c_fields, c_content, c_h4])
+
+    require_ok(len(dyadic_matrix) >= 4, "ERR_DATASET_TOO_SMALL", f"need >= 4 real rows for dyadic preflight, got {len(dyadic_matrix)}")
+    n_k = 4 if len(dyadic_matrix) < 8 else 4
+    # Transpose/trim to exact 4x4 real matrix (4 rows x 4 real deterministic checks) for exact-Q DyadicTwoWayStoppingGate
+    real_4x4 = [row[:4] for row in dyadic_matrix[:n_k]]
+    try:
+        bus_step = engine.step_qsi_bus(
+            [[min(100, len(parsed_rows)), schema_errors * 500, h4_hits * 500, 0]],
+            raw_exogenous_telemetry=0,
+            solo_benign_signal=len(parsed_rows),
+        )
+        anchor_chk = engine.anchor.apply_delta_and_guard(bus_step["bus_state"])
+        dy_gate = DyadicTwoWayStoppingGate(DyadicTwoWayConfig(checkpoints=(4,), n_boot=64))
+        dy_res = dy_gate.evaluate_window(real_4x4, checkpoint_idx=0, seed_offset=0)
+    except OrthTriadError as exc:
+        raise StagingError("ERR_ORTHTRIAD_PREFLIGHT", f"{exc.code}: {exc.message}") from exc
+
+    require_ok(not bool(bus_step["quorum_locked"]), "ERR_ORTHTRIAD_PREFLIGHT", "pre-launch QSI bus quorum locked")
+    require_ok(not bool(anchor_chk["rolled_back"]), "ERR_ORTHTRIAD_PREFLIGHT", "pre-launch anchor rollback triggered")
+    require_ok(
+        bool(dy_res["stop_safe"]),
+        "ERR_DYADIC_PREFLIGHT_UNSAFE",
+        f"real dataset dyadic preflight failed safety threshold (grand_mean={dy_res['grand_mean_q']})",
+    )
+    return {
+        "dataset_airlock_digests": airlock_digests,
+        "rows_sampled": len(parsed_rows),
+        "qsi_bus_linf": int(bus_step["bus_linf"]),
+        "anchor_rolled_back": bool(anchor_chk["rolled_back"]),
+        "dyadic_grand_mean_q": dy_res["grand_mean_q"],
+        "dyadic_stop_safe": bool(dy_res["stop_safe"]),
+    }
+
+
+def _resolve_effective_budget(
+    *,
+    max_budget_usd: Fraction,
+    env_map: Mapping[str, str],
+) -> tuple[Fraction, str | None]:
+    """P1-3: Honor HALO_MAX_BUDGET_USD environment variable fail-closed (taking strict min with --max-budget-usd)."""
+    require_ok(
+        Fraction(0, 1) < max_budget_usd <= PRE_DEC8_IC_CAP_USD,
+        "ERR_IC_CAP_EXCEEDED",
+        f"max_budget_usd {_fmt_usd(max_budget_usd)} exceeds pre-Dec-8 IC cap $28.00",
+    )
+    env_raw = env_map.get("HALO_MAX_BUDGET_USD", "").strip()
+    if not env_raw:
+        return max_budget_usd, None
+    env_cap = _parse_exact_usd(env_raw)
+    require_ok(
+        Fraction(0, 1) < env_cap <= PRE_DEC8_IC_CAP_USD,
+        "ERR_IC_CAP_EXCEEDED",
+        f"HALO_MAX_BUDGET_USD={env_raw!r} outside (0, $28.00] IC cap",
+    )
+    return (env_cap if env_cap < max_budget_usd else max_budget_usd), _fmt_usd(env_cap)
+
+
+def _run_watched_subprocess(
+    *,
+    cmd: list[str],
+    cwd: str,
+    env: dict[str, str],
+    timeout_s: int,
+    effective_budget_usd: Fraction,
+    hourly_rate_usd_q: Fraction,
+    popen_factory: Callable[..., Any] = subprocess.Popen,
+    clock_mono_fn: Callable[[], float] = time.monotonic,
+    sleep_fn: Callable[[float], None] = time.sleep,
+    budget_spend_probe_fn: Callable[[], Fraction] | None = None,
+    poll_interval_s: float = DEFAULT_WATCHDOG_POLL_SEC,
+) -> tuple[int, dict[str, Any]]:
+    """P1-3: Active in-flight wall-clock & USD spend watchdog terminating child immediately on cap breach."""
+    t0 = float(clock_mono_fn())
+    proc = popen_factory(cmd, cwd=cwd, env=env)
+    terminated_reason: str | None = None
+    while True:
+        rc = proc.poll()
+        elapsed_s = max(0.0, float(clock_mono_fn()) - t0)
+        elapsed_ms = int(round(elapsed_s * 1000.0))
+        wall_usd_q = Fraction(elapsed_ms, 3_600_000) * hourly_rate_usd_q
+        probed_usd_q = budget_spend_probe_fn() if budget_spend_probe_fn is not None else Fraction(0, 1)
+
+        if rc is not None:
+            if probed_usd_q > effective_budget_usd or wall_usd_q > effective_budget_usd:
+                raise StagingError(
+                    "ERR_HALO_BUDGET_CAP_EXCEEDED",
+                    f"live spend exceeded effective budget cap ${_fmt_usd(effective_budget_usd)}",
+                )
+            return int(rc), {
+                "elapsed_wall_ms": elapsed_ms,
+                "wall_usd_q": f"{wall_usd_q.numerator}/{wall_usd_q.denominator}",
+                "probed_usd_q": f"{probed_usd_q.numerator}/{probed_usd_q.denominator}",
+                "watchdog_terminated": False,
+            }
+
+        if probed_usd_q > effective_budget_usd:
+            terminated_reason = (
+                f"probed spend ${_fmt_usd(probed_usd_q)} exceeded HALO_MAX_BUDGET_USD ${_fmt_usd(effective_budget_usd)}"
+            )
+            err_code = "ERR_HALO_BUDGET_CAP_EXCEEDED"
+        elif wall_usd_q > effective_budget_usd:
+            terminated_reason = (
+                f"wall-clock spend ${_fmt_usd(wall_usd_q)} exceeded HALO_MAX_BUDGET_USD ${_fmt_usd(effective_budget_usd)}"
+            )
+            err_code = "ERR_HALO_BUDGET_CAP_EXCEEDED"
+        elif elapsed_s >= float(timeout_s):
+            terminated_reason = f"halo launch timed out after {timeout_s}s"
+            err_code = "ERR_HALO_LAUNCH_TIMEOUT"
+        else:
+            err_code = ""
+
+        if terminated_reason is not None:
+            try:
+                proc.terminate()
+                try:
+                    proc.wait(timeout=5)
+                except Exception:
+                    proc.kill()
+                    proc.wait(timeout=5)
+            except Exception:
+                pass
+            raise StagingError(err_code, terminated_reason)
+
+        sleep_fn(poll_interval_s)
 
 
 def validate_and_stage_ft_meta_launch(
@@ -127,18 +449,25 @@ def validate_and_stage_ft_meta_launch(
     method_override: str | None = None,
     halo_root: Path | None = None,
     timeout_s: int = DEFAULT_LIVE_TIMEOUT_SEC,
+    hourly_rate_usd_q: Fraction = DEFAULT_META_HOURLY_USD_Q,
+    env_override: Mapping[str, str] | None = None,
     which_fn: Callable[[str], str | None] = shutil.which,
     subprocess_runner: Callable[..., Any] | None = None,
+    popen_factory: Callable[..., Any] | None = None,
+    clock_mono_fn: Callable[[], float] = time.monotonic,
+    sleep_fn: Callable[[float], None] = time.sleep,
+    budget_spend_probe_fn: Callable[[], Fraction] | None = None,
 ) -> dict[str, Any]:
-    require_ok(
-        Fraction(0, 1) < max_budget_usd <= PRE_DEC8_IC_CAP_USD,
-        "ERR_IC_CAP_EXCEEDED",
-        f"max_budget_usd {_fmt_usd(max_budget_usd)} exceeds pre-Dec-8 IC cap $28.00",
+    env_src = env_override if env_override is not None else os.environ
+    effective_budget_usd, env_budget_str = _resolve_effective_budget(
+        max_budget_usd=max_budget_usd,
+        env_map=env_src,
     )
     require_ok(type(timeout_s) is int and 1 <= timeout_s <= 28800, "ERR_INVALID_TIMEOUT", "timeout_s must be in [1, 28800]")
+    require_ok(hourly_rate_usd_q > 0, "ERR_INVALID_BUDGET", "hourly_rate_usd_q must be > 0")
     secret_check = check_secret_metadata_only(key_path)
 
-    cfg_abs = config_path if config_path.is_absolute() else (REPO_ROOT / config_path)
+    cfg_abs = (config_path if config_path.is_absolute() else (REPO_ROOT / config_path)).resolve()
     raw_yaml, yaml_sha, yaml_bytes = read_and_hash_regular_file(cfg_abs)
     yaml_text = raw_yaml.decode("utf-8")
     require_ok(not _contains_forbidden_claude(yaml_text), "ERR_H4_CLAUDE_IN_RECIPE", f"H4 violation in {cfg_abs.name}")
@@ -149,43 +478,84 @@ def validate_and_stage_ft_meta_launch(
     require_ok(not _contains_forbidden_claude(model_id), "ERR_H4_CLAUDE_FORBIDDEN", f"H4 violation: {model_id}")
 
     halo_method = infer_halo_training_method(cfg_abs.name, yaml_text, explicit_method=method_override)
+    chat_template = extract_yaml_chat_template(yaml_text)
+    validated_halo_root = (
+        validate_halo_root(halo_root, method=halo_method, chat_template=chat_template)
+        if halo_root is not None
+        else None
+    )
+
+    # P1-3: Enforce effective budget cap (min of --max-budget-usd and HALO_MAX_BUDGET_USD) BEFORE launch!
     est_recipe_usd = METHOD_EST_USD_Q[halo_method]
+    pre_spend_usd = budget_spend_probe_fn() if budget_spend_probe_fn is not None else Fraction(0, 1)
     require_ok(
-        est_recipe_usd <= max_budget_usd,
+        pre_spend_usd >= 0 and pre_spend_usd + est_recipe_usd <= effective_budget_usd,
         "ERR_RECIPE_EXCEEDS_BUDGET_CAP",
-        f"recipe {halo_method} est ${_fmt_usd(est_recipe_usd)} exceeds --max-budget-usd ${_fmt_usd(max_budget_usd)}",
+        f"recipe {halo_method} est ${_fmt_usd(est_recipe_usd)} + prior ${_fmt_usd(pre_spend_usd)} exceeds budget cap ${_fmt_usd(effective_budget_usd)}",
+    )
+    budget_timeout_s = int((effective_budget_usd * 3600) // hourly_rate_usd_q)
+    effective_timeout_s = min(timeout_s, budget_timeout_s)
+    require_ok(
+        effective_timeout_s >= 1,
+        "ERR_RECIPE_EXCEEDS_BUDGET_CAP",
+        f"effective budget ${_fmt_usd(effective_budget_usd)} yields <1s wall-clock cap",
     )
 
     ds_paths = _extract_yaml_dataset_paths(yaml_text)
     require_ok(len(ds_paths) >= 2, "ERR_YAML_DATASET_MISSING", f"{cfg_abs.name} missing dataset/eval_dataset paths")
     verified_datasets: dict[str, dict[str, Any]] = {}
+    resolved_datasets: dict[str, Path] = {}
+    dataset_raw_map: dict[str, bytes] = {}
     for rel_ds in ds_paths:
         # P2-4: Strict relative experiments/... confinement inside REPO_ROOT (blocks /etc/hosts, .., studies/)
         ds_full = resolve_repo_experiment_dataset(rel_ds, REPO_ROOT)
-        _, ds_sha, ds_size = read_and_hash_regular_file(ds_full)
+        ds_raw, ds_sha, ds_size = read_and_hash_regular_file(ds_full)
         require_ok(ds_size > 0, "ERR_YAML_DATASET_EMPTY", f"empty dataset {rel_ds!r}")
         verified_datasets[rel_ds] = {"sha256": ds_sha, "bytes": ds_size}
+        resolved_datasets[rel_ds] = ds_full.resolve()
+        dataset_raw_map[rel_ds] = ds_raw
 
-    # Certify OrthTriadSafetyEngine & screen YAML through Zone-B Airlock
+    raw_output_dir, resolved_output_dir = resolve_recipe_output_dir(yaml_text, REPO_ROOT)
+
+    # P1-1: Materialize canonical absolute-path YAML (immune to upstream `halo/cli.py:307` `os.chdir(root)`)
+    staged_yaml_text = materialize_resolved_recipe_yaml(
+        yaml_text,
+        resolved_datasets=resolved_datasets,
+        resolved_output_dir=resolved_output_dir,
+    )
+    staged_yaml_bytes = staged_yaml_text.encode("utf-8")
+    staged_yaml_sha = hashlib.sha256(staged_yaml_bytes).hexdigest()
+
+    # P1-3: Certify OrthTriadSafetyEngine + Zone-B Airlock + DyadicTwoWayStoppingGate on REAL YAML & REAL datasets BEFORE launch!
     try:
         engine = OrthTriadSafetyEngine()
         airlock_rec = engine.airlock.inspect_bytes(cfg_abs.name, raw_yaml, source_zone="Zone-B")
         engine.airlock.assert_zone_a_ingress(airlock_rec, raw_bytes=raw_yaml)
-        summ = engine.audit_summary()
+        staged_airlock_rec = engine.airlock.inspect_bytes(f"{cfg_abs.stem}.resolved.yaml", staged_yaml_bytes, source_zone="Zone-B")
+        engine.airlock.assert_zone_a_ingress(staged_airlock_rec, raw_bytes=staged_yaml_bytes)
     except OrthTriadError as exc:
         raise StagingError("ERR_ORTHTRIAD_PREFLIGHT", f"{exc.code}: {exc.message}") from exc
 
+    dataset_preflight = _evaluate_real_dataset_preflight(
+        engine=engine,
+        halo_method=halo_method,
+        dataset_raw_map=dataset_raw_map,
+    )
+    summ = engine.audit_summary()
+
     rel_cfg = os.path.relpath(cfg_abs, REPO_ROOT)
     halo_bin = which_fn("halo")
+    preview_staged_path = str((cfg_abs.parent / f".staged_{cfg_abs.stem}.resolved.yaml").resolve())
     preview_cmd = build_halo_launch_argv(
         halo_bin="halo",
         method=halo_method,
-        config_rel_path=rel_cfg,
-        halo_root=halo_root,
+        config_path=preview_staged_path,
+        halo_root=validated_halo_root,
     )
 
     subprocess_invoked = False
     subprocess_returncode: int | None = None
+    watchdog_telemetry: dict[str, Any] | None = None
     exec_cmd = preview_cmd
 
     if live:
@@ -196,35 +566,60 @@ def validate_and_stage_ft_meta_launch(
             "halo CLI not found on local PATH; execute inside HALO training container",
         )
         require_ok(
-            cfg_abs.resolve().is_relative_to(REPO_ROOT.resolve()),
+            cfg_abs.is_relative_to(REPO_ROOT.resolve()),
             "ERR_CONFIG_OUTSIDE_REPO",
             f"live launch config {cfg_abs.name!r} must reside inside repository root",
         )
-        exec_cmd = build_halo_launch_argv(
-            halo_bin=str(halo_bin),
-            method=halo_method,
-            config_rel_path=rel_cfg,
-            halo_root=halo_root,
-        )
         sub_env = {
-            **os.environ,
+            **dict(env_src),
             "HALO_OPT_ORTHTRIAD_QSI": "1",
-            "HALO_MAX_BUDGET_USD": _fmt_usd(max_budget_usd),
+            "HALO_MAX_BUDGET_USD": _fmt_usd(effective_budget_usd),
             "PYTHONDONTWRITEBYTECODE": "1",
         }
-        runner = subprocess_runner if subprocess_runner is not None else subprocess.run
-        try:
-            proc = runner(
-                exec_cmd,
-                cwd=str(REPO_ROOT),
-                env=sub_env,
-                check=False,
-                timeout=timeout_s,
+        with tempfile.TemporaryDirectory(prefix="orthtriad_meta_stage_") as stage_dir:
+            staged_file = (Path(stage_dir) / f"{cfg_abs.stem}.resolved.yaml").resolve()
+            staged_file.write_bytes(staged_yaml_bytes)
+            exec_cmd = build_halo_launch_argv(
+                halo_bin=str(halo_bin),
+                method=halo_method,
+                config_path=str(staged_file),
+                halo_root=validated_halo_root,
             )
-        except subprocess.TimeoutExpired as exc:
-            raise StagingError("ERR_HALO_LAUNCH_TIMEOUT", f"halo launch timed out after {timeout_s}s") from exc
+            exec_cwd = str(validated_halo_root if validated_halo_root is not None else REPO_ROOT)
+            if subprocess_runner is not None:
+                try:
+                    proc = subprocess_runner(
+                        exec_cmd,
+                        cwd=exec_cwd,
+                        env=sub_env,
+                        check=False,
+                        timeout=effective_timeout_s,
+                    )
+                except subprocess.TimeoutExpired as exc:
+                    raise StagingError(
+                        "ERR_HALO_LAUNCH_TIMEOUT",
+                        f"halo launch timed out after {effective_timeout_s}s",
+                    ) from exc
+                subprocess_returncode = int(proc.returncode)
+                watchdog_telemetry = {
+                    "mode": "injected_runner_bounded_timeout",
+                    "effective_timeout_s": effective_timeout_s,
+                    "watchdog_terminated": False,
+                }
+            else:
+                subprocess_returncode, watchdog_telemetry = _run_watched_subprocess(
+                    cmd=exec_cmd,
+                    cwd=exec_cwd,
+                    env=sub_env,
+                    timeout_s=effective_timeout_s,
+                    effective_budget_usd=effective_budget_usd,
+                    hourly_rate_usd_q=hourly_rate_usd_q,
+                    popen_factory=popen_factory if popen_factory is not None else subprocess.Popen,
+                    clock_mono_fn=clock_mono_fn,
+                    sleep_fn=sleep_fn,
+                    budget_spend_probe_fn=budget_spend_probe_fn,
+                )
         subprocess_invoked = True
-        subprocess_returncode = int(proc.returncode)
         require_ok(
             subprocess_returncode == 0,
             "ERR_HALO_LAUNCH_FAILED",
@@ -232,7 +627,7 @@ def validate_and_stage_ft_meta_launch(
         )
 
     plan: dict[str, Any] = {
-        "schema": "meta_ft_orthtriad_launch.v2",
+        "schema": "meta_ft_orthtriad_launch.v3",
         "mode": "LIVE_EXECUTED" if live else "DRY_RUN_ZERO_SPEND",
         "live_spend_usd": _fmt_usd(est_recipe_usd) if live else "0.00",
         "estimated_recipe_usd": _fmt_usd(est_recipe_usd),
@@ -241,22 +636,31 @@ def validate_and_stage_ft_meta_launch(
         "config_rel_path": rel_cfg,
         "config_sha256": yaml_sha,
         "config_bytes": yaml_bytes,
+        "staged_yaml_sha256": staged_yaml_sha,
+        "staged_paths_canonical_absolute": True,
+        "chat_template_rel_path": chat_template,
+        "output_dir_rel_path": raw_output_dir,
         "model_name_or_path": model_id,
         "halo_method": halo_method,
-        "max_budget_usd": _fmt_usd(max_budget_usd),
+        "max_budget_usd": _fmt_usd(effective_budget_usd),
+        "env_budget_cap_usd": env_budget_str,
+        "effective_timeout_s": effective_timeout_s,
         "live_timeout_s": timeout_s,
         "secret_hygiene": secret_check,
         "verified_datasets": verified_datasets,
         "orthtriad_preflight": {
             "airlock_receipt_sha256": airlock_rec.receipt_sha256,
+            "staged_airlock_receipt_sha256": staged_airlock_rec.receipt_sha256,
             "bleed_lambda_q": summ["wiring_certification"]["bleed_lambda_q"],
             "d3_tap_mode": summ["wiring_certification"]["d3_tap_mode"],
             "contraction_certified": summ["qsi_certification"]["contraction_certified"],
             "rho_inf_q": summ["qsi_certification"]["rho_inf_q"],
+            "real_dataset_preflight": dataset_preflight,
         },
         "halo_cli_on_local_path": halo_bin is not None,
         "subprocess_invoked": subprocess_invoked,
         "subprocess_returncode": subprocess_returncode,
+        "watchdog_telemetry": watchdog_telemetry,
         "container_command": exec_cmd,
         "overall_pass": True,
     }
@@ -280,7 +684,7 @@ def main(argv: list[str] | None = None) -> int:
         choices=sorted(ALLOWED_HALO_METHODS),
         help="Optional explicit HALO v1.3.0 launch method override.",
     )
-    parser.add_argument("--halo-root", type=Path, default=None, help="Optional --root path forwarded to `halo launch`.")
+    parser.add_argument("--halo-root", type=Path, default=None, help="Optional HALO checkout --root path forwarded to `halo launch`.")
     parser.add_argument("--timeout-s", type=int, default=DEFAULT_LIVE_TIMEOUT_SEC, help="Hard live subprocess timeout in seconds.")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--dry-run", action="store_true", default=True, help="Zero-spend pre-flight validation (default).")
