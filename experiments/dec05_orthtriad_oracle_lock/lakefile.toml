@@ -1,0 +1,20 @@
+name = "OrthTriadSafetyKernel"
+version = "0.1.0"
+defaultTargets = [
+  "QuorumQuenchingSafety",
+  "MultiChannelQSIContraction",
+  "CausalEndocrineGate",
+  "VerifyAxioms"
+]
+
+[[lean_lib]]
+name = "QuorumQuenchingSafety"
+
+[[lean_lib]]
+name = "MultiChannelQSIContraction"
+
+[[lean_lib]]
+name = "CausalEndocrineGate"
+
+[[lean_lib]]
+name = "VerifyAxioms"

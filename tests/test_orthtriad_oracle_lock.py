@@ -1,0 +1,92 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Unit and R5 adversarial tests for P435/P438 OrthTriad Oracle-Lock in wc-spec."""
+from __future__ import annotations
+
+from pathlib import Path
+import sys
+import unittest
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+SRC_DIR = REPO_ROOT / "src"
+BUNDLE_DIR = REPO_ROOT / "experiments" / "dec05_orthtriad_oracle_lock"
+for _p in (SRC_DIR, BUNDLE_DIR):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+
+from verify_orthtriad_oracle_lock import PINNED_BUNDLE_DIGESTS  # noqa: E402
+from wc_spec.eval.oracle_lock_p435_p438 import (  # noqa: E402
+    AirlockClearedToken,
+    OracleLockError,
+    ZoneATrustedToken,
+    ZoneBUntrustedToken,
+    audit_lean4_oracle_lock_source,
+    check_g1_hyp_consistency,
+    check_g2_spec_unambiguity,
+    check_g5_detreduce_and_tolerance_free,
+    check_g6_typed_capability_and_hygiene,
+    compute_detreduce_qsafe,
+    lex_lean4_source,
+    run_r5_negative_controls,
+    verify_orthtriad_bundle,
+)
+
+
+class TestOrthTriadOracleLock(unittest.TestCase):
+    def test_static_bundle_and_all_r5_controls(self) -> None:
+        verdict = verify_orthtriad_bundle(BUNDLE_DIR, PINNED_BUNDLE_DIGESTS, live_lean=False)
+        self.assertTrue(verdict["overall_pass"])
+        self.assertEqual(verdict["total_theorems"], 38)
+        self.assertEqual(verdict["axiom_verification_mode"], "static_only")
+        self.assertFalse(verdict["live_lean_verified"])
+        self.assertEqual(verdict["r5_negative_controls"]["total_controls"], 17)
+        self.assertTrue(verdict["r5_negative_controls"]["all_caught"])
+
+    def test_p438_c1_c2_c4_and_import_lean(self) -> None:
+        with self.assertRaises(OracleLockError) as c1:
+            audit_lean4_oracle_lock_source("#eval IO.println \"forged\"\n")
+        self.assertEqual(c1.exception.code, "ERR_P438_C1_EVAL_MARKER_FORGERY")
+
+        with self.assertRaises(OracleLockError) as c2a:
+            audit_lean4_oracle_lock_source("def q : Char := '\"'\ntheorem t : False := by sorry\n")
+        self.assertEqual(c2a.exception.code, "ERR_P435_G3_ESCAPE_HATCH")
+
+        with self.assertRaises(OracleLockError) as c2b:
+            audit_lean4_oracle_lock_source('def r : String := r#"\\"#\ntheorem t : False := by sorry\n')
+        self.assertEqual(c2b.exception.code, "ERR_P435_G3_ESCAPE_HATCH")
+
+        with self.assertRaises(OracleLockError) as c4:
+            audit_lean4_oracle_lock_source("def A.«_@».B : Nat := 0\n")
+        self.assertEqual(c4.exception.code, "ERR_P438_C4_INTERNAL_IDENT_FORGERY")
+
+        with self.assertRaises(OracleLockError) as imp:
+            audit_lean4_oracle_lock_source("import Lean\ntheorem t : True := trivial\n")
+        self.assertEqual(imp.exception.code, "ERR_P438_IMPORT_LEAN_FORBIDDEN")
+
+    def test_nested_comments_and_raw_strings(self) -> None:
+        src = '/- outer /- nested sorry -/ still comment #eval -/\ndef s := r##"sorry " #eval"##\ntheorem ok : Nat := 1\n'
+        lex = lex_lean4_source(src)
+        self.assertEqual(lex.comment_count, 1)
+        self.assertEqual(lex.raw_string_count, 1)
+        res = audit_lean4_oracle_lock_source(src)
+        self.assertTrue(res["pass"])
+
+    def test_g1_g2_g5_g6_positive_and_negative(self) -> None:
+        g1 = check_g1_hyp_consistency(["a", "b"], [([1, 1], 10), ([-1, 0], -3)], witness=[4, 5])
+        self.assertTrue(g1["witness_verified"])
+        g2 = check_g2_spec_unambiguity([0, 1, 2, 3], [0, 2, 4, 6], lambda x, y: y == 2 * x)
+        self.assertTrue(g2["unique_output_everywhere"])
+        self.assertEqual(compute_detreduce_qsafe(1 << 20, 1 << 13), 29)
+        g5 = check_g5_detreduce_and_tolerance_free([10, -3, 42, 99])
+        self.assertEqual(g5["exact_sum"], 148)
+        g6a = check_g6_typed_capability_and_hygiene(ZoneATrustedToken("verifier"))
+        self.assertEqual(g6a["capability_class"], "ZoneATrustedToken")
+        g6c = check_g6_typed_capability_and_hygiene(AirlockClearedToken("doc.pdf", "a" * 64))
+        self.assertEqual(g6c["capability_class"], "AirlockClearedToken")
+        with self.assertRaises(OracleLockError):
+            check_g6_typed_capability_and_hygiene(ZoneBUntrustedToken("doc.pdf"))
+        r5 = run_r5_negative_controls(BUNDLE_DIR, PINNED_BUNDLE_DIGESTS)
+        self.assertTrue(r5["all_caught"])
+
+
+if __name__ == "__main__":
+    unittest.main()
