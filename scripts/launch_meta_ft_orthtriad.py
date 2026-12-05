@@ -82,9 +82,11 @@ METHOD_EST_USD_Q: dict[str, Fraction] = {
     "grpo/offline": Fraction(11, 2),    # $5.50
 }
 DEFAULT_META_HOURLY_USD_Q = Fraction(227, 50)  # $4.54/hr verified 1x H200 rate for wall-clock budget watchdog
+DEFAULT_HALO_POOL_BUDGET_USD = Fraction(500, 1)  # $500.00 overall 30-day White Circle promo pool
 DEFAULT_LIVE_TIMEOUT_SEC = 10800               # 3h hard subprocess wall-clock cap
 DEFAULT_WATCHDOG_POLL_SEC = 0.25
-DEFAULT_MAX_CONSECUTIVE_PROBE_ERRORS = 1
+DEFAULT_SPEND_PROBE_INTERVAL_SEC = 30.0        # R6 P1-2: 30s throttle matching Modal H200 watchdog (NEVER 4 Hz!)
+DEFAULT_MAX_CONSECUTIVE_PROBE_ERRORS = 3       # R6 P1-2: 3-strike transient-error tolerance matching Modal :96
 ALLOWED_SPEND_PROBE_MODES: frozenset[str] = frozenset({"auto", "halo_credit_summary", "wall_clock_only"})
 
 
@@ -458,18 +460,50 @@ def make_halo_credit_spend_probe(
     return _probe
 
 
-def _load_live_halo_credit_spend_probe(
-    *,
-    budget_usd: Fraction,
+def _resolve_live_spend_probe_key_spec(
     env_map: Mapping[str, str],
-    environment_id: str = "meta-dec9-ft",
-) -> Callable[[], Fraction]:
-    """R5 P2-1: Wire real `HaloClient.credit_summary` spend probe in live mode (in-memory env key only, 0 file reads)."""
-    api_key = env_map.get("WHITECIRCLE_API_KEY", "").strip()
-    require_ok(
-        bool(api_key),
+    *,
+    meta_key_path: Path | None = None,
+    allow_meta_key_file: bool = False,
+) -> tuple[str, str | Path, str]:
+    """R6 P1-2: Resolve Meta / White Circle spend-probe credential cleanly without EVER reading `chabi/halo.txt` first.
+
+    Priority order:
+      1. `META_API_KEY` from `env_map` (in-memory only)
+      2. `WHITECIRCLE_API_KEY` from `env_map` (in-memory only)
+      3. `META_KEY_FILE` from `env_map` (explicit Meta key file path, O_NOFOLLOW)
+      4. Explicit `meta_key_path` (`chabi/meta.txt`) ONLY when `allow_meta_key_file=True`
+    """
+    meta_env_key = env_map.get("META_API_KEY", "").strip()
+    if meta_env_key:
+        return "api_key", meta_env_key, "env:META_API_KEY"
+    wc_env_key = env_map.get("WHITECIRCLE_API_KEY", "").strip()
+    if wc_env_key:
+        return "api_key", wc_env_key, "env:WHITECIRCLE_API_KEY"
+    meta_key_file_env = env_map.get("META_KEY_FILE", "").strip()
+    if meta_key_file_env:
+        p = Path(meta_key_file_env).expanduser()
+        return "key_file", p, f"$META_KEY_FILE/{p.name}"
+    if allow_meta_key_file and meta_key_path is not None:
+        return "key_file", meta_key_path, meta_key_path.name
+    raise StagingError(
         "ERR_BUDGET_PROBE_FAILED",
-        "WHITECIRCLE_API_KEY required in env for halo_credit_summary spend probe mode",
+        "META_API_KEY, WHITECIRCLE_API_KEY, or META_KEY_FILE required for halo_credit_summary spend probe mode",
+    )
+
+
+def _build_live_halo_credit_client(
+    *,
+    env_map: Mapping[str, str],
+    meta_key_path: Path | None = None,
+    allow_meta_key_file: bool = False,
+    environment_id: str = "meta-dec9-ft",
+) -> tuple[Any, str]:
+    """R6 P1-2: Instantiate `HaloClient` using resolved Meta/env key strictly (NEVER falling back to `chabi/halo.txt`)."""
+    kind, value, src_label = _resolve_live_spend_probe_key_spec(
+        env_map,
+        meta_key_path=meta_key_path,
+        allow_meta_key_file=allow_meta_key_file,
     )
     if HALO_CLIENT_DIR.is_dir() and str(HALO_CLIENT_DIR) not in sys.path:
         sys.path.insert(0, str(HALO_CLIENT_DIR))
@@ -477,8 +511,57 @@ def _load_live_halo_credit_spend_probe(
         import halo_client as hc  # type: ignore[import-not-found]
     except Exception as exc:
         raise StagingError("ERR_BUDGET_PROBE_FAILED", f"halo_client import failed: {type(exc).__name__}") from exc
-    client = hc.HaloClient(key_file=None, environment_id=environment_id)
-    return make_halo_credit_spend_probe(client, budget_usd=budget_usd)
+
+    region = env_map.get("WHITECIRCLE_REGION", "").strip() or None
+    base_url = env_map.get("WHITECIRCLE_BASE_URL", "").strip() or None
+    try:
+        if kind == "api_key":
+            key_str = str(value)
+            if region is None and base_url is None and not key_str.startswith(("wc-", "wceu-", "wc_ag_", "wceu_ag_")):
+                region = "us"
+            client = hc.HaloClient(
+                api_key=key_str,
+                key_source=src_label,
+                region=region,
+                base_url=base_url,
+                environment_id=environment_id,
+            )
+        else:
+            key_file_path = Path(value)
+            raw_k, _, _ = hc.load_key_in_memory(key_file_path)
+            if region is None and base_url is None and not raw_k.startswith(("wc-", "wceu-", "wc_ag_", "wceu_ag_")):
+                region = "us"
+            client = hc.HaloClient(
+                api_key=raw_k,
+                key_source=src_label,
+                region=region,
+                base_url=base_url,
+                environment_id=environment_id,
+            )
+    except Exception as exc:
+        raise StagingError(
+            "ERR_BUDGET_PROBE_FAILED",
+            f"failed to initialize spend-probe HaloClient from {src_label}: {type(exc).__name__}",
+        ) from exc
+    return client, src_label
+
+
+def _load_live_halo_credit_spend_probe(
+    *,
+    budget_usd: Fraction,
+    env_map: Mapping[str, str],
+    meta_key_path: Path | None = None,
+    allow_meta_key_file: bool = False,
+    environment_id: str = "meta-dec9-ft",
+) -> tuple[Callable[[], Fraction], str]:
+    """R5 P2-1 + R6 P1-2: Wire real `HaloClient.credit_summary` spend probe cleanly via Meta/env key (0 `chabi/halo.txt` reads)."""
+    client, src_label = _build_live_halo_credit_client(
+        env_map=env_map,
+        meta_key_path=meta_key_path,
+        allow_meta_key_file=allow_meta_key_file,
+        environment_id=environment_id,
+    )
+    return make_halo_credit_spend_probe(client, budget_usd=budget_usd), src_label
 
 
 def _terminate_and_reap_process_group(proc: Any, *, grace_timeout_s: float = 5.0) -> None:
@@ -551,28 +634,51 @@ def _run_watched_subprocess(
     sleep_fn: Callable[[float], None] = time.sleep,
     budget_spend_probe_fn: Callable[[], Fraction] | None = None,
     poll_interval_s: float = DEFAULT_WATCHDOG_POLL_SEC,
+    probe_interval_s: float = DEFAULT_SPEND_PROBE_INTERVAL_SEC,
     max_consecutive_probe_errors: int = DEFAULT_MAX_CONSECUTIVE_PROBE_ERRORS,
+    baseline_spend_usd_q: Fraction = Fraction(0, 1),
+    pool_budget_usd_q: Fraction = DEFAULT_HALO_POOL_BUDGET_USD,
     spend_probe_mode: str = "wall_clock_only",
 ) -> tuple[int, dict[str, Any]]:
-    """P1-3 + R5 P1-5/P2-3: Active watchdog wrapping ENTIRE Popen lifecycle in airtight try/finally process-group reap."""
+    """P1-3 + R5 P1-5/P2-3 + R6 P1-2: Throttled 30s, 3-strike, delta-vs-cap & pool-capped process-group watchdog."""
     require_ok(
         type(max_consecutive_probe_errors) is int and max_consecutive_probe_errors >= 1,
         "ERR_INVALID_WATCHDOG_CONFIG",
         "max_consecutive_probe_errors must be positive int",
+    )
+    require_ok(
+        isinstance(probe_interval_s, (int, float)) and not isinstance(probe_interval_s, bool) and float(probe_interval_s) > 0.0,
+        "ERR_INVALID_WATCHDOG_CONFIG",
+        "probe_interval_s must be positive number",
+    )
+    require_ok(
+        isinstance(baseline_spend_usd_q, Fraction) and baseline_spend_usd_q >= 0,
+        "ERR_INVALID_WATCHDOG_CONFIG",
+        "baseline_spend_usd_q must be non-negative Fraction",
+    )
+    require_ok(
+        isinstance(pool_budget_usd_q, Fraction) and pool_budget_usd_q >= effective_budget_usd,
+        "ERR_INVALID_WATCHDOG_CONFIG",
+        "pool_budget_usd_q must be Fraction >= effective_budget_usd",
     )
     t0 = float(clock_mono_fn())
     proc = popen_factory(cmd, cwd=cwd, env=env, start_new_session=True)
     terminated_reason: str | None = None
     consecutive_probe_errors = 0
     total_probe_errors = 0
-    last_probed_usd_q = Fraction(0, 1)
+    probe_calls = 0
+    last_probe_elapsed_s = 0.0
+    last_probed_usd_q = baseline_spend_usd_q
+    last_probe_err_msg = ""
     try:
         while True:
             rc = proc.poll()
             elapsed_s = max(0.0, float(clock_mono_fn()) - t0)
             elapsed_ms = int(round(elapsed_s * 1000.0))
             wall_usd_q = Fraction(elapsed_ms, 3_600_000) * hourly_rate_usd_q
-            if budget_spend_probe_fn is not None:
+            if budget_spend_probe_fn is not None and (
+                rc is not None or (elapsed_s - last_probe_elapsed_s) >= float(probe_interval_s)
+            ):
                 try:
                     probed_usd_q = budget_spend_probe_fn()
                     require_ok(
@@ -581,42 +687,74 @@ def _run_watched_subprocess(
                         f"spend probe returned invalid value {probed_usd_q!r}",
                     )
                     last_probed_usd_q = probed_usd_q
+                    probe_calls += 1
                     consecutive_probe_errors = 0
+                    last_probe_err_msg = ""
                 except Exception as exc:
                     consecutive_probe_errors += 1
                     total_probe_errors += 1
-                    if consecutive_probe_errors >= max_consecutive_probe_errors:
-                        _terminate_and_reap_process_group(proc)
-                        raise StagingError(
-                            "ERR_BUDGET_PROBE_FAILED",
-                            f"watchdog terminated halo launch after {consecutive_probe_errors} consecutive spend-probe failure(s): {type(exc).__name__}: {exc}",
-                        ) from exc
-                    probed_usd_q = last_probed_usd_q
-            else:
-                probed_usd_q = Fraction(0, 1)
+                    last_probe_err_msg = f"{type(exc).__name__}: {exc}"
+                last_probe_elapsed_s = elapsed_s
+
+            probed_usd_q = last_probed_usd_q if budget_spend_probe_fn is not None else Fraction(0, 1)
+            delta_spend_usd_q = (
+                max(Fraction(0, 1), probed_usd_q - baseline_spend_usd_q)
+                if budget_spend_probe_fn is not None
+                else Fraction(0, 1)
+            )
+            probe_error_breached = consecutive_probe_errors >= max_consecutive_probe_errors
+            delta_cap_breached = delta_spend_usd_q > effective_budget_usd
+            pool_cap_breached = budget_spend_probe_fn is not None and probed_usd_q > pool_budget_usd_q
+            wall_cap_breached = wall_usd_q > effective_budget_usd
 
             if rc is not None:
-                if probed_usd_q > effective_budget_usd or wall_usd_q > effective_budget_usd:
+                if probe_error_breached:
+                    raise StagingError(
+                        "ERR_BUDGET_PROBE_FAILED",
+                        f"spend probe failed {consecutive_probe_errors} consecutive time(s): {last_probe_err_msg}",
+                    )
+                if delta_cap_breached or wall_cap_breached:
                     raise StagingError(
                         "ERR_HALO_BUDGET_CAP_EXCEEDED",
-                        f"live spend exceeded effective budget cap ${_fmt_usd(effective_budget_usd)}",
+                        f"live run delta spend ${_fmt_usd(delta_spend_usd_q)} (wall ${_fmt_usd(wall_usd_q)}) exceeded effective budget cap ${_fmt_usd(effective_budget_usd)}",
+                    )
+                if pool_cap_breached:
+                    raise StagingError(
+                        "ERR_HALO_POOL_BUDGET_EXCEEDED",
+                        f"cumulative pool spend ${_fmt_usd(probed_usd_q)} exceeded pool budget ${_fmt_usd(pool_budget_usd_q)}",
                     )
                 return int(rc), {
                     "elapsed_wall_ms": elapsed_ms,
                     "wall_usd_q": f"{wall_usd_q.numerator}/{wall_usd_q.denominator}",
+                    "baseline_spend_usd_q": f"{baseline_spend_usd_q.numerator}/{baseline_spend_usd_q.denominator}",
                     "probed_usd_q": f"{probed_usd_q.numerator}/{probed_usd_q.denominator}",
+                    "delta_spend_usd_q": f"{delta_spend_usd_q.numerator}/{delta_spend_usd_q.denominator}",
+                    "pool_budget_usd_q": f"{pool_budget_usd_q.numerator}/{pool_budget_usd_q.denominator}",
+                    "probe_calls": probe_calls,
+                    "probe_interval_s": float(probe_interval_s),
                     "probe_errors": total_probe_errors,
+                    "max_consecutive_probe_errors": max_consecutive_probe_errors,
                     "spend_probe_mode": spend_probe_mode,
                     "process_group_isolated": True,
                     "watchdog_terminated": False,
                 }
 
-            if probed_usd_q > effective_budget_usd:
+            if probe_error_breached:
                 terminated_reason = (
-                    f"probed spend ${_fmt_usd(probed_usd_q)} exceeded HALO_MAX_BUDGET_USD ${_fmt_usd(effective_budget_usd)}"
+                    f"watchdog terminated halo launch after {consecutive_probe_errors} consecutive spend-probe failure(s): {last_probe_err_msg}"
+                )
+                err_code = "ERR_BUDGET_PROBE_FAILED"
+            elif delta_cap_breached:
+                terminated_reason = (
+                    f"run delta spend ${_fmt_usd(delta_spend_usd_q)} exceeded HALO_MAX_BUDGET_USD ${_fmt_usd(effective_budget_usd)}"
                 )
                 err_code = "ERR_HALO_BUDGET_CAP_EXCEEDED"
-            elif wall_usd_q > effective_budget_usd:
+            elif pool_cap_breached:
+                terminated_reason = (
+                    f"cumulative pool spend ${_fmt_usd(probed_usd_q)} exceeded pool budget ${_fmt_usd(pool_budget_usd_q)}"
+                )
+                err_code = "ERR_HALO_POOL_BUDGET_EXCEEDED"
+            elif wall_cap_breached:
                 terminated_reason = (
                     f"wall-clock spend ${_fmt_usd(wall_usd_q)} exceeded HALO_MAX_BUDGET_USD ${_fmt_usd(effective_budget_usd)}"
                 )
@@ -655,7 +793,9 @@ def validate_and_stage_ft_meta_launch(
     sleep_fn: Callable[[float], None] = time.sleep,
     budget_spend_probe_fn: Callable[[], Fraction] | None = None,
     spend_probe_mode: str = "auto",
+    probe_interval_s: float = DEFAULT_SPEND_PROBE_INTERVAL_SEC,
     max_consecutive_probe_errors: int = DEFAULT_MAX_CONSECUTIVE_PROBE_ERRORS,
+    pool_budget_usd: Fraction = DEFAULT_HALO_POOL_BUDGET_USD,
 ) -> dict[str, Any]:
     env_src = env_override if env_override is not None else os.environ
     require_ok(
@@ -669,20 +809,37 @@ def validate_and_stage_ft_meta_launch(
     )
     require_ok(type(timeout_s) is int and 1 <= timeout_s <= 28800, "ERR_INVALID_TIMEOUT", "timeout_s must be in [1, 28800]")
     require_ok(hourly_rate_usd_q > 0, "ERR_INVALID_BUDGET", "hourly_rate_usd_q must be > 0")
+    require_ok(
+        isinstance(pool_budget_usd, Fraction) and pool_budget_usd >= effective_budget_usd,
+        "ERR_INVALID_BUDGET",
+        "pool_budget_usd must be Fraction >= effective_budget_usd",
+    )
+    require_ok(
+        isinstance(probe_interval_s, (int, float)) and not isinstance(probe_interval_s, bool) and float(probe_interval_s) > 0.0,
+        "ERR_INVALID_WATCHDOG_CONFIG",
+        "probe_interval_s must be positive number",
+    )
     secret_check = check_secret_metadata_only(key_path)
 
-    # R5 P2-1: Resolve live spend probe honestly (wire HaloClient.credit_summary when configured, or disclose wall_clock_only).
+    # R5 P2-1 + R6 P1-2: Resolve live spend probe cleanly via Meta/env key (NEVER reading chabi/halo.txt first!).
     eff_probe_fn = budget_spend_probe_fn
+    spend_probe_key_source = "none"
+    has_env_spend_key = bool(
+        env_src.get("META_API_KEY", "").strip()
+        or env_src.get("WHITECIRCLE_API_KEY", "").strip()
+        or env_src.get("META_KEY_FILE", "").strip()
+    )
     if not live:
         resolved_probe_mode = "dry_run_disabled"
     elif eff_probe_fn is not None:
         resolved_probe_mode = "injected_spend_probe"
-    elif spend_probe_mode == "halo_credit_summary" or (
-        spend_probe_mode == "auto" and bool(env_src.get("WHITECIRCLE_API_KEY", "").strip())
-    ):
-        eff_probe_fn = _load_live_halo_credit_spend_probe(
-            budget_usd=effective_budget_usd,
+        spend_probe_key_source = "injected"
+    elif spend_probe_mode == "halo_credit_summary" or (spend_probe_mode == "auto" and has_env_spend_key):
+        eff_probe_fn, spend_probe_key_source = _load_live_halo_credit_spend_probe(
+            budget_usd=pool_budget_usd,
             env_map=env_src,
+            meta_key_path=key_path,
+            allow_meta_key_file=(spend_probe_mode == "halo_credit_summary"),
         )
         resolved_probe_mode = "halo_credit_summary"
     else:
@@ -726,9 +883,14 @@ def validate_and_stage_ft_meta_launch(
     else:
         pre_spend_usd = Fraction(0, 1)
     require_ok(
-        pre_spend_usd >= 0 and pre_spend_usd + est_recipe_usd <= effective_budget_usd,
+        est_recipe_usd <= effective_budget_usd,
         "ERR_RECIPE_EXCEEDS_BUDGET_CAP",
-        f"recipe {halo_method} est ${_fmt_usd(est_recipe_usd)} + prior ${_fmt_usd(pre_spend_usd)} exceeds budget cap ${_fmt_usd(effective_budget_usd)}",
+        f"recipe {halo_method} est ${_fmt_usd(est_recipe_usd)} exceeds per-run budget cap ${_fmt_usd(effective_budget_usd)}",
+    )
+    require_ok(
+        pre_spend_usd >= 0 and pre_spend_usd + est_recipe_usd <= pool_budget_usd,
+        "ERR_HALO_POOL_BUDGET_EXCEEDED",
+        f"cumulative pool spend ${_fmt_usd(pre_spend_usd)} + est ${_fmt_usd(est_recipe_usd)} exceeds pool budget ${_fmt_usd(pool_budget_usd)}",
     )
     budget_timeout_s = int((effective_budget_usd * 3600) // hourly_rate_usd_q)
     effective_timeout_s = min(timeout_s, budget_timeout_s)
@@ -855,7 +1017,10 @@ def validate_and_stage_ft_meta_launch(
                     clock_mono_fn=clock_mono_fn,
                     sleep_fn=sleep_fn,
                     budget_spend_probe_fn=eff_probe_fn,
+                    probe_interval_s=probe_interval_s,
                     max_consecutive_probe_errors=max_consecutive_probe_errors,
+                    baseline_spend_usd_q=pre_spend_usd,
+                    pool_budget_usd_q=pool_budget_usd,
                     spend_probe_mode=resolved_probe_mode,
                 )
         subprocess_invoked = True
@@ -882,7 +1047,11 @@ def validate_and_stage_ft_meta_launch(
         "model_name_or_path": model_id,
         "halo_method": halo_method,
         "max_budget_usd": _fmt_usd(effective_budget_usd),
+        "pool_budget_usd": _fmt_usd(pool_budget_usd),
         "env_budget_cap_usd": env_budget_str,
+        "spend_probe_interval_s": float(probe_interval_s),
+        "max_consecutive_probe_errors": max_consecutive_probe_errors,
+        "spend_probe_key_source": spend_probe_key_source,
         "effective_timeout_s": effective_timeout_s,
         "live_timeout_s": timeout_s,
         "secret_hygiene": secret_check,
@@ -931,7 +1100,7 @@ def main(argv: list[str] | None = None) -> int:
         type=str,
         default="auto",
         choices=sorted(ALLOWED_SPEND_PROBE_MODES),
-        help="Live spend probe mode: auto (HaloClient.credit_summary if WHITECIRCLE_API_KEY set, else wall_clock_only), halo_credit_summary, or wall_clock_only.",
+        help="Live spend probe mode: auto (30s throttled HaloClient.credit_summary if META_API_KEY/WHITECIRCLE_API_KEY/META_KEY_FILE set, else wall_clock_only), halo_credit_summary, or wall_clock_only.",
     )
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--dry-run", action="store_true", default=True, help="Zero-spend pre-flight validation (default).")

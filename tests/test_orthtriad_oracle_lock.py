@@ -403,7 +403,12 @@ class TestOrthTriadOracleLock(unittest.TestCase):
                 return -15
 
         fake_mp = _FakeMetaPopen()
-        spend_seq = iter([Fraction(0, 1), Fraction(29, 1)])  # pre-flight $0 -> in-flight $29 > $28 cap!
+        wd_clock = [100.0]
+
+        def _wd_sleep(dt: float) -> None:
+            wd_clock[0] += float(dt)
+
+        spend_seq = iter([Fraction(0, 1), Fraction(29, 1)])  # pre-flight $0 -> 30s in-flight $29 > $28 cap!
         with self.assertRaises(smd.StagingError) as e_wd:
             lmf.validate_and_stage_ft_meta_launch(
                 config_path=Path("experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_lora_muse_glimmer_30b.yaml"),
@@ -412,8 +417,8 @@ class TestOrthTriadOracleLock(unittest.TestCase):
                 confirm_live_spend=True,
                 which_fn=lambda _: "/mock/bin/halo",
                 popen_factory=lambda *a, **k: fake_mp,
-                clock_mono_fn=lambda: 100.0,
-                sleep_fn=lambda _: None,
+                clock_mono_fn=lambda: wd_clock[0],
+                sleep_fn=_wd_sleep,
                 budget_spend_probe_fn=lambda: next(spend_seq, Fraction(29, 1)),
             )
         self.assertEqual(e_wd.exception.code, "ERR_HALO_BUDGET_CAP_EXCEEDED")
@@ -458,6 +463,10 @@ class TestOrthTriadOracleLock(unittest.TestCase):
                 return p
 
             probe_calls = {"n": 0}
+            reap_clock = [100.0]
+
+            def _reap_sleep(dt: float) -> None:
+                reap_clock[0] += float(dt)
 
             def _raising_inflight_probe() -> Fraction:
                 probe_calls["n"] += 1
@@ -473,11 +482,13 @@ class TestOrthTriadOracleLock(unittest.TestCase):
                     confirm_live_spend=True,
                     which_fn=lambda _: "/mock/bin/halo",
                     popen_factory=_real_popen_factory,
-                    clock_mono_fn=lambda: 100.0,
-                    sleep_fn=lambda _: None,
+                    clock_mono_fn=lambda: reap_clock[0],
+                    sleep_fn=_reap_sleep,
                     budget_spend_probe_fn=_raising_inflight_probe,
                 )
             self.assertEqual(e_probe.exception.code, "ERR_BUDGET_PROBE_FAILED")
+            # 1 pre-launch + 3 consecutive in-flight errors at 30s/60s/90s -> 4 total calls
+            self.assertEqual(probe_calls["n"], 4)
             self.assertEqual(len(spawned), 1)
             self.assertIsNotNone(spawned[0].poll(), "paid child process was orphaned on budget_spend_probe_fn RuntimeError!")
             if gc_pid_file.is_file():
@@ -608,6 +619,272 @@ class TestOrthTriadOracleLock(unittest.TestCase):
                 resolved_output_dir=abs_out,
             )
         self.assertEqual(e_out.exception.code, "ERR_STAGED_YAML_RELATIVE_OUTPUT_DIR")
+
+    def test_r6_p1_2_throttled_30s_3strike_delta_vs_pool_and_key_resolution(self) -> None:
+        """R6 P1-2: Prove 30s probe throttle (<=3 calls/60s, NEVER 4 Hz), 3-strike tolerance (2 survive, 3rd killpg),
+        delta-vs-$28-cap / cumulative-vs-$500-pool math, and Meta/env key resolution (NEVER reading chabi/halo.txt)."""
+        from fractions import Fraction
+        import os
+        import subprocess
+        import tempfile
+        import time
+
+        scripts_dir = REPO_ROOT / "scripts"
+        if str(scripts_dir) not in sys.path:
+            sys.path.insert(0, str(scripts_dir))
+        import launch_meta_ft_orthtriad as lmf  # noqa: E402
+        import stage_meta_dec9_dryrun as smd  # noqa: E402
+
+        self.assertEqual(lmf.DEFAULT_SPEND_PROBE_INTERVAL_SEC, 30.0)
+        self.assertEqual(lmf.DEFAULT_MAX_CONSECUTIVE_PROBE_ERRORS, 3)
+        self.assertEqual(lmf.DEFAULT_HALO_POOL_BUDGET_USD, Fraction(500, 1))
+
+        # 1. 60s simulated run at 0.25s watchdog tick MUST throttle credit probe to <= 3 calls total (1 pre + 2 in-flight)!
+        sim_t = [1000.0]
+
+        def _sim_sleep(dt: float) -> None:
+            sim_t[0] += float(dt)
+
+        class _TimedDonePopen:
+            def __init__(self, finish_at: float) -> None:
+                self.finish_at = finish_at
+
+            def poll(self) -> int | None:
+                return 0 if sim_t[0] >= self.finish_at else None
+
+        calls_60s = {"n": 0}
+
+        def _probe_60s() -> Fraction:
+            calls_60s["n"] += 1
+            # Prior 30-day White Circle account spend is $120.00 (>> $28.00 IC cap!),
+            # and this run adds only $5.00 delta ($125.00 cumulative <= $500 pool, $5.00 delta <= $28 cap) -> MUST PASS!
+            if calls_60s["n"] == 1:
+                return Fraction(120, 1)
+            return Fraction(125, 1)
+
+        res_60s = lmf.validate_and_stage_ft_meta_launch(
+            config_path=Path("experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_lora_muse_glimmer_30b.yaml"),
+            max_budget_usd=Fraction(28, 1),
+            live=True,
+            confirm_live_spend=True,
+            which_fn=lambda _: "/mock/bin/halo",
+            popen_factory=lambda *a, **k: _TimedDonePopen(1060.0),
+            clock_mono_fn=lambda: sim_t[0],
+            sleep_fn=_sim_sleep,
+            budget_spend_probe_fn=_probe_60s,
+        )
+        self.assertTrue(res_60s["overall_pass"])
+        # Total calls across pre-launch + 60s run (240 poll ticks): strictly <= 3 (NOT 241!)
+        self.assertLessEqual(calls_60s["n"], 3)
+        self.assertEqual(res_60s["watchdog_telemetry"]["probe_calls"], 2)
+        self.assertEqual(res_60s["watchdog_telemetry"]["baseline_spend_usd_q"], "120/1")
+        self.assertEqual(res_60s["watchdog_telemetry"]["probed_usd_q"], "125/1")
+        self.assertEqual(res_60s["watchdog_telemetry"]["delta_spend_usd_q"], "5/1")
+        self.assertEqual(res_60s["watchdog_telemetry"]["pool_budget_usd_q"], "500/1")
+
+        # 2. 3-strike transient-error tolerance: 2 consecutive errors survive and reset on 3rd valid 200!
+        sim_t2 = [2000.0]
+
+        def _sim_sleep2(dt: float) -> None:
+            sim_t2[0] += float(dt)
+
+        class _TimedDonePopen2:
+            def poll(self) -> int | None:
+                return 0 if sim_t2[0] >= 2095.0 else None
+
+        seq_2err_survive = {"n": 0}
+
+        def _probe_2err_then_ok() -> Fraction:
+            seq_2err_survive["n"] += 1
+            if seq_2err_survive["n"] == 1:
+                return Fraction(200, 1)  # pre-launch baseline $200/500 pool
+            if seq_2err_survive["n"] in (2, 3):
+                raise RuntimeError("HTTP 429 transient rate-limit blip")
+            return Fraction(206, 1)  # recovered: +$6 delta <= $28 cap, $206 <= $500 pool
+
+        res_survive = lmf.validate_and_stage_ft_meta_launch(
+            config_path=Path("experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_lora_muse_glimmer_30b.yaml"),
+            max_budget_usd=Fraction(28, 1),
+            live=True,
+            confirm_live_spend=True,
+            which_fn=lambda _: "/mock/bin/halo",
+            popen_factory=lambda *a, **k: _TimedDonePopen2(),
+            clock_mono_fn=lambda: sim_t2[0],
+            sleep_fn=_sim_sleep2,
+            budget_spend_probe_fn=_probe_2err_then_ok,
+        )
+        self.assertTrue(res_survive["overall_pass"])
+        self.assertEqual(res_survive["watchdog_telemetry"]["probe_errors"], 2)
+        self.assertEqual(res_survive["watchdog_telemetry"]["delta_spend_usd_q"], "6/1")
+
+        # 3. Delta cap breach ($120 baseline -> $149 cumulative => $29 delta > $28 cap, even though $149 << $500 pool!)
+        sim_t3 = [3000.0]
+
+        def _sim_sleep3(dt: float) -> None:
+            sim_t3[0] += float(dt)
+
+        class _NeverDonePopen:
+            def __init__(self) -> None:
+                self.killed = False
+
+            def poll(self) -> int | None:
+                return None
+
+            def terminate(self) -> None:
+                self.killed = True
+
+            def kill(self) -> None:
+                self.killed = True
+
+            def wait(self, timeout: float | None = None) -> int:
+                return -15
+
+        p_delta = _NeverDonePopen()
+        delta_seq = iter([Fraction(120, 1), Fraction(149, 1)])
+        with self.assertRaises(smd.StagingError) as e_delta:
+            lmf.validate_and_stage_ft_meta_launch(
+                config_path=Path("experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_lora_muse_glimmer_30b.yaml"),
+                max_budget_usd=Fraction(28, 1),
+                live=True,
+                confirm_live_spend=True,
+                which_fn=lambda _: "/mock/bin/halo",
+                popen_factory=lambda *a, **k: p_delta,
+                clock_mono_fn=lambda: sim_t3[0],
+                sleep_fn=_sim_sleep3,
+                budget_spend_probe_fn=lambda: next(delta_seq, Fraction(149, 1)),
+            )
+        self.assertEqual(e_delta.exception.code, "ERR_HALO_BUDGET_CAP_EXCEEDED")
+        self.assertTrue(p_delta.killed)
+
+        # 4. Pool cap breach: pre-launch $495 + $7.20 > $500 pool fails closed BEFORE launch;
+        #    and in-flight $492 baseline -> $501 cumulative ($9 delta <= $28 cap, but $501 > $500 pool) kills cleanly!
+        with self.assertRaises(smd.StagingError) as e_pool_pre:
+            lmf.validate_and_stage_ft_meta_launch(
+                config_path=Path("experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_lora_muse_glimmer_30b.yaml"),
+                max_budget_usd=Fraction(28, 1),
+                live=True,
+                confirm_live_spend=True,
+                which_fn=lambda _: "/mock/bin/halo",
+                budget_spend_probe_fn=lambda: Fraction(495, 1),
+            )
+        self.assertEqual(e_pool_pre.exception.code, "ERR_HALO_POOL_BUDGET_EXCEEDED")
+
+        sim_t4 = [4000.0]
+
+        def _sim_sleep4(dt: float) -> None:
+            sim_t4[0] += float(dt)
+
+        p_pool = _NeverDonePopen()
+        pool_seq = iter([Fraction(492, 1), Fraction(501, 1)])
+        with self.assertRaises(smd.StagingError) as e_pool_live:
+            lmf.validate_and_stage_ft_meta_launch(
+                config_path=Path("experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_lora_muse_glimmer_30b.yaml"),
+                max_budget_usd=Fraction(28, 1),
+                live=True,
+                confirm_live_spend=True,
+                which_fn=lambda _: "/mock/bin/halo",
+                popen_factory=lambda *a, **k: p_pool,
+                clock_mono_fn=lambda: sim_t4[0],
+                sleep_fn=_sim_sleep4,
+                budget_spend_probe_fn=lambda: next(pool_seq, Fraction(501, 1)),
+            )
+        self.assertEqual(e_pool_live.exception.code, "ERR_HALO_POOL_BUDGET_EXCEEDED")
+        self.assertTrue(p_pool.killed)
+
+        # 5. 3rd consecutive probe error kills REAL OS process group via killpg (child + grandchild reaped)
+        with tempfile.TemporaryDirectory(prefix="orthtriad_r6_3strike_") as tmp:
+            tmp_p = Path(tmp)
+            gc_pid_file = tmp_p / "gc3.pid"
+            real_p: list[subprocess.Popen[bytes]] = []
+            sim_t5 = [5000.0]
+
+            def _sim_sleep5(dt: float) -> None:
+                sim_t5[0] += float(dt)
+
+            def _popen_pg(cmd: list[str], **kwargs: object) -> subprocess.Popen[bytes]:
+                self.assertTrue(kwargs.get("start_new_session"))
+                code = (
+                    "import pathlib, subprocess, sys, time; "
+                    "gp = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)']); "
+                    f"pathlib.Path({str(gc_pid_file)!r}).write_text(str(gp.pid)); "
+                    "time.sleep(60)"
+                )
+                p = subprocess.Popen([sys.executable, "-B", "-c", code], start_new_session=True)
+                real_p.append(p)
+                deadline = time.monotonic() + 2.0
+                while not gc_pid_file.is_file() and time.monotonic() < deadline:
+                    time.sleep(0.02)
+                return p
+
+            err3_n = {"n": 0}
+
+            def _probe_3strikes() -> Fraction:
+                err3_n["n"] += 1
+                if err3_n["n"] == 1:
+                    return Fraction(50, 1)
+                raise RuntimeError(f"outage #{err3_n['n'] - 1}")
+
+            with self.assertRaises(smd.StagingError) as e_3s:
+                lmf.validate_and_stage_ft_meta_launch(
+                    config_path=Path("experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_lora_muse_glimmer_30b.yaml"),
+                    max_budget_usd=Fraction(28, 1),
+                    live=True,
+                    confirm_live_spend=True,
+                    which_fn=lambda _: "/mock/bin/halo",
+                    popen_factory=_popen_pg,
+                    clock_mono_fn=lambda: sim_t5[0],
+                    sleep_fn=_sim_sleep5,
+                    budget_spend_probe_fn=_probe_3strikes,
+                )
+            self.assertEqual(e_3s.exception.code, "ERR_BUDGET_PROBE_FAILED")
+            self.assertEqual(err3_n["n"], 4)  # 1 pre + 3 strikes at 30s/60s/90s
+            self.assertEqual(len(real_p), 1)
+            self.assertIsNotNone(real_p[0].poll())
+            if gc_pid_file.is_file():
+                gc_pid = int(gc_pid_file.read_text(encoding="utf-8").strip())
+                dead = False
+                for _ in range(30):
+                    try:
+                        os.kill(gc_pid, 0)
+                        time.sleep(0.02)
+                    except ProcessLookupError:
+                        dead = True
+                        break
+                self.assertTrue(dead, f"grandchild pid={gc_pid} survived 3-strike killpg")
+
+            # 6. Key resolution: Meta env / WHITECIRCLE_API_KEY / temp Meta key file NEVER read chabi/halo.txt!
+            c_meta_env, src_meta_env = lmf._build_live_halo_credit_client(
+                env_map={"META_API_KEY": "meta-synthetic-test-key-0001", "WHITECIRCLE_API_KEY": "wc-other-key-0002"},
+            )
+            self.assertEqual(src_meta_env, "env:META_API_KEY")
+            self.assertEqual(c_meta_env.key_source, "env:META_API_KEY")
+            self.assertEqual(c_meta_env._api_key, "meta-synthetic-test-key-0001")
+            self.assertNotIn("halo.txt", c_meta_env.key_source)
+
+            c_wc_env, src_wc_env = lmf._build_live_halo_credit_client(
+                env_map={"WHITECIRCLE_API_KEY": "wceu-synthetic-test-key-0003"},
+            )
+            self.assertEqual(src_wc_env, "env:WHITECIRCLE_API_KEY")
+            self.assertEqual(c_wc_env.key_source, "env:WHITECIRCLE_API_KEY")
+            self.assertEqual(c_wc_env._api_key, "wceu-synthetic-test-key-0003")
+            self.assertEqual(c_wc_env.region, "eu")
+
+            fake_meta_file = tmp_p / "meta_synthetic.txt"
+            fake_meta_file.write_text("meta-synthetic-file-key-0004\n", encoding="utf-8")
+            os.chmod(fake_meta_file, 0o600)
+            c_meta_file, src_meta_file = lmf._build_live_halo_credit_client(
+                env_map={},
+                meta_key_path=fake_meta_file,
+                allow_meta_key_file=True,
+            )
+            self.assertEqual(src_meta_file, "meta_synthetic.txt")
+            self.assertEqual(c_meta_file._api_key, "meta-synthetic-file-key-0004")
+            self.assertNotIn("halo.txt", c_meta_file.key_source)
+
+            # Without any key env or allow_meta_key_file, fails closed instead of reading chabi/halo.txt!
+            with self.assertRaises(smd.StagingError) as e_nokey:
+                lmf._build_live_halo_credit_client(env_map={}, allow_meta_key_file=False)
+            self.assertEqual(e_nokey.exception.code, "ERR_BUDGET_PROBE_FAILED")
 
 
 if __name__ == "__main__":
