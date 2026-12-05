@@ -27,6 +27,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -36,6 +37,7 @@ from typing import Any, Callable, Mapping
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS_DIR = REPO_ROOT / "scripts"
 SIBLING_WC_OPTI_SRC = REPO_ROOT.parent / "wc-opti" / "src"
+HALO_CLIENT_DIR = REPO_ROOT.parent / "expedition" / "tools"
 for _p in (SCRIPTS_DIR, SIBLING_WC_OPTI_SRC):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
@@ -82,6 +84,8 @@ METHOD_EST_USD_Q: dict[str, Fraction] = {
 DEFAULT_META_HOURLY_USD_Q = Fraction(227, 50)  # $4.54/hr verified 1x H200 rate for wall-clock budget watchdog
 DEFAULT_LIVE_TIMEOUT_SEC = 10800               # 3h hard subprocess wall-clock cap
 DEFAULT_WATCHDOG_POLL_SEC = 0.25
+DEFAULT_MAX_CONSECUTIVE_PROBE_ERRORS = 1
+ALLOWED_SPEND_PROBE_MODES: frozenset[str] = frozenset({"auto", "halo_credit_summary", "wall_clock_only"})
 
 
 def _parse_exact_usd(raw: str) -> Fraction:
@@ -149,24 +153,76 @@ def extract_yaml_chat_template(yaml_text: str) -> str | None:
     return val or None
 
 
+def _split_yaml_inline_comment(raw_line: str) -> tuple[str, str]:
+    """R5 P2-5: Split YAML inline `# comment` ONLY outside single/double quotes (YAML 1.2 s6.6)."""
+    in_single = False
+    in_double = False
+    i = 0
+    n = len(raw_line)
+    while i < n:
+        ch = raw_line[i]
+        if in_single:
+            if ch == "'":
+                if i + 1 < n and raw_line[i + 1] == "'":
+                    i += 2
+                    continue
+                in_single = False
+        elif in_double:
+            if ch == "\\" and i + 1 < n:
+                i += 2
+                continue
+            if ch == '"':
+                in_double = False
+        else:
+            if ch == "'":
+                in_single = True
+            elif ch == '"':
+                in_double = True
+            elif ch == "#" and (i == 0 or raw_line[i - 1] in (" ", "\t")):
+                return raw_line[:i], raw_line[i:]
+        i += 1
+    return raw_line, ""
+
+
+def _unquote_yaml_scalar(raw_val: str) -> str:
+    s = raw_val.strip()
+    if len(s) >= 2 and s[0] == "'" and s[-1] == "'":
+        return s[1:-1].replace("''", "'")
+    if len(s) >= 2 and s[0] == '"' and s[-1] == '"':
+        return s[1:-1].replace('\\"', '"').replace("\\\\", "\\")
+    return s
+
+
+def _format_yaml_path_scalar(path_str: str) -> str:
+    if any(ch in path_str for ch in ("#", " ", "\t", "'", '"')):
+        escaped = path_str.replace("\\", "\\\\").replace('"', '\\"')
+        return f'"{escaped}"'
+    return path_str
+
+
 def resolve_recipe_output_dir(yaml_text: str, repo_root: Path = REPO_ROOT) -> tuple[str | None, Path | None]:
-    """Resolve YAML `output_dir` to a canonical absolute path confined inside `repo_root` (no `..` escape)."""
-    m = _OUTPUT_DIR_LINE_RE.search(yaml_text)
-    if m is None:
-        return None, None
-    raw_out = m.group(2).strip("'\"")
-    p = Path(raw_out)
-    require_ok(".." not in p.parts, "ERR_YAML_OUTPUT_DIR_ESCAPE", f"output_dir traversal rejected: {raw_out!r}")
-    if p.is_absolute():
-        return raw_out, p.resolve()
-    root_resolved = repo_root.resolve()
-    abs_out = (root_resolved / p).resolve()
-    require_ok(
-        abs_out.is_relative_to(root_resolved),
-        "ERR_YAML_OUTPUT_DIR_ESCAPE",
-        f"relative output_dir escaped repo root: {raw_out!r}",
-    )
-    return raw_out, abs_out
+    """Resolve YAML `output_dir` to a canonical absolute path confined inside `repo_root` (no `..` escape, quote-aware)."""
+    for raw_line in yaml_text.splitlines():
+        code_part, _ = _split_yaml_inline_comment(raw_line)
+        m = re.match(r"^\s*output_dir\s*:\s*(.+?)\s*$", code_part)
+        if m is None:
+            continue
+        raw_out = _unquote_yaml_scalar(m.group(1))
+        if not raw_out:
+            return None, None
+        p = Path(raw_out)
+        require_ok(".." not in p.parts, "ERR_YAML_OUTPUT_DIR_ESCAPE", f"output_dir traversal rejected: {raw_out!r}")
+        if p.is_absolute():
+            return raw_out, p.resolve()
+        root_resolved = repo_root.resolve()
+        abs_out = (root_resolved / p).resolve()
+        require_ok(
+            abs_out.is_relative_to(root_resolved),
+            "ERR_YAML_OUTPUT_DIR_ESCAPE",
+            f"relative output_dir escaped repo root: {raw_out!r}",
+        )
+        return raw_out, abs_out
+    return None, None
 
 
 def materialize_resolved_recipe_yaml(
@@ -175,23 +231,23 @@ def materialize_resolved_recipe_yaml(
     resolved_datasets: Mapping[str, Path],
     resolved_output_dir: Path | None = None,
 ) -> str:
-    """P1-1: Rewrite dataset/eval_dataset/output_dir to canonical absolute paths immune to `halo/cli.py` `os.chdir(root)`."""
+    """P1-1 + R5 P2-5: Quote-aware rewrite of dataset/eval_dataset/output_dir to canonical absolute paths + post-checks."""
     out_lines: list[str] = []
     in_dataset_list = False
     for raw_line in yaml_text.splitlines():
-        code_part, sep, comment_part = raw_line.partition("#")
-        comment_suffix = f" #{comment_part}" if sep else ""
+        code_part, comment_part = _split_yaml_inline_comment(raw_line)
+        comment_suffix = f" {comment_part}" if comment_part else ""
         stripped = code_part.rstrip()
 
         if not stripped.strip():
             out_lines.append(raw_line)
             continue
 
-        m_inline = re.match(r"^(\s*(?:dataset|eval_dataset)\s*:\s*)(\S+)\s*$", stripped)
+        m_inline = re.match(r"^(\s*(?:dataset|eval_dataset)\s*:\s*)(.+?)\s*$", stripped)
         if m_inline is not None:
-            raw_tok = m_inline.group(2).strip("'\"")
+            raw_tok = _unquote_yaml_scalar(m_inline.group(2))
             require_ok(raw_tok in resolved_datasets, "ERR_YAML_DATASET_UNRESOLVED", f"unresolved dataset path {raw_tok!r}")
-            abs_ds = str(resolved_datasets[raw_tok].resolve())
+            abs_ds = _format_yaml_path_scalar(str(resolved_datasets[raw_tok].resolve()))
             out_lines.append(f"{m_inline.group(1)}{abs_ds}{comment_suffix}")
             in_dataset_list = False
             continue
@@ -202,19 +258,20 @@ def materialize_resolved_recipe_yaml(
             continue
 
         if in_dataset_list:
-            m_item = re.match(r"^(\s*-\s*)(\S+)\s*$", stripped)
+            m_item = re.match(r"^(\s*-\s*)(.+?)\s*$", stripped)
             if m_item is not None:
-                raw_tok = m_item.group(2).strip("'\"")
+                raw_tok = _unquote_yaml_scalar(m_item.group(2))
                 require_ok(raw_tok in resolved_datasets, "ERR_YAML_DATASET_UNRESOLVED", f"unresolved dataset path {raw_tok!r}")
-                abs_ds = str(resolved_datasets[raw_tok].resolve())
+                abs_ds = _format_yaml_path_scalar(str(resolved_datasets[raw_tok].resolve()))
                 out_lines.append(f"{m_item.group(1)}{abs_ds}{comment_suffix}")
                 continue
             in_dataset_list = False
 
         if resolved_output_dir is not None:
-            m_out = re.match(r"^(\s*output_dir\s*:\s*)(\S+)\s*$", stripped)
+            m_out = re.match(r"^(\s*output_dir\s*:\s*)(.+?)\s*$", stripped)
             if m_out is not None:
-                out_lines.append(f"{m_out.group(1)}{resolved_output_dir.resolve()}{comment_suffix}")
+                abs_out_str = _format_yaml_path_scalar(str(resolved_output_dir.resolve()))
+                out_lines.append(f"{m_out.group(1)}{abs_out_str}{comment_suffix}")
                 continue
 
         out_lines.append(raw_line)
@@ -226,6 +283,15 @@ def materialize_resolved_recipe_yaml(
         "ERR_STAGED_YAML_RELATIVE_PATH",
         "materialized staged YAML still contains relative or missing dataset paths",
     )
+    if resolved_output_dir is not None:
+        staged_raw_out, staged_abs_out = resolve_recipe_output_dir(staged, REPO_ROOT)
+        require_ok(
+            staged_raw_out is not None
+            and Path(staged_raw_out).is_absolute()
+            and staged_abs_out == resolved_output_dir.resolve(),
+            "ERR_STAGED_YAML_RELATIVE_OUTPUT_DIR",
+            f"materialized staged YAML output_dir missing or not canonical absolute: {staged_raw_out!r}",
+        )
     return staged
 
 
@@ -370,6 +436,108 @@ def _resolve_effective_budget(
     return (env_cap if env_cap < max_budget_usd else max_budget_usd), _fmt_usd(env_cap)
 
 
+def make_halo_credit_spend_probe(
+    client: Any,
+    *,
+    budget_usd: Fraction,
+) -> Callable[[], Fraction]:
+    """R5 P2-1: Build an exact-Q fail-closed USD spend probe backed by `HaloClient.credit_summary`."""
+    require_ok(hasattr(client, "credit_summary"), "ERR_BUDGET_PROBE_FAILED", "client must expose credit_summary()")
+
+    def _probe() -> Fraction:
+        status, summary, _ = client.credit_summary(budget_usd=float(budget_usd))
+        require_ok(
+            int(status) == 200 and isinstance(summary, Mapping) and "spent_micros" in summary,
+            "ERR_BUDGET_PROBE_FAILED",
+            f"HaloClient.credit_summary returned non-200 or malformed payload (status={status})",
+        )
+        spent_micros = int(summary["spent_micros"])
+        require_ok(spent_micros >= 0, "ERR_BUDGET_PROBE_FAILED", f"negative spent_micros={spent_micros}")
+        return Fraction(spent_micros, 1_000_000)
+
+    return _probe
+
+
+def _load_live_halo_credit_spend_probe(
+    *,
+    budget_usd: Fraction,
+    env_map: Mapping[str, str],
+    environment_id: str = "meta-dec9-ft",
+) -> Callable[[], Fraction]:
+    """R5 P2-1: Wire real `HaloClient.credit_summary` spend probe in live mode (in-memory env key only, 0 file reads)."""
+    api_key = env_map.get("WHITECIRCLE_API_KEY", "").strip()
+    require_ok(
+        bool(api_key),
+        "ERR_BUDGET_PROBE_FAILED",
+        "WHITECIRCLE_API_KEY required in env for halo_credit_summary spend probe mode",
+    )
+    if HALO_CLIENT_DIR.is_dir() and str(HALO_CLIENT_DIR) not in sys.path:
+        sys.path.insert(0, str(HALO_CLIENT_DIR))
+    try:
+        import halo_client as hc  # type: ignore[import-not-found]
+    except Exception as exc:
+        raise StagingError("ERR_BUDGET_PROBE_FAILED", f"halo_client import failed: {type(exc).__name__}") from exc
+    client = hc.HaloClient(key_file=None, environment_id=environment_id)
+    return make_halo_credit_spend_probe(client, budget_usd=budget_usd)
+
+
+def _terminate_and_reap_process_group(proc: Any, *, grace_timeout_s: float = 5.0) -> None:
+    """R5 P1-5 + P2-3: Unconditionally terminate/kill child process group (incl. dataloader grandchildren) and wait()."""
+    try:
+        if proc.poll() is not None:
+            return
+    except Exception:
+        return
+    pid = getattr(proc, "pid", None)
+    pgid: int | None = None
+    if isinstance(pid, int) and pid > 0 and hasattr(os, "killpg") and hasattr(os, "getpgid"):
+        try:
+            cand_pgid = os.getpgid(pid)
+            if cand_pgid == pid:
+                pgid = cand_pgid
+        except OSError:
+            pgid = None
+    try:
+        if pgid is not None:
+            try:
+                os.killpg(pgid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+        else:
+            proc.terminate()
+    except Exception:
+        try:
+            proc.terminate()
+        except Exception:
+            pass
+    try:
+        proc.wait(timeout=grace_timeout_s)
+    except Exception:
+        pass
+    try:
+        still_alive = proc.poll() is None
+    except Exception:
+        still_alive = False
+    if still_alive:
+        try:
+            if pgid is not None:
+                try:
+                    os.killpg(pgid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+            else:
+                proc.kill()
+        except Exception:
+            try:
+                proc.kill()
+            except Exception:
+                pass
+        try:
+            proc.wait(timeout=grace_timeout_s)
+        except Exception:
+            pass
+
+
 def _run_watched_subprocess(
     *,
     cmd: list[str],
@@ -383,60 +551,89 @@ def _run_watched_subprocess(
     sleep_fn: Callable[[float], None] = time.sleep,
     budget_spend_probe_fn: Callable[[], Fraction] | None = None,
     poll_interval_s: float = DEFAULT_WATCHDOG_POLL_SEC,
+    max_consecutive_probe_errors: int = DEFAULT_MAX_CONSECUTIVE_PROBE_ERRORS,
+    spend_probe_mode: str = "wall_clock_only",
 ) -> tuple[int, dict[str, Any]]:
-    """P1-3: Active in-flight wall-clock & USD spend watchdog terminating child immediately on cap breach."""
+    """P1-3 + R5 P1-5/P2-3: Active watchdog wrapping ENTIRE Popen lifecycle in airtight try/finally process-group reap."""
+    require_ok(
+        type(max_consecutive_probe_errors) is int and max_consecutive_probe_errors >= 1,
+        "ERR_INVALID_WATCHDOG_CONFIG",
+        "max_consecutive_probe_errors must be positive int",
+    )
     t0 = float(clock_mono_fn())
-    proc = popen_factory(cmd, cwd=cwd, env=env)
+    proc = popen_factory(cmd, cwd=cwd, env=env, start_new_session=True)
     terminated_reason: str | None = None
-    while True:
-        rc = proc.poll()
-        elapsed_s = max(0.0, float(clock_mono_fn()) - t0)
-        elapsed_ms = int(round(elapsed_s * 1000.0))
-        wall_usd_q = Fraction(elapsed_ms, 3_600_000) * hourly_rate_usd_q
-        probed_usd_q = budget_spend_probe_fn() if budget_spend_probe_fn is not None else Fraction(0, 1)
-
-        if rc is not None:
-            if probed_usd_q > effective_budget_usd or wall_usd_q > effective_budget_usd:
-                raise StagingError(
-                    "ERR_HALO_BUDGET_CAP_EXCEEDED",
-                    f"live spend exceeded effective budget cap ${_fmt_usd(effective_budget_usd)}",
-                )
-            return int(rc), {
-                "elapsed_wall_ms": elapsed_ms,
-                "wall_usd_q": f"{wall_usd_q.numerator}/{wall_usd_q.denominator}",
-                "probed_usd_q": f"{probed_usd_q.numerator}/{probed_usd_q.denominator}",
-                "watchdog_terminated": False,
-            }
-
-        if probed_usd_q > effective_budget_usd:
-            terminated_reason = (
-                f"probed spend ${_fmt_usd(probed_usd_q)} exceeded HALO_MAX_BUDGET_USD ${_fmt_usd(effective_budget_usd)}"
-            )
-            err_code = "ERR_HALO_BUDGET_CAP_EXCEEDED"
-        elif wall_usd_q > effective_budget_usd:
-            terminated_reason = (
-                f"wall-clock spend ${_fmt_usd(wall_usd_q)} exceeded HALO_MAX_BUDGET_USD ${_fmt_usd(effective_budget_usd)}"
-            )
-            err_code = "ERR_HALO_BUDGET_CAP_EXCEEDED"
-        elif elapsed_s >= float(timeout_s):
-            terminated_reason = f"halo launch timed out after {timeout_s}s"
-            err_code = "ERR_HALO_LAUNCH_TIMEOUT"
-        else:
-            err_code = ""
-
-        if terminated_reason is not None:
-            try:
-                proc.terminate()
+    consecutive_probe_errors = 0
+    total_probe_errors = 0
+    last_probed_usd_q = Fraction(0, 1)
+    try:
+        while True:
+            rc = proc.poll()
+            elapsed_s = max(0.0, float(clock_mono_fn()) - t0)
+            elapsed_ms = int(round(elapsed_s * 1000.0))
+            wall_usd_q = Fraction(elapsed_ms, 3_600_000) * hourly_rate_usd_q
+            if budget_spend_probe_fn is not None:
                 try:
-                    proc.wait(timeout=5)
-                except Exception:
-                    proc.kill()
-                    proc.wait(timeout=5)
-            except Exception:
-                pass
-            raise StagingError(err_code, terminated_reason)
+                    probed_usd_q = budget_spend_probe_fn()
+                    require_ok(
+                        isinstance(probed_usd_q, Fraction) and probed_usd_q >= 0,
+                        "ERR_BUDGET_PROBE_FAILED",
+                        f"spend probe returned invalid value {probed_usd_q!r}",
+                    )
+                    last_probed_usd_q = probed_usd_q
+                    consecutive_probe_errors = 0
+                except Exception as exc:
+                    consecutive_probe_errors += 1
+                    total_probe_errors += 1
+                    if consecutive_probe_errors >= max_consecutive_probe_errors:
+                        _terminate_and_reap_process_group(proc)
+                        raise StagingError(
+                            "ERR_BUDGET_PROBE_FAILED",
+                            f"watchdog terminated halo launch after {consecutive_probe_errors} consecutive spend-probe failure(s): {type(exc).__name__}: {exc}",
+                        ) from exc
+                    probed_usd_q = last_probed_usd_q
+            else:
+                probed_usd_q = Fraction(0, 1)
 
-        sleep_fn(poll_interval_s)
+            if rc is not None:
+                if probed_usd_q > effective_budget_usd or wall_usd_q > effective_budget_usd:
+                    raise StagingError(
+                        "ERR_HALO_BUDGET_CAP_EXCEEDED",
+                        f"live spend exceeded effective budget cap ${_fmt_usd(effective_budget_usd)}",
+                    )
+                return int(rc), {
+                    "elapsed_wall_ms": elapsed_ms,
+                    "wall_usd_q": f"{wall_usd_q.numerator}/{wall_usd_q.denominator}",
+                    "probed_usd_q": f"{probed_usd_q.numerator}/{probed_usd_q.denominator}",
+                    "probe_errors": total_probe_errors,
+                    "spend_probe_mode": spend_probe_mode,
+                    "process_group_isolated": True,
+                    "watchdog_terminated": False,
+                }
+
+            if probed_usd_q > effective_budget_usd:
+                terminated_reason = (
+                    f"probed spend ${_fmt_usd(probed_usd_q)} exceeded HALO_MAX_BUDGET_USD ${_fmt_usd(effective_budget_usd)}"
+                )
+                err_code = "ERR_HALO_BUDGET_CAP_EXCEEDED"
+            elif wall_usd_q > effective_budget_usd:
+                terminated_reason = (
+                    f"wall-clock spend ${_fmt_usd(wall_usd_q)} exceeded HALO_MAX_BUDGET_USD ${_fmt_usd(effective_budget_usd)}"
+                )
+                err_code = "ERR_HALO_BUDGET_CAP_EXCEEDED"
+            elif elapsed_s >= float(timeout_s):
+                terminated_reason = f"halo launch timed out after {timeout_s}s"
+                err_code = "ERR_HALO_LAUNCH_TIMEOUT"
+            else:
+                err_code = ""
+
+            if terminated_reason is not None:
+                _terminate_and_reap_process_group(proc)
+                raise StagingError(err_code, terminated_reason)
+
+            sleep_fn(poll_interval_s)
+    finally:
+        _terminate_and_reap_process_group(proc)
 
 
 def validate_and_stage_ft_meta_launch(
@@ -457,8 +654,15 @@ def validate_and_stage_ft_meta_launch(
     clock_mono_fn: Callable[[], float] = time.monotonic,
     sleep_fn: Callable[[float], None] = time.sleep,
     budget_spend_probe_fn: Callable[[], Fraction] | None = None,
+    spend_probe_mode: str = "auto",
+    max_consecutive_probe_errors: int = DEFAULT_MAX_CONSECUTIVE_PROBE_ERRORS,
 ) -> dict[str, Any]:
     env_src = env_override if env_override is not None else os.environ
+    require_ok(
+        spend_probe_mode in ALLOWED_SPEND_PROBE_MODES,
+        "ERR_INVALID_SPEND_PROBE_MODE",
+        f"spend_probe_mode must be one of {sorted(ALLOWED_SPEND_PROBE_MODES)}",
+    )
     effective_budget_usd, env_budget_str = _resolve_effective_budget(
         max_budget_usd=max_budget_usd,
         env_map=env_src,
@@ -466,6 +670,23 @@ def validate_and_stage_ft_meta_launch(
     require_ok(type(timeout_s) is int and 1 <= timeout_s <= 28800, "ERR_INVALID_TIMEOUT", "timeout_s must be in [1, 28800]")
     require_ok(hourly_rate_usd_q > 0, "ERR_INVALID_BUDGET", "hourly_rate_usd_q must be > 0")
     secret_check = check_secret_metadata_only(key_path)
+
+    # R5 P2-1: Resolve live spend probe honestly (wire HaloClient.credit_summary when configured, or disclose wall_clock_only).
+    eff_probe_fn = budget_spend_probe_fn
+    if not live:
+        resolved_probe_mode = "dry_run_disabled"
+    elif eff_probe_fn is not None:
+        resolved_probe_mode = "injected_spend_probe"
+    elif spend_probe_mode == "halo_credit_summary" or (
+        spend_probe_mode == "auto" and bool(env_src.get("WHITECIRCLE_API_KEY", "").strip())
+    ):
+        eff_probe_fn = _load_live_halo_credit_spend_probe(
+            budget_usd=effective_budget_usd,
+            env_map=env_src,
+        )
+        resolved_probe_mode = "halo_credit_summary"
+    else:
+        resolved_probe_mode = "wall_clock_only"
 
     cfg_abs = (config_path if config_path.is_absolute() else (REPO_ROOT / config_path)).resolve()
     raw_yaml, yaml_sha, yaml_bytes = read_and_hash_regular_file(cfg_abs)
@@ -487,7 +708,23 @@ def validate_and_stage_ft_meta_launch(
 
     # P1-3: Enforce effective budget cap (min of --max-budget-usd and HALO_MAX_BUDGET_USD) BEFORE launch!
     est_recipe_usd = METHOD_EST_USD_Q[halo_method]
-    pre_spend_usd = budget_spend_probe_fn() if budget_spend_probe_fn is not None else Fraction(0, 1)
+    if eff_probe_fn is not None:
+        try:
+            pre_spend_usd = eff_probe_fn()
+            require_ok(
+                isinstance(pre_spend_usd, Fraction) and pre_spend_usd >= 0,
+                "ERR_BUDGET_PROBE_FAILED",
+                f"pre-launch spend probe returned invalid value {pre_spend_usd!r}",
+            )
+        except StagingError:
+            raise
+        except Exception as exc:
+            raise StagingError(
+                "ERR_BUDGET_PROBE_FAILED",
+                f"pre-launch spend probe failed fail-closed: {type(exc).__name__}: {exc}",
+            ) from exc
+    else:
+        pre_spend_usd = Fraction(0, 1)
     require_ok(
         pre_spend_usd >= 0 and pre_spend_usd + est_recipe_usd <= effective_budget_usd,
         "ERR_RECIPE_EXCEEDS_BUDGET_CAP",
@@ -617,7 +854,9 @@ def validate_and_stage_ft_meta_launch(
                     popen_factory=popen_factory if popen_factory is not None else subprocess.Popen,
                     clock_mono_fn=clock_mono_fn,
                     sleep_fn=sleep_fn,
-                    budget_spend_probe_fn=budget_spend_probe_fn,
+                    budget_spend_probe_fn=eff_probe_fn,
+                    max_consecutive_probe_errors=max_consecutive_probe_errors,
+                    spend_probe_mode=resolved_probe_mode,
                 )
         subprocess_invoked = True
         require_ok(
@@ -658,6 +897,7 @@ def validate_and_stage_ft_meta_launch(
             "real_dataset_preflight": dataset_preflight,
         },
         "halo_cli_on_local_path": halo_bin is not None,
+        "spend_probe_mode": resolved_probe_mode,
         "subprocess_invoked": subprocess_invoked,
         "subprocess_returncode": subprocess_returncode,
         "watchdog_telemetry": watchdog_telemetry,
@@ -686,6 +926,13 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--halo-root", type=Path, default=None, help="Optional HALO checkout --root path forwarded to `halo launch`.")
     parser.add_argument("--timeout-s", type=int, default=DEFAULT_LIVE_TIMEOUT_SEC, help="Hard live subprocess timeout in seconds.")
+    parser.add_argument(
+        "--spend-probe-mode",
+        type=str,
+        default="auto",
+        choices=sorted(ALLOWED_SPEND_PROBE_MODES),
+        help="Live spend probe mode: auto (HaloClient.credit_summary if WHITECIRCLE_API_KEY set, else wall_clock_only), halo_credit_summary, or wall_clock_only.",
+    )
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--dry-run", action="store_true", default=True, help="Zero-spend pre-flight validation (default).")
     mode.add_argument("--live", action="store_true", help="Live execution (requires --confirm-live-spend + halo CLI).")
@@ -701,6 +948,7 @@ def main(argv: list[str] | None = None) -> int:
             method_override=args.method,
             halo_root=args.halo_root,
             timeout_s=args.timeout_s,
+            spend_probe_mode=args.spend_probe_mode,
         )
     except StagingError as exc:
         sys.stdout.write(json.dumps({"overall_pass": False, "error_code": exc.code, "error_message": exc.message}, sort_keys=True) + "\n")

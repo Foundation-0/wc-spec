@@ -419,6 +419,196 @@ class TestOrthTriadOracleLock(unittest.TestCase):
         self.assertEqual(e_wd.exception.code, "ERR_HALO_BUDGET_CAP_EXCEEDED")
         self.assertTrue(fake_mp.terminated)
 
+    def test_r5_p1_5_p2_1_p2_3_p2_5_try_finally_child_reap_credit_probe_pgid_and_yaml_quotes(self) -> None:
+        from fractions import Fraction
+        import os
+        import subprocess
+        import tempfile
+        import time
+
+        scripts_dir = REPO_ROOT / "scripts"
+        if str(scripts_dir) not in sys.path:
+            sys.path.insert(0, str(scripts_dir))
+        import launch_meta_ft_orthtriad as lmf  # noqa: E402
+        import stage_meta_dec9_dryrun as smd  # noqa: E402
+
+        # 1. R5 P1-5 + P2-3: Real OS Popen child + grandchild MUST be terminated & reaped (poll() is not None)
+        #    when budget_spend_probe_fn() raises RuntimeError!
+        with tempfile.TemporaryDirectory(prefix="orthtriad_r5_reap_") as tmp:
+            tmp_p = Path(tmp)
+            gc_pid_file = tmp_p / "gc.pid"
+            spawned: list[subprocess.Popen[bytes]] = []
+
+            def _real_popen_factory(cmd: list[str], **kwargs: object) -> subprocess.Popen[bytes]:
+                self.assertTrue(kwargs.get("start_new_session"))
+                child_code = (
+                    "import pathlib, subprocess, sys, time; "
+                    f"gp = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)']); "
+                    f"pathlib.Path({str(gc_pid_file)!r}).write_text(str(gp.pid)); "
+                    "time.sleep(60)"
+                )
+                p = subprocess.Popen(
+                    [sys.executable, "-B", "-c", child_code],
+                    start_new_session=True,
+                )
+                spawned.append(p)
+                deadline = time.monotonic() + 2.0
+                while not gc_pid_file.is_file() and time.monotonic() < deadline:
+                    time.sleep(0.02)
+                return p
+
+            probe_calls = {"n": 0}
+
+            def _raising_inflight_probe() -> Fraction:
+                probe_calls["n"] += 1
+                if probe_calls["n"] == 1:
+                    return Fraction(0, 1)  # pre-launch check passes
+                raise RuntimeError("simulated transient network reset inside spend probe")
+
+            with self.assertRaises(smd.StagingError) as e_probe:
+                lmf.validate_and_stage_ft_meta_launch(
+                    config_path=Path("experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_lora_muse_glimmer_30b.yaml"),
+                    max_budget_usd=Fraction(28, 1),
+                    live=True,
+                    confirm_live_spend=True,
+                    which_fn=lambda _: "/mock/bin/halo",
+                    popen_factory=_real_popen_factory,
+                    clock_mono_fn=lambda: 100.0,
+                    sleep_fn=lambda _: None,
+                    budget_spend_probe_fn=_raising_inflight_probe,
+                )
+            self.assertEqual(e_probe.exception.code, "ERR_BUDGET_PROBE_FAILED")
+            self.assertEqual(len(spawned), 1)
+            self.assertIsNotNone(spawned[0].poll(), "paid child process was orphaned on budget_spend_probe_fn RuntimeError!")
+            if gc_pid_file.is_file():
+                gc_pid = int(gc_pid_file.read_text(encoding="utf-8").strip())
+                dead = False
+                for _ in range(30):
+                    try:
+                        os.kill(gc_pid, 0)
+                        time.sleep(0.02)
+                    except ProcessLookupError:
+                        dead = True
+                        break
+                self.assertTrue(dead, f"grandchild pid={gc_pid} survived process-group teardown")
+
+            # Also verify unexpected non-probe exception (e.g. sleep_fn raises KeyboardInterrupt/RuntimeError)
+            # STILL reaps the child unconditionally via `finally:`!
+            spawned2: list[subprocess.Popen[bytes]] = []
+
+            def _real_popen_simple(cmd: list[str], **kwargs: object) -> subprocess.Popen[bytes]:
+                p = subprocess.Popen(
+                    [sys.executable, "-B", "-c", "import time; time.sleep(60)"],
+                    start_new_session=True,
+                )
+                spawned2.append(p)
+                return p
+
+            with self.assertRaises(RuntimeError):
+                lmf._run_watched_subprocess(
+                    cmd=["/mock/bin/halo", "launch", "sft", "/tmp/x.yaml"],
+                    cwd=str(REPO_ROOT),
+                    env=dict(os.environ),
+                    timeout_s=60,
+                    effective_budget_usd=Fraction(28, 1),
+                    hourly_rate_usd_q=Fraction(227, 50),
+                    popen_factory=_real_popen_simple,
+                    clock_mono_fn=lambda: 100.0,
+                    sleep_fn=lambda _: (_ for _ in ()).throw(RuntimeError("unexpected watchdog loop fault")),
+                )
+            self.assertEqual(len(spawned2), 1)
+            self.assertIsNotNone(spawned2[0].poll(), "child process was orphaned when watchdog loop raised RuntimeError!")
+
+        # 2. R5 P2-1: make_halo_credit_spend_probe wires exact-micros HaloClient.credit_summary fail-closed,
+        #    and wall_clock_only mode is honestly disclosed when no API key/probe is configured.
+        class _FakeHaloCreditClient:
+            def __init__(self, seq: list[tuple[int, dict]]) -> None:
+                self.seq = list(seq)
+                self.idx = 0
+
+            def credit_summary(self, *, budget_usd: float = 28.0) -> tuple[int, dict, float]:
+                item = self.seq[min(self.idx, len(self.seq) - 1)]
+                self.idx += 1
+                return item[0], item[1], 1.5
+
+        hc_ok = _FakeHaloCreditClient([(200, {"spent_micros": 12_500_000}), (200, {"spent_micros": 29_000_000})])
+        probe_fn = lmf.make_halo_credit_spend_probe(hc_ok, budget_usd=Fraction(28, 1))
+        self.assertEqual(probe_fn(), Fraction(25, 2))
+        self.assertEqual(probe_fn(), Fraction(29, 1))
+
+        hc_err = _FakeHaloCreditClient([(503, {"error": "unavailable"})])
+        with self.assertRaises(smd.StagingError) as e_hc:
+            lmf.make_halo_credit_spend_probe(hc_err, budget_usd=Fraction(28, 1))()
+        self.assertEqual(e_hc.exception.code, "ERR_BUDGET_PROBE_FAILED")
+
+        class _QuickDonePopen:
+            def poll(self) -> int:
+                return 0
+
+        res_wc_only = lmf.validate_and_stage_ft_meta_launch(
+            config_path=Path("experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_lora_muse_glimmer_30b.yaml"),
+            max_budget_usd=Fraction(28, 1),
+            live=True,
+            confirm_live_spend=True,
+            env_override={},
+            spend_probe_mode="auto",
+            which_fn=lambda _: "/mock/bin/halo",
+            popen_factory=lambda *a, **k: _QuickDonePopen(),
+            clock_mono_fn=lambda: 100.0,
+            sleep_fn=lambda _: None,
+        )
+        self.assertEqual(res_wc_only["spend_probe_mode"], "wall_clock_only")
+        self.assertEqual(res_wc_only["watchdog_telemetry"]["spend_probe_mode"], "wall_clock_only")
+        self.assertTrue(res_wc_only["watchdog_telemetry"]["process_group_isolated"])
+
+        # 3. R5 P2-5: Quote-aware YAML `#` handling + post-rewrite output_dir absoluteness assertion!
+        ds_train = (REPO_ROOT / "experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_train.jsonl").resolve()
+        ds_eval = (REPO_ROOT / "experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_eval.jsonl").resolve()
+        quoted_yaml = (
+            'model_name_or_path: meta-models/Muse-Glimmer-30B\n'
+            'run_name: "meta #1 #safe" # real trailing comment\n'
+            'dataset:\n'
+            '- experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_train.jsonl # train comment\n'
+            'eval_dataset:\n'
+            '- experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_eval.jsonl\n'
+            'output_dir: "checkpoints/run#1" # output comment\n'
+        )
+        raw_out, abs_out = lmf.resolve_recipe_output_dir(quoted_yaml, REPO_ROOT)
+        self.assertEqual(raw_out, "checkpoints/run#1")
+        self.assertEqual(abs_out, (REPO_ROOT / "checkpoints/run#1").resolve())
+        staged_quoted = lmf.materialize_resolved_recipe_yaml(
+            quoted_yaml,
+            resolved_datasets={
+                "experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_train.jsonl": ds_train,
+                "experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_eval.jsonl": ds_eval,
+            },
+            resolved_output_dir=abs_out,
+        )
+        self.assertIn('run_name: "meta #1 #safe" # real trailing comment', staged_quoted)
+        staged_raw_out, staged_abs_out = lmf.resolve_recipe_output_dir(staged_quoted, REPO_ROOT)
+        self.assertIsNotNone(staged_raw_out)
+        self.assertTrue(Path(str(staged_raw_out)).is_absolute())
+        self.assertEqual(staged_abs_out, abs_out)
+
+        # Negative P2-5: YAML missing output_dir line when resolved_output_dir is requested fails closed!
+        yaml_no_out = (
+            "model_name_or_path: meta-models/Muse-Glimmer-30B\n"
+            "dataset:\n"
+            "- experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_train.jsonl\n"
+            "eval_dataset:\n"
+            "- experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_eval.jsonl\n"
+        )
+        with self.assertRaises(smd.StagingError) as e_out:
+            lmf.materialize_resolved_recipe_yaml(
+                yaml_no_out,
+                resolved_datasets={
+                    "experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_train.jsonl": ds_train,
+                    "experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_eval.jsonl": ds_eval,
+                },
+                resolved_output_dir=abs_out,
+            )
+        self.assertEqual(e_out.exception.code, "ERR_STAGED_YAML_RELATIVE_OUTPUT_DIR")
+
 
 if __name__ == "__main__":
     unittest.main()
