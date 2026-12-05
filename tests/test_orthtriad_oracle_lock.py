@@ -852,14 +852,16 @@ class TestOrthTriadOracleLock(unittest.TestCase):
                         break
                 self.assertTrue(dead, f"grandchild pid={gc_pid} survived 3-strike killpg")
 
-            # 6. Key resolution: Meta env / WHITECIRCLE_API_KEY / temp Meta key file NEVER read chabi/halo.txt!
-            c_meta_env, src_meta_env = lmf._build_live_halo_credit_client(
-                env_map={"META_API_KEY": "meta-synthetic-test-key-0001", "WHITECIRCLE_API_KEY": "wc-other-key-0002"},
+            # 6. R7 P1-2: Strict secret-domain isolation — ONLY White Circle credentials enter HaloClient;
+            #    META_API_KEY / META_KEY_FILE / chabi/meta.txt NEVER touch HaloClient or us.whitecircle.com!
+            c_both, src_both = lmf._build_live_halo_credit_client(
+                env_map={"META_API_KEY": "LLM|synthetic-meta-secret-0001", "WHITECIRCLE_API_KEY": "wc-synthetic-wc-key-0002"},
             )
-            self.assertEqual(src_meta_env, "env:META_API_KEY")
-            self.assertEqual(c_meta_env.key_source, "env:META_API_KEY")
-            self.assertEqual(c_meta_env._api_key, "meta-synthetic-test-key-0001")
-            self.assertNotIn("halo.txt", c_meta_env.key_source)
+            self.assertEqual(src_both, "env:WHITECIRCLE_API_KEY")
+            self.assertEqual(c_both.key_source, "env:WHITECIRCLE_API_KEY")
+            self.assertEqual(c_both._api_key, "wc-synthetic-wc-key-0002")
+            self.assertEqual(c_both.region, "us")
+            self.assertNotIn("halo.txt", c_both.key_source)
 
             c_wc_env, src_wc_env = lmf._build_live_halo_credit_client(
                 env_map={"WHITECIRCLE_API_KEY": "wceu-synthetic-test-key-0003"},
@@ -869,22 +871,260 @@ class TestOrthTriadOracleLock(unittest.TestCase):
             self.assertEqual(c_wc_env._api_key, "wceu-synthetic-test-key-0003")
             self.assertEqual(c_wc_env.region, "eu")
 
-            fake_meta_file = tmp_p / "meta_synthetic.txt"
-            fake_meta_file.write_text("meta-synthetic-file-key-0004\n", encoding="utf-8")
-            os.chmod(fake_meta_file, 0o600)
-            c_meta_file, src_meta_file = lmf._build_live_halo_credit_client(
-                env_map={},
-                meta_key_path=fake_meta_file,
-                allow_meta_key_file=True,
+            fake_wc_file = tmp_p / "wc_synthetic.txt"
+            fake_wc_file.write_text("wc-synthetic-file-key-0004\n", encoding="utf-8")
+            os.chmod(fake_wc_file, 0o600)
+            c_wc_file, src_wc_file = lmf._build_live_halo_credit_client(
+                env_map={"WHITECIRCLE_KEY_FILE": str(fake_wc_file)},
             )
-            self.assertEqual(src_meta_file, "meta_synthetic.txt")
-            self.assertEqual(c_meta_file._api_key, "meta-synthetic-file-key-0004")
-            self.assertNotIn("halo.txt", c_meta_file.key_source)
+            self.assertEqual(src_wc_file, "$WHITECIRCLE_KEY_FILE/wc_synthetic.txt")
+            self.assertEqual(c_wc_file._api_key, "wc-synthetic-file-key-0004")
+            self.assertNotIn("halo.txt", c_wc_file.key_source)
 
-            # Without any key env or allow_meta_key_file, fails closed instead of reading chabi/halo.txt!
-            with self.assertRaises(smd.StagingError) as e_nokey:
-                lmf._build_live_halo_credit_client(env_map={}, allow_meta_key_file=False)
-            self.assertEqual(e_nokey.exception.code, "ERR_BUDGET_PROBE_FAILED")
+            # Without White Circle env credentials (even if META_API_KEY or META_KEY_FILE is set), fails closed!
+            for bad_env in (
+                {},
+                {"META_API_KEY": "LLM|synthetic-meta-only-0005"},
+                {"META_KEY_FILE": str(fake_wc_file)},
+            ):
+                with self.assertRaises(smd.StagingError) as e_nokey:
+                    lmf._build_live_halo_credit_client(env_map=bad_env)
+                self.assertEqual(e_nokey.exception.code, "ERR_BUDGET_PROBE_FAILED")
+
+    def test_r7_p1_2_secret_domain_isolation_and_p2_1_p2_3_hardening(self) -> None:
+        """R7 P1-2, P2-1, P2-3: Strict Meta-vs-WhiteCircle secret-domain isolation (0 HTTP calls for LLM|),
+        fail-closed post-exit spend probe, and finite watchdog interval validation."""
+        from fractions import Fraction
+        import io
+        import json
+        import os
+        import tempfile
+        import urllib.request
+
+        scripts_dir = REPO_ROOT / "scripts"
+        if str(scripts_dir) not in sys.path:
+            sys.path.insert(0, str(scripts_dir))
+        import launch_meta_ft_orthtriad as lmf  # noqa: E402
+        import stage_meta_dec9_dryrun as smd  # noqa: E402
+
+        tools_dir = REPO_ROOT.parent / "expedition" / "tools"
+        if str(tools_dir) not in sys.path:
+            sys.path.insert(0, str(tools_dir))
+        import halo_client as hc  # type: ignore[import-not-found]
+
+        captured_reqs: list[tuple[str, str]] = []
+        orig_urlopen = urllib.request.urlopen
+
+        class _MockResp:
+            status = 200
+            headers = {"Content-Type": "application/json"}
+
+            def __init__(self, body: bytes) -> None:
+                self._buf = io.BytesIO(body)
+
+            def read(self) -> bytes:
+                return self._buf.read()
+
+            def __enter__(self) -> "_MockResp":
+                return self
+
+            def __exit__(self, *args: object) -> None:
+                pass
+
+        def _capture_urlopen(req: object, *args: object, **kwargs: object) -> _MockResp:
+            url = str(getattr(req, "full_url", req))
+            auth = ""
+            if hasattr(req, "get_header"):
+                auth = str(req.get_header("Authorization") or "")
+            captured_reqs.append((url, auth))
+            if "LLM|" in auth:
+                raise RuntimeError(f"CRITICAL: Meta LLM| key leaked to {url}!")
+            return _MockResp(json.dumps({"total_micros": 1_000_000}).encode("utf-8"))
+
+        class _QuickZeroProc:
+            def __init__(self) -> None:
+                self.pid = 0
+
+            def poll(self) -> int:
+                return 0
+
+            def terminate(self) -> None:
+                pass
+
+            def kill(self) -> None:
+                pass
+
+            def wait(self, timeout: float | None = None) -> int:
+                return 0
+
+        urllib.request.urlopen = _capture_urlopen  # type: ignore[assignment]
+        try:
+            # (a) Passing fake LLM|test directly to HaloClient fails closed immediately with 0 HTTP calls!
+            with self.assertRaises(ValueError) as e_hc_llm:
+                hc.HaloClient(api_key="LLM|test")
+            self.assertEqual(str(e_hc_llm.exception), "META_KEY_REJECTED_FOR_HALO_CLIENT")
+            with self.assertRaises(ValueError) as e_hc_llm_us:
+                hc.HaloClient(api_key="LLM|test", region="us", base_url="https://us.whitecircle.com")
+            self.assertEqual(str(e_hc_llm_us.exception), "META_KEY_REJECTED_FOR_HALO_CLIENT")
+            self.assertEqual(captured_reqs, [])
+
+            # (b1) launch_meta_ft_orthtriad with ONLY META_API_KEY (WHITECIRCLE_API_KEY unset):
+            #      --spend-probe-mode auto stays in wall_clock_only (0 HTTP calls, 0 LLM| sent to HaloClient!)
+            res_meta_only = lmf.validate_and_stage_ft_meta_launch(
+                config_path=Path("experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_lora_muse_glimmer_30b.yaml"),
+                max_budget_usd=Fraction(28, 1),
+                live=True,
+                confirm_live_spend=True,
+                env_override={"META_API_KEY": "LLM|synthetic-meta-live-0001"},
+                which_fn=lambda _: "/mock/bin/halo",
+                popen_factory=lambda *a, **k: _QuickZeroProc(),
+                clock_mono_fn=lambda: 10.0,
+                sleep_fn=lambda _: None,
+                spend_probe_mode="auto",
+            )
+            self.assertTrue(res_meta_only["overall_pass"])
+            self.assertEqual(res_meta_only["spend_probe_mode"], "wall_clock_only")
+            self.assertEqual(res_meta_only["spend_probe_key_source"], "none")
+            self.assertEqual(captured_reqs, [])
+
+            # (b2) Forced --spend-probe-mode halo_credit_summary with ONLY META_API_KEY / META_KEY_FILE -> fails closed, 0 HTTP!
+            with tempfile.TemporaryDirectory(prefix="orthtriad_r7_meta_iso_") as tmp:
+                fake_meta_p = Path(tmp) / "fake_meta.txt"
+                fake_meta_p.write_text("LLM|synthetic-meta-file-0002\n", encoding="utf-8")
+                os.chmod(fake_meta_p, 0o600)
+                with self.assertRaises(smd.StagingError) as e_force_meta:
+                    lmf.validate_and_stage_ft_meta_launch(
+                        config_path=Path("experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_lora_muse_glimmer_30b.yaml"),
+                        max_budget_usd=Fraction(28, 1),
+                        key_path=fake_meta_p,
+                        live=True,
+                        confirm_live_spend=True,
+                        env_override={"META_API_KEY": "LLM|synthetic-meta-live-0001", "META_KEY_FILE": str(fake_meta_p)},
+                        which_fn=lambda _: "/mock/bin/halo",
+                        popen_factory=lambda *a, **k: _QuickZeroProc(),
+                        clock_mono_fn=lambda: 10.0,
+                        sleep_fn=lambda _: None,
+                        spend_probe_mode="halo_credit_summary",
+                    )
+                self.assertEqual(e_force_meta.exception.code, "ERR_BUDGET_PROBE_FAILED")
+                self.assertEqual(captured_reqs, [])
+
+                # (b3) LLM| accidentally placed inside WHITECIRCLE_API_KEY or WHITECIRCLE_KEY_FILE -> rejected fail-closed, 0 HTTP!
+                for poison_env in (
+                    {"WHITECIRCLE_API_KEY": "LLM|poisoned-wc-env-0003"},
+                    {"WHITECIRCLE_KEY_FILE": str(fake_meta_p)},
+                    {"WHITECIRCLE_API_KEY": "sk-non-whitecircle-prefix-0004"},
+                ):
+                    with self.assertRaises(smd.StagingError) as e_poison:
+                        lmf._build_live_halo_credit_client(env_map=poison_env)
+                    self.assertEqual(e_poison.exception.code, "ERR_BUDGET_PROBE_FAILED")
+                self.assertEqual(captured_reqs, [])
+
+            # (c) When BOTH META_API_KEY and WHITECIRCLE_API_KEY are set, ONLY WHITECIRCLE_API_KEY is sent to HaloClient!
+            res_both = lmf.validate_and_stage_ft_meta_launch(
+                config_path=Path("experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_lora_muse_glimmer_30b.yaml"),
+                max_budget_usd=Fraction(28, 1),
+                live=True,
+                confirm_live_spend=True,
+                env_override={
+                    "META_API_KEY": "LLM|synthetic-meta-never-send-0005",
+                    "WHITECIRCLE_API_KEY": "wc-synthetic-wc-live-0006",
+                },
+                which_fn=lambda _: "/mock/bin/halo",
+                popen_factory=lambda *a, **k: _QuickZeroProc(),
+                clock_mono_fn=lambda: 10.0,
+                sleep_fn=lambda _: None,
+                spend_probe_mode="auto",
+            )
+            self.assertTrue(res_both["overall_pass"])
+            self.assertEqual(res_both["spend_probe_mode"], "halo_credit_summary")
+            self.assertEqual(res_both["spend_probe_key_source"], "env:WHITECIRCLE_API_KEY")
+            self.assertGreaterEqual(len(captured_reqs), 2)
+            for url, auth in captured_reqs:
+                self.assertIn("us.whitecircle.com/api/usage", url)
+                self.assertEqual(auth, "Bearer wc-synthetic-wc-live-0006")
+                self.assertNotIn("LLM|", auth)
+        finally:
+            urllib.request.urlopen = orig_urlopen  # type: ignore[assignment]
+
+        # (d) R7 P2-3: Non-finite / non-positive probe_interval_s & poll_interval_s rejected fail-closed!
+        for bad_iv in (float("inf"), float("nan"), 0.0, -5.0, True):
+            with self.assertRaises(smd.StagingError, msg=f"bad probe_interval_s={bad_iv!r}") as e_iv:
+                lmf.validate_and_stage_ft_meta_launch(
+                    config_path=Path("experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_lora_muse_glimmer_30b.yaml"),
+                    max_budget_usd=Fraction(28, 1),
+                    live=False,
+                    probe_interval_s=bad_iv,  # type: ignore[arg-type]
+                )
+            self.assertEqual(e_iv.exception.code, "ERR_INVALID_WATCHDOG_CONFIG")
+
+        with self.assertRaises(smd.StagingError) as e_poll_inf:
+            lmf._run_watched_subprocess(
+                cmd=["true"],
+                cwd=str(REPO_ROOT),
+                env={},
+                timeout_s=60,
+                effective_budget_usd=Fraction(28, 1),
+                hourly_rate_usd_q=Fraction(227, 50),
+                popen_factory=lambda *a, **k: _QuickZeroProc(),
+                clock_mono_fn=lambda: 1.0,
+                sleep_fn=lambda _: None,
+                poll_interval_s=float("inf"),
+            )
+        self.assertEqual(e_poll_inf.exception.code, "ERR_INVALID_WATCHDOG_CONFIG")
+
+        # (e) R7 P2-1: Final post-exit spend probe failure MUST fail closed (NEVER swallow error & return rc=0!)
+        post_err_calls = {"n": 0}
+
+        def _post_exit_always_fail() -> Fraction:
+            post_err_calls["n"] += 1
+            if post_err_calls["n"] == 1:
+                return Fraction(10, 1)  # pre-launch baseline ok
+            raise RuntimeError(f"post-exit HTTP 429 #{post_err_calls['n']}")
+
+        with self.assertRaises(smd.StagingError) as e_post_fail:
+            lmf.validate_and_stage_ft_meta_launch(
+                config_path=Path("experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_lora_muse_glimmer_30b.yaml"),
+                max_budget_usd=Fraction(28, 1),
+                live=True,
+                confirm_live_spend=True,
+                which_fn=lambda _: "/mock/bin/halo",
+                popen_factory=lambda *a, **k: _QuickZeroProc(),
+                clock_mono_fn=lambda: 5.0,
+                sleep_fn=lambda _: None,
+                budget_spend_probe_fn=_post_exit_always_fail,
+                max_consecutive_probe_errors=3,
+            )
+        self.assertEqual(e_post_fail.exception.code, "ERR_BUDGET_PROBE_FAILED")
+        self.assertEqual(post_err_calls["n"], 4)  # 1 pre-launch + 3 bounded post-exit retries -> fail closed
+
+        # Single transient post-exit blip retries cleanly and reports exact non-zero delta_spend_usd_q!
+        post_retry_calls = {"n": 0}
+
+        def _post_exit_retry_ok() -> Fraction:
+            post_retry_calls["n"] += 1
+            if post_retry_calls["n"] == 1:
+                return Fraction(10, 1)  # pre-launch baseline
+            if post_retry_calls["n"] == 2:
+                raise RuntimeError("single transient post-exit 429")
+            return Fraction(14, 1)  # +$4 delta
+
+        res_retry_ok = lmf.validate_and_stage_ft_meta_launch(
+            config_path=Path("experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_lora_muse_glimmer_30b.yaml"),
+            max_budget_usd=Fraction(28, 1),
+            live=True,
+            confirm_live_spend=True,
+            which_fn=lambda _: "/mock/bin/halo",
+            popen_factory=lambda *a, **k: _QuickZeroProc(),
+            clock_mono_fn=lambda: 5.0,
+            sleep_fn=lambda _: None,
+            budget_spend_probe_fn=_post_exit_retry_ok,
+            max_consecutive_probe_errors=3,
+        )
+        self.assertTrue(res_retry_ok["overall_pass"])
+        self.assertEqual(post_retry_calls["n"], 3)
+        self.assertEqual(res_retry_ok["watchdog_telemetry"]["delta_spend_usd_q"], "4/1")
+        self.assertEqual(res_retry_ok["watchdog_telemetry"]["probe_errors"], 1)
 
 
 if __name__ == "__main__":

@@ -23,6 +23,7 @@ import argparse
 from fractions import Fraction
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -460,51 +461,45 @@ def make_halo_credit_spend_probe(
     return _probe
 
 
+_WHITECIRCLE_KEY_PREFIXES: tuple[str, ...] = ("wc-", "wceu-", "wc_ag_", "wceu_ag_")
+
+
 def _resolve_live_spend_probe_key_spec(
     env_map: Mapping[str, str],
-    *,
-    meta_key_path: Path | None = None,
-    allow_meta_key_file: bool = False,
 ) -> tuple[str, str | Path, str]:
-    """R6 P1-2: Resolve Meta / White Circle spend-probe credential cleanly without EVER reading `chabi/halo.txt` first.
+    """R7 P1-2: Strict secret-domain isolation — resolve ONLY explicit White Circle HALO credentials.
 
-    Priority order:
-      1. `META_API_KEY` from `env_map` (in-memory only)
-      2. `WHITECIRCLE_API_KEY` from `env_map` (in-memory only)
-      3. `META_KEY_FILE` from `env_map` (explicit Meta key file path, O_NOFOLLOW)
-      4. Explicit `meta_key_path` (`chabi/meta.txt`) ONLY when `allow_meta_key_file=True`
+    Priority order (NEVER `META_API_KEY`, `META_KEY_FILE`, `chabi/meta.txt`, or implicit `chabi/halo.txt`):
+      1. `WHITECIRCLE_API_KEY` from `env_map` (in-memory only)
+      2. `HALO_API_KEY` from `env_map` (in-memory only)
+      3. `WHITECIRCLE_KEY_FILE` from `env_map` (explicit key file path, O_NOFOLLOW)
+      4. `HALO_KEY_FILE` from `env_map` (explicit key file path, O_NOFOLLOW)
     """
-    meta_env_key = env_map.get("META_API_KEY", "").strip()
-    if meta_env_key:
-        return "api_key", meta_env_key, "env:META_API_KEY"
     wc_env_key = env_map.get("WHITECIRCLE_API_KEY", "").strip()
     if wc_env_key:
         return "api_key", wc_env_key, "env:WHITECIRCLE_API_KEY"
-    meta_key_file_env = env_map.get("META_KEY_FILE", "").strip()
-    if meta_key_file_env:
-        p = Path(meta_key_file_env).expanduser()
-        return "key_file", p, f"$META_KEY_FILE/{p.name}"
-    if allow_meta_key_file and meta_key_path is not None:
-        return "key_file", meta_key_path, meta_key_path.name
+    halo_env_key = env_map.get("HALO_API_KEY", "").strip()
+    if halo_env_key:
+        return "api_key", halo_env_key, "env:HALO_API_KEY"
+    for env_name in ("WHITECIRCLE_KEY_FILE", "HALO_KEY_FILE"):
+        key_file_env = env_map.get(env_name, "").strip()
+        if key_file_env:
+            p = Path(key_file_env).expanduser()
+            return "key_file", p, f"${env_name}/{p.name}"
     raise StagingError(
         "ERR_BUDGET_PROBE_FAILED",
-        "META_API_KEY, WHITECIRCLE_API_KEY, or META_KEY_FILE required for halo_credit_summary spend probe mode",
+        "WHITECIRCLE_API_KEY, HALO_API_KEY, WHITECIRCLE_KEY_FILE, or HALO_KEY_FILE required for "
+        "halo_credit_summary spend probe mode (META_API_KEY is strictly isolated from White Circle HALO)",
     )
 
 
 def _build_live_halo_credit_client(
     *,
     env_map: Mapping[str, str],
-    meta_key_path: Path | None = None,
-    allow_meta_key_file: bool = False,
     environment_id: str = "meta-dec9-ft",
 ) -> tuple[Any, str]:
-    """R6 P1-2: Instantiate `HaloClient` using resolved Meta/env key strictly (NEVER falling back to `chabi/halo.txt`)."""
-    kind, value, src_label = _resolve_live_spend_probe_key_spec(
-        env_map,
-        meta_key_path=meta_key_path,
-        allow_meta_key_file=allow_meta_key_file,
-    )
+    """R7 P1-2: Instantiate `HaloClient` using strictly White Circle credentials (NEVER Meta `LLM|` or implicit `chabi/halo.txt`)."""
+    kind, value, src_label = _resolve_live_spend_probe_key_spec(env_map)
     if HALO_CLIENT_DIR.is_dir() and str(HALO_CLIENT_DIR) not in sys.path:
         sys.path.insert(0, str(HALO_CLIENT_DIR))
     try:
@@ -516,32 +511,29 @@ def _build_live_halo_credit_client(
     base_url = env_map.get("WHITECIRCLE_BASE_URL", "").strip() or None
     try:
         if kind == "api_key":
-            key_str = str(value)
-            if region is None and base_url is None and not key_str.startswith(("wc-", "wceu-", "wc_ag_", "wceu_ag_")):
-                region = "us"
-            client = hc.HaloClient(
-                api_key=key_str,
-                key_source=src_label,
-                region=region,
-                base_url=base_url,
-                environment_id=environment_id,
-            )
+            key_str = str(value).strip()
         else:
-            key_file_path = Path(value)
-            raw_k, _, _ = hc.load_key_in_memory(key_file_path)
-            if region is None and base_url is None and not raw_k.startswith(("wc-", "wceu-", "wc_ag_", "wceu_ag_")):
-                region = "us"
-            client = hc.HaloClient(
-                api_key=raw_k,
-                key_source=src_label,
-                region=region,
-                base_url=base_url,
-                environment_id=environment_id,
-            )
+            key_str, _, _ = hc.load_key_in_memory(Path(value))
+        if key_str.upper().startswith("LLM|"):
+            raise ValueError("META_KEY_REJECTED_FOR_HALO_CLIENT")
+        if base_url is None and not key_str.startswith(_WHITECIRCLE_KEY_PREFIXES):
+            raise ValueError("NON_WHITECIRCLE_KEY_PREFIX_REJECTED")
+        client = hc.HaloClient(
+            api_key=key_str,
+            key_source=src_label,
+            region=region,
+            base_url=base_url,
+            environment_id=environment_id,
+        )
     except Exception as exc:
+        detail = (
+            str(exc)
+            if str(exc) in ("META_KEY_REJECTED_FOR_HALO_CLIENT", "NON_WHITECIRCLE_KEY_PREFIX_REJECTED")
+            else type(exc).__name__
+        )
         raise StagingError(
             "ERR_BUDGET_PROBE_FAILED",
-            f"failed to initialize spend-probe HaloClient from {src_label}: {type(exc).__name__}",
+            f"failed to initialize spend-probe HaloClient from {src_label}: {detail}",
         ) from exc
     return client, src_label
 
@@ -550,15 +542,11 @@ def _load_live_halo_credit_spend_probe(
     *,
     budget_usd: Fraction,
     env_map: Mapping[str, str],
-    meta_key_path: Path | None = None,
-    allow_meta_key_file: bool = False,
     environment_id: str = "meta-dec9-ft",
 ) -> tuple[Callable[[], Fraction], str]:
-    """R5 P2-1 + R6 P1-2: Wire real `HaloClient.credit_summary` spend probe cleanly via Meta/env key (0 `chabi/halo.txt` reads)."""
+    """R5 P2-1 + R7 P1-2: Wire real `HaloClient.credit_summary` spend probe strictly via White Circle credentials (0 Meta/chabi leaks)."""
     client, src_label = _build_live_halo_credit_client(
         env_map=env_map,
-        meta_key_path=meta_key_path,
-        allow_meta_key_file=allow_meta_key_file,
         environment_id=environment_id,
     )
     return make_halo_credit_spend_probe(client, budget_usd=budget_usd), src_label
@@ -647,9 +635,20 @@ def _run_watched_subprocess(
         "max_consecutive_probe_errors must be positive int",
     )
     require_ok(
-        isinstance(probe_interval_s, (int, float)) and not isinstance(probe_interval_s, bool) and float(probe_interval_s) > 0.0,
+        isinstance(probe_interval_s, (int, float))
+        and not isinstance(probe_interval_s, bool)
+        and math.isfinite(float(probe_interval_s))
+        and float(probe_interval_s) > 0.0,
         "ERR_INVALID_WATCHDOG_CONFIG",
-        "probe_interval_s must be positive number",
+        "probe_interval_s must be positive finite number",
+    )
+    require_ok(
+        isinstance(poll_interval_s, (int, float))
+        and not isinstance(poll_interval_s, bool)
+        and math.isfinite(float(poll_interval_s))
+        and float(poll_interval_s) > 0.0,
+        "ERR_INVALID_WATCHDOG_CONFIG",
+        "poll_interval_s must be positive finite number",
     )
     require_ok(
         isinstance(baseline_spend_usd_q, Fraction) and baseline_spend_usd_q >= 0,
@@ -676,24 +675,35 @@ def _run_watched_subprocess(
             elapsed_s = max(0.0, float(clock_mono_fn()) - t0)
             elapsed_ms = int(round(elapsed_s * 1000.0))
             wall_usd_q = Fraction(elapsed_ms, 3_600_000) * hourly_rate_usd_q
+            final_probe_failed = False
             if budget_spend_probe_fn is not None and (
                 rc is not None or (elapsed_s - last_probe_elapsed_s) >= float(probe_interval_s)
             ):
-                try:
-                    probed_usd_q = budget_spend_probe_fn()
-                    require_ok(
-                        isinstance(probed_usd_q, Fraction) and probed_usd_q >= 0,
-                        "ERR_BUDGET_PROBE_FAILED",
-                        f"spend probe returned invalid value {probed_usd_q!r}",
-                    )
-                    last_probed_usd_q = probed_usd_q
-                    probe_calls += 1
-                    consecutive_probe_errors = 0
-                    last_probe_err_msg = ""
-                except Exception as exc:
-                    consecutive_probe_errors += 1
-                    total_probe_errors += 1
-                    last_probe_err_msg = f"{type(exc).__name__}: {exc}"
+                attempts = max(1, max_consecutive_probe_errors - consecutive_probe_errors) if rc is not None else 1
+                for attempt_idx in range(attempts):
+                    try:
+                        probed_usd_q = budget_spend_probe_fn()
+                        require_ok(
+                            isinstance(probed_usd_q, Fraction) and probed_usd_q >= 0,
+                            "ERR_BUDGET_PROBE_FAILED",
+                            f"spend probe returned invalid value {probed_usd_q!r}",
+                        )
+                        last_probed_usd_q = probed_usd_q
+                        probe_calls += 1
+                        consecutive_probe_errors = 0
+                        last_probe_err_msg = ""
+                        final_probe_failed = False
+                        break
+                    except Exception as exc:
+                        consecutive_probe_errors += 1
+                        total_probe_errors += 1
+                        last_probe_err_msg = f"{type(exc).__name__}: {exc}"
+                        if rc is not None:
+                            final_probe_failed = True
+                            if consecutive_probe_errors >= max_consecutive_probe_errors:
+                                break
+                            if attempt_idx + 1 < attempts:
+                                sleep_fn(min(float(poll_interval_s), 1.0))
                 last_probe_elapsed_s = elapsed_s
 
             probed_usd_q = last_probed_usd_q if budget_spend_probe_fn is not None else Fraction(0, 1)
@@ -708,10 +718,10 @@ def _run_watched_subprocess(
             wall_cap_breached = wall_usd_q > effective_budget_usd
 
             if rc is not None:
-                if probe_error_breached:
+                if probe_error_breached or final_probe_failed:
                     raise StagingError(
                         "ERR_BUDGET_PROBE_FAILED",
-                        f"spend probe failed {consecutive_probe_errors} consecutive time(s): {last_probe_err_msg}",
+                        f"final post-exit spend probe failed fail-closed ({consecutive_probe_errors} consecutive error(s)): {last_probe_err_msg}",
                     )
                 if delta_cap_breached or wall_cap_breached:
                     raise StagingError(
@@ -815,19 +825,24 @@ def validate_and_stage_ft_meta_launch(
         "pool_budget_usd must be Fraction >= effective_budget_usd",
     )
     require_ok(
-        isinstance(probe_interval_s, (int, float)) and not isinstance(probe_interval_s, bool) and float(probe_interval_s) > 0.0,
+        isinstance(probe_interval_s, (int, float))
+        and not isinstance(probe_interval_s, bool)
+        and math.isfinite(float(probe_interval_s))
+        and float(probe_interval_s) > 0.0,
         "ERR_INVALID_WATCHDOG_CONFIG",
-        "probe_interval_s must be positive number",
+        "probe_interval_s must be positive finite number",
     )
     secret_check = check_secret_metadata_only(key_path)
 
-    # R5 P2-1 + R6 P1-2: Resolve live spend probe cleanly via Meta/env key (NEVER reading chabi/halo.txt first!).
+    # R7 P1-2: Strict secret-domain isolation — White Circle HALO billing probe ONLY activates when explicit
+    # White Circle credentials are configured (NEVER sends META_API_KEY / META_KEY_FILE / chabi/meta.txt to HaloClient!).
     eff_probe_fn = budget_spend_probe_fn
     spend_probe_key_source = "none"
     has_env_spend_key = bool(
-        env_src.get("META_API_KEY", "").strip()
-        or env_src.get("WHITECIRCLE_API_KEY", "").strip()
-        or env_src.get("META_KEY_FILE", "").strip()
+        env_src.get("WHITECIRCLE_API_KEY", "").strip()
+        or env_src.get("HALO_API_KEY", "").strip()
+        or env_src.get("WHITECIRCLE_KEY_FILE", "").strip()
+        or env_src.get("HALO_KEY_FILE", "").strip()
     )
     if not live:
         resolved_probe_mode = "dry_run_disabled"
@@ -838,8 +853,6 @@ def validate_and_stage_ft_meta_launch(
         eff_probe_fn, spend_probe_key_source = _load_live_halo_credit_spend_probe(
             budget_usd=pool_budget_usd,
             env_map=env_src,
-            meta_key_path=key_path,
-            allow_meta_key_file=(spend_probe_mode == "halo_credit_summary"),
         )
         resolved_probe_mode = "halo_credit_summary"
     else:
@@ -1100,7 +1113,7 @@ def main(argv: list[str] | None = None) -> int:
         type=str,
         default="auto",
         choices=sorted(ALLOWED_SPEND_PROBE_MODES),
-        help="Live spend probe mode: auto (30s throttled HaloClient.credit_summary if META_API_KEY/WHITECIRCLE_API_KEY/META_KEY_FILE set, else wall_clock_only), halo_credit_summary, or wall_clock_only.",
+        help="Live spend probe mode: auto (30s throttled HaloClient.credit_summary ONLY if WHITECIRCLE_API_KEY/HALO_API_KEY/WHITECIRCLE_KEY_FILE/HALO_KEY_FILE set, else wall_clock_only; META_API_KEY is strictly isolated), halo_credit_summary, or wall_clock_only.",
     )
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--dry-run", action="store_true", default=True, help="Zero-spend pre-flight validation (default).")
