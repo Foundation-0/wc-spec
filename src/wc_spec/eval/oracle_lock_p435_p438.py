@@ -125,7 +125,8 @@ _PRINT_CMD_RE = re.compile(r"#print\b")
 _PRINT_AXIOMS_LINE_RE = re.compile(r"#print\s+axioms\s+[A-Za-z0-9_.'\u00ab\u00bb]+")
 _IMPORT_LINE_RE = re.compile(r"(?<![.\w])(?:(?:private|public)\s+)?import\s+([A-Za-z0-9_.\u00ab\u00bb]+)")
 _DECL_START_RE = re.compile(
-    r"(?<![.\w])(?:(?:private|protected|noncomputable)\s+)?(?:theorem|lemma|def|abbrev|structure|inductive|class|namespace)\b"
+    r"(?<![.\w])(?:(?:private|protected|noncomputable|unsafe|partial)\s+)*"
+    r"(?:theorem|lemma|def|abbrev|example|axiom|opaque|structure|inductive|class|instance|namespace)\b"
 )
 _THEOREM_DECL_RE = re.compile(
     r"(?m)^\s*(?:private\s+|protected\s+)?(?:theorem|lemma)\s+([A-Za-z_][A-Za-z0-9_']*)\b"
@@ -998,7 +999,7 @@ def check_g6_typed_capability_and_hygiene(
     root_dir: Path | None = None,
     *,
     airlock_hmac_key: bytes | None = None,
-    trusted_receipts: frozenset[str] | None = None,
+    trusted_receipts: frozenset[tuple[str, str]] | Mapping[str, str] | None = None,
 ) -> dict[str, Any]:
     """P435 Gate G6: typed capability gate (authenticated airlock token, no untyped strings) + zero-ELF/weight walk."""
     if isinstance(token, ZoneATrustedToken):
@@ -1029,10 +1030,27 @@ def check_g6_typed_capability_and_hygiene(
             )
             verified_auth = True
         if trusted_receipts is not None:
+            # P2-5: Require strict (source_id, receipt_sha256) binding to stop cross-source receipt replay!
+            if isinstance(trusted_receipts, Mapping):
+                bound_sha = trusted_receipts.get(token.source_id)
+                matched = isinstance(bound_sha, str) and hmac.compare_digest(bound_sha, token.receipt_sha256)
+            else:
+                matched = False
+                for entry in trusted_receipts:
+                    require_ok(
+                        isinstance(entry, tuple)
+                        and len(entry) == 2
+                        and isinstance(entry[0], str)
+                        and isinstance(entry[1], str),
+                        "ERR_P435_G6_UNBOUND_REGISTRY",
+                        "trusted_receipts entries must bind (source_id, receipt_sha256) pairs (bare strings forbidden)",
+                    )
+                    if hmac.compare_digest(entry[0], token.source_id) and hmac.compare_digest(entry[1], token.receipt_sha256):
+                        matched = True
             require_ok(
-                token.receipt_sha256 in trusted_receipts,
+                matched,
                 "ERR_P435_G6_FORGED_AIRLOCK_TOKEN",
-                "AirlockClearedToken receipt_sha256 not in trusted airlock registry",
+                "AirlockClearedToken (source_id, receipt_sha256) pair not in trusted airlock registry",
             )
             verified_auth = True
         require_ok(
@@ -1268,6 +1286,34 @@ def run_r5_negative_controls(bundle_dir: Path, pinned_digests: Mapping[str, str]
             lambda: check_g6_typed_capability_and_hygiene(AirlockClearedToken("evil.pdf", "a" * 64, "b" * 64)),
             "ERR_P435_G6_UNVERIFIED_AIRLOCK_TOKEN",
             "R5_P2_10_forged_airlock_token_unverified",
+        )
+    )
+    # 16. R3 P2-5 & P2-6 hardening controls: source_id replay + unbound registry + `example` decl
+    controls.append(
+        _expect_error(
+            lambda: check_g6_typed_capability_and_hygiene(
+                AirlockClearedToken("doc_EVIL", "a" * 64, "0" * 64),
+                trusted_receipts=frozenset({("doc_A", "a" * 64)}),
+            ),
+            "ERR_P435_G6_FORGED_AIRLOCK_TOKEN",
+            "R5_R3_P2_5_source_id_receipt_replay",
+        )
+    )
+    controls.append(
+        _expect_error(
+            lambda: check_g6_typed_capability_and_hygiene(
+                AirlockClearedToken("doc_A", "a" * 64, "0" * 64),
+                trusted_receipts=frozenset({"a" * 64}),  # type: ignore[arg-type]
+            ),
+            "ERR_P435_G6_UNBOUND_REGISTRY",
+            "R5_R3_P2_5_unbound_string_registry",
+        )
+    )
+    controls.append(
+        _expect_error(
+            lambda: audit_lean4_oracle_lock_source("example : True := trivial\nimport Init.Data.Nat.Basic\n"),
+            "ERR_P435_G3_MIDFILE_IMPORT",
+            "R5_R3_P2_6_example_decl_midfile_import",
         )
     )
 

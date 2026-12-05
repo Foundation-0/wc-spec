@@ -41,7 +41,7 @@ class TestOrthTriadOracleLock(unittest.TestCase):
         self.assertEqual(verdict["total_theorems"], 38)
         self.assertEqual(verdict["axiom_verification_mode"], "static_only")
         self.assertFalse(verdict["live_lean_verified"])
-        self.assertEqual(verdict["r5_negative_controls"]["total_controls"], 27)
+        self.assertEqual(verdict["r5_negative_controls"]["total_controls"], 30)
         self.assertTrue(verdict["r5_negative_controls"]["all_caught"])
 
     def test_p438_c1_c2_c4_and_import_lean(self) -> None:
@@ -135,15 +135,116 @@ class TestOrthTriadOracleLock(unittest.TestCase):
         self.assertTrue(smd._contains_forbidden_claude("anthropic_v1"))
         self.assertFalse(smd._contains_forbidden_claude("meta-models/Muse-Glimmer-30B"))
 
-        for yml in (
-            "experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_lora_muse_glimmer_30b.yaml",
-            "experiments/meta_sam31_firewall_scale/halo_ft_meta/dpo_muse_glimmer_30b.yaml",
-            "experiments/meta_sam31_firewall_scale/halo_ft_meta/offline_grpo_muse_glimmer_30b.yaml",
+        for yml, exp_method in (
+            ("experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_lora_muse_glimmer_30b.yaml", "sft"),
+            ("experiments/meta_sam31_firewall_scale/halo_ft_meta/dpo_muse_glimmer_30b.yaml", "preference/dpo"),
+            ("experiments/meta_sam31_firewall_scale/halo_ft_meta/offline_grpo_muse_glimmer_30b.yaml", "grpo/offline"),
         ):
             plan = lmf.validate_and_stage_ft_meta_launch(config_path=Path(yml))
             self.assertTrue(plan["overall_pass"])
+            self.assertEqual(plan["halo_method"], exp_method)
+            self.assertFalse(plan["subprocess_invoked"])
+            self.assertEqual(plan["container_command"], ["halo", "launch", exp_method, yml])
             self.assertEqual(len(plan["verified_datasets"]), 2)
             self.assertTrue(plan["orthtriad_preflight"]["contraction_certified"])
+
+    def test_r3_p1_1_live_halo_launch_argv_and_p2_3_to_6(self) -> None:
+        from fractions import Fraction
+        import tempfile
+        from types import SimpleNamespace
+
+        scripts_dir = REPO_ROOT / "scripts"
+        if str(scripts_dir) not in sys.path:
+            sys.path.insert(0, str(scripts_dir))
+        import launch_meta_ft_orthtriad as lmf  # noqa: E402
+        import stage_meta_dec9_dryrun as smd  # noqa: E402
+        from wc_spec.eval.oracle_lock_p435_p438 import _DECL_START_RE  # noqa: E402
+
+        # P2-3: Cyrillic homoglyph H4 Claude check
+        self.assertTrue(smd._contains_forbidden_claude("cl\u0430ude-opus"))
+
+        # P1-1: --live --confirm-live-spend invokes REAL `halo launch <method> <config>` argv with --max-budget-usd 28.0
+        for yml, exp_method in (
+            ("experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_lora_muse_glimmer_30b.yaml", "sft"),
+            ("experiments/meta_sam31_firewall_scale/halo_ft_meta/dpo_muse_glimmer_30b.yaml", "preference/dpo"),
+            ("experiments/meta_sam31_firewall_scale/halo_ft_meta/offline_grpo_muse_glimmer_30b.yaml", "grpo/offline"),
+        ):
+            invoked: list[tuple[list[str], dict]] = []
+
+            def _mock_subproc(cmd: list[str], **kwargs: object) -> SimpleNamespace:
+                invoked.append((list(cmd), dict(kwargs)))
+                return SimpleNamespace(returncode=0)
+
+            res = lmf.validate_and_stage_ft_meta_launch(
+                config_path=Path(yml),
+                max_budget_usd=Fraction(28, 1),
+                live=True,
+                confirm_live_spend=True,
+                which_fn=lambda name: "/mock/bin/halo" if name == "halo" else None,
+                subprocess_runner=_mock_subproc,
+            )
+            self.assertTrue(res["overall_pass"])
+            self.assertEqual(res["mode"], "LIVE_EXECUTED")
+            self.assertTrue(res["subprocess_invoked"])
+            self.assertEqual(res["subprocess_returncode"], 0)
+            self.assertEqual(len(invoked), 1)
+            self.assertEqual(invoked[0][0], ["/mock/bin/halo", "launch", exp_method, yml])
+            self.assertEqual(invoked[0][1]["env"]["HALO_MAX_BUDGET_USD"], "28.00")
+            self.assertEqual(invoked[0][1]["env"]["HALO_OPT_ORTHTRIAD_QSI"], "1")
+
+        # P1-1 fail-closed: non-zero rc & recipe cost exceeding --max-budget-usd
+        with self.assertRaises(smd.StagingError) as e_rc:
+            lmf.validate_and_stage_ft_meta_launch(
+                config_path=Path("experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_lora_muse_glimmer_30b.yaml"),
+                max_budget_usd=Fraction(28, 1),
+                live=True,
+                confirm_live_spend=True,
+                which_fn=lambda _: "/mock/bin/halo",
+                subprocess_runner=lambda *a, **k: SimpleNamespace(returncode=1),
+            )
+        self.assertEqual(e_rc.exception.code, "ERR_HALO_LAUNCH_FAILED")
+
+        with self.assertRaises(smd.StagingError) as e_cap:
+            lmf.validate_and_stage_ft_meta_launch(
+                config_path=Path("experiments/meta_sam31_firewall_scale/halo_ft_meta/sft_lora_muse_glimmer_30b.yaml"),
+                max_budget_usd=Fraction(5, 1),  # sft est $7.20 > $5.00
+            )
+        self.assertEqual(e_cap.exception.code, "ERR_RECIPE_EXCEEDS_BUDGET_CAP")
+
+        # P2-4: Absolute YAML dataset path escape (/etc/hosts) rejected fail-closed
+        with tempfile.TemporaryDirectory(prefix="orthtriad_p2_4_") as tmp:
+            evil_yaml = Path(tmp) / "sft_escape.yaml"
+            evil_yaml.write_text(
+                "model_name_or_path: meta-models/Muse-Glimmer-30B\n"
+                "dataset: /etc/hosts\n"
+                "eval_dataset: /etc/hostname\n",
+                encoding="utf-8",
+            )
+            with self.assertRaises(smd.StagingError) as e_esc:
+                lmf.validate_and_stage_ft_meta_launch(config_path=evil_yaml)
+            self.assertEqual(e_esc.exception.code, "ERR_YAML_DATASET_PATH_ESCAPE")
+
+        # P2-5: G6 trusted_receipts binds source_id (accepts matching pair, rejects replay & bare string)
+        g6_ok = check_g6_typed_capability_and_hygiene(
+            AirlockClearedToken("doc_A", "a" * 64, "0" * 64),
+            trusted_receipts=frozenset({("doc_A", "a" * 64)}),
+        )
+        self.assertTrue(g6_ok["pass"])
+        with self.assertRaises(OracleLockError) as e_rep:
+            check_g6_typed_capability_and_hygiene(
+                AirlockClearedToken("doc_EVIL", "a" * 64, "0" * 64),
+                trusted_receipts=frozenset({("doc_A", "a" * 64)}),
+            )
+        self.assertEqual(e_rep.exception.code, "ERR_P435_G6_FORGED_AIRLOCK_TOKEN")
+        with self.assertRaises(OracleLockError) as e_unb:
+            check_g6_typed_capability_and_hygiene(
+                AirlockClearedToken("doc_A", "a" * 64, "0" * 64),
+                trusted_receipts=frozenset({"a" * 64}),  # type: ignore[arg-type]
+            )
+        self.assertEqual(e_unb.exception.code, "ERR_P435_G6_UNBOUND_REGISTRY")
+
+        # P2-6: _DECL_START_RE detects `example` declarations
+        self.assertIsNotNone(_DECL_START_RE.search("example : True := trivial"))
 
 
 if __name__ == "__main__":

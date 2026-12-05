@@ -64,13 +64,85 @@ REQUIRED_FT_FILES: tuple[str, ...] = (
     "offline_grpo_eval.jsonl",
 )
 
+_H4_CONFUSABLE_MAP: dict[int, str] = str.maketrans(
+    {
+        "\u0430": "a",
+        "\u0441": "c",
+        "\u0435": "e",
+        "\u0456": "i",
+        "\u04cf": "l",
+        "\u043e": "o",
+        "\u0440": "p",
+        "\u0443": "y",
+        "\u0445": "x",
+        "\u0455": "s",
+        "\u0458": "j",
+        "\u04bb": "h",
+        "\u0501": "d",
+        "\u043d": "h",
+        "\u0442": "t",
+        "\u043f": "n",
+        "\u0433": "r",
+        "\u0438": "u",
+        "\u0475": "v",
+        "\u03b1": "a",
+        "\u03b5": "e",
+        "\u03b9": "i",
+        "\u03bf": "o",
+        "\u03c1": "p",
+        "\u03c4": "t",
+        "\u03c5": "u",
+        "\u03bd": "n",
+        "\u03b7": "n",
+        "\u03ba": "k",
+        "\u03c7": "x",
+        "\u03f2": "c",
+        "\u0578": "n",
+        "\u0131": "i",
+        "\u0142": "l",
+        "\u0111": "d",
+    }
+)
+
+
 def _contains_forbidden_claude(text: str) -> bool:
-    """H4 zero-Claude check (NFKC + case-insensitive substring + collapsed non-alnum)."""
+    """H4 zero-Claude check (NFKC + diacritic/confusable skeleton + substring + collapsed non-alnum)."""
     norm = unicodedata.normalize("NFKC", text).lower()
-    if "claude" in norm or "anthropic" in norm:
-        return True
-    collapsed = re.sub(r"[^a-z0-9]+", "", norm)
-    return "claude" in collapsed or "anthropic" in collapsed
+    nfkd_stripped = "".join(ch for ch in unicodedata.normalize("NFKD", norm) if unicodedata.category(ch) != "Mn")
+    skeleton = nfkd_stripped.translate(_H4_CONFUSABLE_MAP)
+    for view in (norm, skeleton):
+        if "claude" in view or "anthropic" in view:
+            return True
+        collapsed = re.sub(r"[^a-z0-9]+", "", view)
+        if "claude" in collapsed or "anthropic" in collapsed:
+            return True
+    return False
+
+
+def resolve_repo_experiment_dataset(rel_ds: str, repo_root: Path = REPO_ROOT) -> Path:
+    """P2-4: Confine YAML dataset paths strictly to relative `experiments/...` files inside `repo_root`."""
+    require_ok(isinstance(rel_ds, str) and bool(rel_ds.strip()), "ERR_YAML_DATASET_PATH_ESCAPE", "empty dataset path")
+    require_ok(not rel_ds.startswith("studies/"), "ERR_YAML_STALE_STUDIES_PATH", f"stale studies/ path {rel_ds!r}")
+    p = Path(rel_ds)
+    require_ok(
+        not p.is_absolute() and not rel_ds.startswith(("/", "\\")) and ".." not in p.parts,
+        "ERR_YAML_DATASET_PATH_ESCAPE",
+        f"absolute or traversal dataset path rejected fail-closed: {rel_ds!r}",
+    )
+    require_ok(
+        rel_ds.startswith("experiments/"),
+        "ERR_YAML_DATASET_OUTSIDE_EXPERIMENTS",
+        f"dataset path must reside under experiments/: {rel_ds!r}",
+    )
+    root_resolved = repo_root.resolve()
+    cand = repo_root / p
+    cand_resolved = cand.resolve()
+    require_ok(
+        cand_resolved.is_relative_to(root_resolved) and cand_resolved.is_relative_to(root_resolved / "experiments"),
+        "ERR_YAML_DATASET_PATH_ESCAPE",
+        f"dataset path escaped repository experiments/ boundary: {rel_ds!r}",
+    )
+    return cand
 
 
 def _extract_yaml_dataset_paths(yaml_text: str) -> list[str]:
@@ -201,12 +273,7 @@ def build_meta_dryrun_receipt(*, key_path: Path = DEFAULT_META_KEY, write_receip
             ds_paths = _extract_yaml_dataset_paths(text)
             require_ok(len(ds_paths) >= 2, "ERR_YAML_DATASET_MISSING", f"{fname} missing dataset/eval_dataset paths")
             for rel_ds in ds_paths:
-                require_ok(
-                    not rel_ds.startswith("studies/"),
-                    "ERR_YAML_STALE_STUDIES_PATH",
-                    f"{fname} references stale non-existent path {rel_ds!r}",
-                )
-                ds_full = REPO_ROOT / rel_ds
+                ds_full = resolve_repo_experiment_dataset(rel_ds, REPO_ROOT)
                 _, _, ds_size = read_and_hash_regular_file(ds_full)
                 require_ok(ds_size > 0, "ERR_YAML_DATASET_EMPTY", f"{fname} dataset {rel_ds!r} is empty")
             verified_yaml_dataset_paths[fname] = ds_paths
