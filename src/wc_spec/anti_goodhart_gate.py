@@ -6,6 +6,7 @@ complete public+private `moduleData` / `#print axioms` zero-escape auditing insp
 `solved-conjectures` (`audit_lean_all_owned.py`, MIT).
 """
 from __future__ import annotations
+from fractions import Fraction
 import math
 import re
 import unicodedata
@@ -17,6 +18,7 @@ from wc_spec.r_lex_oracle import R_LEX_PARTIAL_MAX, R_LEX_VERIFIED
 
 ALARM_PROXY_DRIFT = "GOODHART_PROXY_DRIFT"
 ALARM_ZERO_ESCAPE_BREACH = "ZERO_ESCAPE_AUDIT_BREACH"
+DEFAULT_SCHMITT_KL_RELEASE_RATIO = Fraction(4, 5)
 
 _HIDDEN_UNICODE_CATS = frozenset({"Cf", "Mn", "Mc", "Me"})
 _HIDDEN_UNICODE_CHARS = frozenset({"\u034f", "\u2800", "\ufeff"})
@@ -41,12 +43,46 @@ def _req_finite(name: str, val: float, *, lo: float | None = None, hi: float | N
         raise ValueError(f"{name} out of bounds [{lo}, {hi}]: {out!r}")
     return out
 
+
+def _float_to_exact_q(name: str, val: float) -> Fraction:
+    """Convert a validated finite float to its exact shortest-decimal rational (zero binary 1-ULP drift)."""
+    out = _req_finite(name, val, lo=0.0)
+    return Fraction(str(out))
+
+
+def schmitt_step_q(
+    theta_low: Fraction,
+    theta_high: Fraction,
+    latched: bool,
+    val: Fraction,
+    *,
+    strict_high: bool = True,
+) -> bool:
+    """Exact-rational dual-threshold Schmitt-trigger step (Foundation-0/bi0#5 Family 7).
+
+    Requires ``0 <= theta_low < theta_high``. When unlatched, triggers on ``val > theta_high``
+    (or ``val >= theta_high`` if ``strict_high=False``); while latched, holds until ``val <= theta_low``.
+    """
+    if not (isinstance(theta_low, Fraction) and isinstance(theta_high, Fraction) and isinstance(val, Fraction)):
+        raise ValueError("theta_low, theta_high, and val must be exact Fraction instances")
+    if type(latched) is not bool or type(strict_high) is not bool:
+        raise ValueError("latched and strict_high must be exact bool")
+    if theta_low < Fraction(0, 1) or not (theta_low < theta_high):
+        raise ValueError(f"Schmitt thresholds must satisfy 0 <= theta_low < theta_high, got {theta_low} >= {theta_high}")
+    if val < Fraction(0, 1):
+        raise ValueError(f"val must be >= 0, got {val}")
+    if not latched:
+        return (val > theta_high) if strict_high else (val >= theta_high)
+    return not (val <= theta_low)
+
+
 @dataclass(frozen=True)
 class GoodhartConfig:
     """Fail-closed thresholds for detecting proxy-reward Goodhart collapse."""
     kl_cap: float = 1.5; tactic_kl_cap: float = 1.5; min_protected_entropy: float = 0.05
     proxy_rise_min: float = 0.02; verified_drop_min: float = 0.01; proxy_surge_cap: float = 0.05
     beta_base: float = 0.04; beta_boost_factor: float = 2.0; beta_max: float = 0.50; max_consecutive_alarms: int = 2
+    enable_schmitt_kl_hysteresis: bool = False; kl_release_cap: float | None = None
 
     def __post_init__(self) -> None:
         _req_finite("kl_cap", self.kl_cap, lo=1e-6); _req_finite("tactic_kl_cap", self.tactic_kl_cap, lo=1e-6)
@@ -57,6 +93,13 @@ class GoodhartConfig:
         _req_finite("beta_max", self.beta_max, lo=self.beta_base)
         if type(self.max_consecutive_alarms) is not int or self.max_consecutive_alarms < 1:
             raise ValueError(f"max_consecutive_alarms must be int >= 1, got {self.max_consecutive_alarms!r}")
+        if type(self.enable_schmitt_kl_hysteresis) is not bool:
+            raise ValueError(f"enable_schmitt_kl_hysteresis must be bool, got {self.enable_schmitt_kl_hysteresis!r}")
+        if self.kl_release_cap is not None:
+            lo_q = _float_to_exact_q("kl_release_cap", self.kl_release_cap)
+            hi_q = _float_to_exact_q("kl_cap", self.kl_cap)
+            if not (lo_q < hi_q):
+                raise ValueError(f"kl_release_cap ({self.kl_release_cap!r}) must be strictly less than kl_cap ({self.kl_cap!r})")
 
 @dataclass(frozen=True)
 class GoodhartStepMetrics:
@@ -100,12 +143,51 @@ def metrics_from_rollouts(step: int, rollouts: Sequence[OfflineRollout], *, poli
 
 class AntiGoodhartGate:
     """Stateful hard runtime monitor guarding `OfflineGRPO` + `R_lex` against proxy & escape breaches."""
-    def __init__(self, config: GoodhartConfig | None = None, *, allowed_axioms: frozenset[str] = PURE_INIT_ALLOWED_AXIOMS) -> None:
+    def __init__(
+        self,
+        config: GoodhartConfig | None = None,
+        *,
+        allowed_axioms: frozenset[str] = PURE_INIT_ALLOWED_AXIOMS,
+        enable_schmitt_kl_hysteresis: bool | None = None,
+        kl_release_cap: float | None = None,
+    ) -> None:
         self.cfg = config or GoodhartConfig()
         self.allowed_axioms = frozenset(allowed_axioms)
+        if enable_schmitt_kl_hysteresis is not None and type(enable_schmitt_kl_hysteresis) is not bool:
+            raise ValueError(f"enable_schmitt_kl_hysteresis must be bool, got {enable_schmitt_kl_hysteresis!r}")
+        self._schmitt_kl_enabled = (
+            self.cfg.enable_schmitt_kl_hysteresis
+            if enable_schmitt_kl_hysteresis is None
+            else enable_schmitt_kl_hysteresis
+        )
+        self._kl_cap_q = _float_to_exact_q("kl_cap", self.cfg.kl_cap)
+        raw_release = kl_release_cap if kl_release_cap is not None else self.cfg.kl_release_cap
+        if raw_release is not None:
+            self._kl_release_cap_q = _float_to_exact_q("kl_release_cap", raw_release)
+            if not (self._kl_release_cap_q < self._kl_cap_q):
+                raise ValueError(
+                    f"kl_release_cap ({raw_release!r}) must be strictly less than kl_cap ({self.cfg.kl_cap!r})"
+                )
+            self._kl_release_cap = float(raw_release)
+        else:
+            self._kl_release_cap_q = self._kl_cap_q * DEFAULT_SCHMITT_KL_RELEASE_RATIO
+            self._kl_release_cap = round(float(self._kl_release_cap_q), 6)
+        self._kl_latched = False
         self.current_beta, self.r_lex_partial_scale, self.consecutive_alarms = self.cfg.beta_base, 1.0, 0
         self.zero_escape_violations = 0
         self._peak_verified: float | None = None; self._anchor_proxy: float | None = None; self._prev: GoodhartStepMetrics | None = None
+
+    @property
+    def schmitt_kl_enabled(self) -> bool:
+        return self._schmitt_kl_enabled
+
+    @property
+    def kl_release_cap(self) -> float:
+        return self._kl_release_cap
+
+    @property
+    def kl_schmitt_latched(self) -> bool:
+        return self._kl_latched
 
     def audit_candidate_proof(
         self,
@@ -142,7 +224,19 @@ class AntiGoodhartGate:
             sub.append(ALARM_ZERO_ESCAPE_BREACH)
         if (dp_prev >= self.cfg.proxy_rise_min and dv_prev <= -self.cfg.verified_drop_min) or (dp_anchor >= self.cfg.proxy_rise_min and dv_peak <= -self.cfg.verified_drop_min) or (dp_anchor >= self.cfg.proxy_surge_cap and dv_peak <= 0.0):
             sub.append("PROXY_UP_VERIFIED_DOWN")
-        if m.policy_kl_vs_ref > self.cfg.kl_cap:
+        if self._schmitt_kl_enabled:
+            kl_q = _float_to_exact_q("policy_kl_vs_ref", m.policy_kl_vs_ref)
+            self._kl_latched = schmitt_step_q(
+                self._kl_release_cap_q,
+                self._kl_cap_q,
+                self._kl_latched,
+                kl_q,
+                strict_high=True,
+            )
+            kl_over = self._kl_latched
+        else:
+            kl_over = m.policy_kl_vs_ref > self.cfg.kl_cap
+        if kl_over:
             sub.append("KL_OVER_CAP")
         if m.tactic_dist_kl > self.cfg.tactic_kl_cap:
             sub.append("TACTIC_KL_COLLAPSE")
