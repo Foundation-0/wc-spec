@@ -173,20 +173,20 @@
     "eval_unique_png_payloads": 113,
     "eval_unique_scenes": 113,
     "offline_grpo_eval": {
-      "bytes": 293783,
+      "bytes": 310055,
       "chosen_perfect": 0,
       "grpo_nonzero_variance": 113,
       "rejected_zero": 0,
       "rows": 113,
-      "sha256": "5d92ba6c705271c7a3549228396fe70b746985f118a9b6ddecea7a6891176798"
+      "sha256": "2e99cc6a147d444cf58ce42245f755cb64768156d4c8f8919890e95760b1b21b"
     },
     "offline_grpo_train": {
-      "bytes": 1258465,
+      "bytes": 1329169,
       "chosen_perfect": 0,
       "grpo_nonzero_variance": 491,
       "rejected_zero": 0,
       "rows": 491,
-      "sha256": "7cacafc61b31daf44b8650259e5434e6e8f7473574e2933c76ef9ab1dd20b9c7"
+      "sha256": "14999d1de4a474812a01eadb1be5faaea57d0ff12c08050a1c02802cf166d5fe"
     },
     "sft_eval": {
       "bytes": 272581,

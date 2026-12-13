@@ -92,7 +92,7 @@ def _expect_raises(exc_type: type[Exception], fn: Any, msg: str) -> None:
     raise AssertionError(f"Expected {exc_type.__name__}: {msg}")
 
 
-def test_p5a_live_lean_r_lex() -> dict[str, Any]:
+def _run_p5a_live_lean_r_lex() -> dict[str, Any]:
     oracle = RLexOracle(Lean4Oracle())
     adv = oracle.run_r5_adversarial_r_lex()
     _check(adv["total_attacks"] == 14 and adv["caught"] == 14 and adv["all_zero_reward"], f"R5 R_lex failed: {adv}")
@@ -161,7 +161,7 @@ def test_p5a_live_lean_r_lex() -> dict[str, Any]:
     }
 
 
-def test_p5b_offline_grpo_and_riccati(p5a_ctx: tuple[Any, ...]) -> dict[str, Any]:
+def _run_p5b_offline_grpo_and_riccati(p5a_ctx: tuple[Any, ...]) -> dict[str, Any]:
     sc_early, sc_late, valid_item, oracle = p5a_ctx
     sc_valid = oracle.score(valid_item.task, ProverAttempt(task_id=valid_item.task.task_id, proof_source=valid_item.reference_proof))
     sc_cheat = oracle.score(valid_item.task, ProverAttempt(task_id=valid_item.task.task_id, proof_source="by sorry"))
@@ -238,7 +238,7 @@ def test_p5b_offline_grpo_and_riccati(p5a_ctx: tuple[Any, ...]) -> dict[str, Any
     }
 
 
-def test_p4_gauge_whitened_lora() -> dict[str, Any]:
+def _run_p4_gauge_whitened_lora() -> dict[str, Any]:
     gemma_map = henrici_target_modules("ft-gemma", 35)
     _check("k_proj" in gemma_map[14] and "k_proj" not in gemma_map[15] and "v_proj" not in gemma_map[34], "L15 Henrici mask failed")
     ink_map = henrici_target_modules("ft-inkling", 24)
@@ -309,7 +309,7 @@ def test_p4_gauge_whitened_lora() -> dict[str, Any]:
     }
 
 
-def test_p3_prefix_hoist_cache() -> dict[str, Any]:
+def _run_p3_prefix_hoist_cache() -> dict[str, Any]:
     _expect_raises(ValueError, lambda: PrefixHoistCache(track_mode="opt"), "must reject opt track")
     _expect_raises(ValueError, lambda: PrefixHoistCache(track_mode="opt-inkling"), "must reject opt-* track")
 
@@ -415,7 +415,7 @@ def test_p3_prefix_hoist_cache() -> dict[str, Any]:
     }
 
 
-def test_submission_readiness() -> dict[str, Any]:
+def _run_submission_readiness() -> dict[str, Any]:
     yaml_path = REPO_ROOT / "simulated_submission" / "submission_ft_lean.yaml"
     report = check_repo_readiness(REPO_ROOT, yaml_path, require_draft=True)
     _check(report["passed"] is True and not report["errors"], f"readiness failed: {report['errors']}")
@@ -439,15 +439,52 @@ def test_submission_readiness() -> dict[str, Any]:
     }
 
 
+try:
+    import pytest as _pytest
+except ImportError:  # pragma: no cover - standalone script execution without pytest
+    _pytest = None
+
+if _pytest is not None:
+
+    @_pytest.fixture(scope="module")
+    def p5a_ctx() -> tuple[Any, ...]:
+        """Module-scoped Lean 4.36.0 R_lex context shared by P5a/P5b pytest cases."""
+        return _run_p5a_live_lean_r_lex()["live_scores_for_p5b"]
+
+
+def test_p5a_live_lean_r_lex(p5a_ctx: tuple[Any, ...] | None = None) -> None:
+    if p5a_ctx is None:
+        _run_p5a_live_lean_r_lex()
+        return
+    _check(len(p5a_ctx) == 4, f"invalid p5a_ctx tuple length: {len(p5a_ctx)}")
+
+
+def test_p5b_offline_grpo_and_riccati(p5a_ctx: tuple[Any, ...] | None = None) -> None:
+    ctx = _run_p5a_live_lean_r_lex()["live_scores_for_p5b"] if p5a_ctx is None else p5a_ctx
+    _run_p5b_offline_grpo_and_riccati(ctx)
+
+
+def test_p4_gauge_whitened_lora() -> None:
+    _run_p4_gauge_whitened_lora()
+
+
+def test_p3_prefix_hoist_cache() -> None:
+    _run_p3_prefix_hoist_cache()
+
+
+def test_submission_readiness() -> None:
+    _run_submission_readiness()
+
+
 def main() -> int:
-    p5a = test_p5a_live_lean_r_lex()
+    p5a = _run_p5a_live_lean_r_lex()
     ctx = p5a.pop("live_scores_for_p5b")
     report = {
         "p5a_live_r_lex": p5a,
-        "p5b_offline_grpo_riccati": test_p5b_offline_grpo_and_riccati(ctx),
-        "p4_gauge_whitened_lora": test_p4_gauge_whitened_lora(),
-        "p3_prefix_hoist_cache": test_p3_prefix_hoist_cache(),
-        "submission_readiness": test_submission_readiness(),
+        "p5b_offline_grpo_riccati": _run_p5b_offline_grpo_and_riccati(ctx),
+        "p4_gauge_whitened_lora": _run_p4_gauge_whitened_lora(),
+        "p3_prefix_hoist_cache": _run_p3_prefix_hoist_cache(),
+        "submission_readiness": _run_submission_readiness(),
     }
     digest = hashlib.sha256(json.dumps(report, sort_keys=True, ensure_ascii=True).encode("utf-8")).hexdigest()
     print(json.dumps({"status": "PASS", "digest_sha256": digest, "report": report}, indent=2, sort_keys=True))

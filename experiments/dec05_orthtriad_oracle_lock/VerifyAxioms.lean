@@ -1,0 +1,47 @@
+import QuorumQuenchingSafety
+import MultiChannelQSIContraction
+import CausalEndocrineGate
+
+-- QuorumQuenchingSafety (8/8 literal [])
+#print axioms QuorumQuenchingSafety.T1_single_agent_blindness_quorum_lock
+#print axioms QuorumQuenchingSafety.T1_halo_n32_witness
+#print axioms QuorumQuenchingSafety.T2_uniform_contraction_envelope
+#print axioms QuorumQuenchingSafety.T2_enzymatic_qsi_eliminates_hysteresis
+#print axioms QuorumQuenchingSafety.T3_zero_benign_solo_tax
+#print axioms QuorumQuenchingSafety.T4_decoupled_center2_non_capture
+#print axioms QuorumQuenchingSafety.T5_zone_partition_spectral_barrier
+#print axioms QuorumQuenchingSafety.T5_halo_n32_m8_airlock_witness
+
+-- MultiChannelQSIContraction (13/13 literal [])
+#print axioms MultiChannelQSIContraction.T1_rank_deficient_channel_evasion
+#print axioms MultiChannelQSIContraction.T1b_rank_deficient_general_persistence
+#print axioms MultiChannelQSIContraction.T2_diagonal_gershgorin_qsi_contraction
+#print axioms MultiChannelQSIContraction.T2b_gershgorin_geometric_rate
+#print axioms MultiChannelQSIContraction.T3_exact_fixed_point_zero_drift
+#print axioms MultiChannelQSIContraction.T3b_detReduce_splitK_exact
+#print axioms MultiChannelQSIContraction.T4_concrete_d4_witnesses
+#print axioms MultiChannelQSIContraction.hillSat_le_id
+#print axioms MultiChannelQSIContraction.hillSat_self
+#print axioms MultiChannelQSIContraction.hillSat_ge_of_ge
+#print axioms MultiChannelQSIContraction.divFloor_add_modRem
+#print axioms MultiChannelQSIContraction.modRem_lt
+#print axioms MultiChannelQSIContraction.detReduceVec_perm
+
+-- CausalEndocrineGate (17/17 literal [])
+#print axioms CausalEndocrineGate.causal_dag_strict_ordering
+#print axioms CausalEndocrineGate.causal_dag_irrefl_and_asymm
+#print axioms CausalEndocrineGate.causal_step_future_independence
+#print axioms CausalEndocrineGate.causal_reward_feedback_isolation
+#print axioms CausalEndocrineGate.counterfactual_knockout_exact
+#print axioms CausalEndocrineGate.hormone_step_bibo
+#print axioms CausalEndocrineGate.hormone_traj_bibo
+#print axioms CausalEndocrineGate.somatic_closure_cost_bound
+#print axioms CausalEndocrineGate.closed_pathway_zero_compute
+#print axioms CausalEndocrineGate.alarm_locks_risky_and_plasticity
+#print axioms CausalEndocrineGate.three_factor_zero_annihilation
+#print axioms CausalEndocrineGate.delta_w_zero_when_gate_closed
+#print axioms CausalEndocrineGate.lora_step_norm_bound
+#print axioms CausalEndocrineGate.lora_cumulative_norm_bound
+#print axioms CausalEndocrineGate.atomic_rollback_exact_z
+#print axioms CausalEndocrineGate.d3_quadratic_annihilation_z
+#print axioms CausalEndocrineGate.b2pro_pcie_and_budget_witnesses
